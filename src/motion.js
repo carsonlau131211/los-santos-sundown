@@ -37,12 +37,15 @@ export function makeMotion(scene, camera, world, g) {
   let currentSpeed = 0, radioIndex = 0, transition = null, damageCooldown = 0;
   const vehicles = [];
   const vehicleNames = { sport: '跑車', taxi: '計程車', police: '警車', boat: '快艇', heli: '直升機', jet: '噴射機' };
+  const defaultPaint = { sport: '#d54943', taxi: '#f4c329', police: '#17222e', boat: '#efefe2', heli: '#496c55', jet: '#b3bdc5' };
   const colors = ['#e8563f', '#2da69b', '#6099d1', '#e4d3a0'];
   function addVehicle(type, x, z, heading = 0, ai = false, color) {
     const mesh = makeVehicle(type, color); mesh.position.set(x, type === 'boat' ? -.32 : .18, z); root.add(mesh);
     const v = { id: `v${vehicles.length}`, type, mesh, pos: mesh.position, yaw: heading,
       vel: new THREE.Vector3(), speed: 0, nitro: false, paint: color || null,
-      ai, route: null, waypoint: 0, owner: null, wheelPhase: 0 };
+      ai, route: null, waypoint: 0, owner: null, wheelPhase: 0,
+      hull: 100, burn: 0, wreck: false, crashLock: 0, yawRate: 0, nitroActive: false,
+      home: mesh.position.clone(), homeYaw: heading, homeAI: ai, homePaint: color || defaultPaint[type], wreckAge: 0 };
     mesh.rotation.y = heading; vehicles.push(v); return v;
   }
   addVehicle('sport', 3, 24, 0, false, '#e8563f');
@@ -71,8 +74,9 @@ export function makeMotion(scene, camera, world, g) {
   g.pos.copy(heroes[active].pos); g.vehicle = null;
   const tmp = new THREE.Vector3(), direction = new THREE.Vector3();
   function occupied(v, except = active) { return heroes.some((h, i) => i !== except && h.vehicle === v); }
-  function hits(p, radius, height) {
+  function hits(p, radius, height, fixtures = false) {
     if (Math.abs(p.x) > bound - radius || Math.abs(p.z) > bound - radius) return true;
+    if (fixtures && world.street?.blocksPoint?.(p.x, p.y, p.z, radius, height)) return true;
     return boxes.some(b => p.y + height > b.minY + .025 && p.y < b.maxY - .025 &&
       p.x > b.minX - radius && p.x < b.maxX + radius && p.z > b.minZ - radius && p.z < b.maxZ + radius);
   }
@@ -83,7 +87,7 @@ export function makeMotion(scene, camera, world, g) {
     return y;
   }
   // Small sweeps prevent tunnelling, retaining tangential velocity for wall sliding.
-  function move(p, velocity, dt, radius, height, wetRule = null) {
+  function move(p, velocity, dt, radius, height, wetRule = null, fixtures = false) {
     const steps = Math.max(1, Math.ceil(velocity.length() * dt / .38));
     let collision = false;
     for (let i = 0; i < steps; i++) {
@@ -92,7 +96,7 @@ export function makeMotion(scene, camera, world, g) {
         const old = p[axis]; p[axis] += velocity[axis] * step;
         if (axis === 'y' && p.y < ground(p.x, p.z)) { p.y = ground(p.x, p.z); velocity.y = 0; continue; }
         const invalidWater = axis !== 'y' && wetRule && wetRule(p);
-        if (hits(p, radius, height) || invalidWater) {
+        if (hits(p, radius, height, fixtures) || invalidWater) {
           p[axis] = old; velocity[axis] *= axis === 'y' ? 0 : .12; collision = true;
         }
       }
@@ -133,7 +137,7 @@ export function makeMotion(scene, camera, world, g) {
     if (g.vehicle) return null;
     let best = null, distance = 5.4;
     for (const v of vehicles) {
-      if (occupied(v) || Math.abs(v.pos.y - g.pos.y) > 3.8) continue;
+      if (v.wreck || occupied(v) || Math.abs(v.pos.y - g.pos.y) > 3.8) continue;
       const d = Math.hypot(v.pos.x - g.pos.x, v.pos.z - g.pos.z);
       const reach = v.type === 'jet' ? 6.5 : 5.4;
       if (d <= reach && (best === null || d < distance)) { best = v; distance = d; }
@@ -152,7 +156,8 @@ export function makeMotion(scene, camera, world, g) {
         exit.copy(v.pos).add(new THREE.Vector3(Math.cos(v.yaw) * offset * sign, high ? .35 : 0, -Math.sin(v.yaw) * offset * sign));
         if (!hits(exit, .38, 1.85)) { found = true; break; }
       }
-      if (!found && !high) { notify('車門被擋住了，請先移動載具。'); return false; }
+      if (!found && !high && !v.burn && !v.wreck) { notify('車門被擋住了，請先移動載具。'); return false; }
+      if (!found && !high) safePosition(exit, .38, 1.85);
       h.vehicle = null; v.owner = null; g.vehicle = null;
       g.pos.copy(exit); h.pos.copy(exit); h.vel.copy(v.vel).multiplyScalar(high ? .65 : .2);
       h.falling = 0; h.parachute = false;
@@ -164,6 +169,7 @@ export function makeMotion(scene, camera, world, g) {
     v.ai = false; v.owner = active; h.vehicle = v; g.vehicle = v;
     h.vel.set(0, 0, 0); h.parachute = false; h.chute.visible = false; h.mesh.visible = false;
     g.pos.copy(v.pos); h.pos.copy(v.pos); yaw = v.yaw; pitch = .055;
+    if (v.burn > 0) notify('載具正在燃燒！按 F 立即離開並遠離。');
     notify(`${vehicleNames[v.type] || '載具'}：${v.type === 'heli' || v.type === 'jet' ? 'WASD 操控，空白鍵上升、C 下降，F 離開。' : v.type === 'boat' ? 'W / S 加速與倒退，A / D 轉向，F 下船。' : 'W / S 油門與倒退，A / D 轉向，空白鍵手煞車，F 下車。'}`);
     sound('door'); return true;
   }
@@ -202,7 +208,7 @@ export function makeMotion(scene, camera, world, g) {
     else if (h.parachute) h.vel.y = damp(h.vel.y, input.down ? -7.5 : input.up ? -2.1 : -3.4, 3, dt);
     else h.vel.y = Math.max(-38, h.vel.y - 18 * dt);
     const fallSpeed = h.vel.y;
-    move(g.pos, h.vel, dt, .37, h.parachute ? 2 : 1.85);
+    move(g.pos, h.vel, dt, .37, h.parachute ? 2 : 1.85, null, true);
     if (!swimming && h.vel.y === 0 && fallSpeed < -12 && !h.parachute && damageCooldown <= 0) {
       g.damage?.(Math.round((-fallSpeed - 10) * 2)); damageCooldown = 1;
     }
@@ -217,18 +223,21 @@ export function makeMotion(scene, camera, world, g) {
     h.pos.copy(g.pos);
   }
   function drive(dt, input) {
-    const v = g.vehicle, throttle = clamp(finite(input.z), -1, 1), steering = clamp(finite(input.x), -1, 1);
+    const v = g.vehicle, control = v.crashLock > 0 ? .18 : 1;
+    const throttle = clamp(finite(input.z), -1, 1) * control, steering = clamp(finite(input.x), -1, 1) * control;
     const air = v.type === 'heli' || v.type === 'jet', boat = v.type === 'boat';
     const before = v.vel.length();
+    v.nitroActive = !!(input.boost && v.nitro && throttle > 0 && !v.wreck);
+    v.yaw += v.yawRate * dt; v.yawRate *= Math.exp(-2.2 * dt);
     if (air) {
       const heli = v.type === 'heli';
       v.yaw -= steering * (heli ? 1.3 : .85) * dt;
       const desired = heli ? throttle * (input.boost && v.nitro ? 42 : 28) : throttle > 0 ? (input.boost && v.nitro ? 76 : 58) : throttle < 0 ? 12 : v.pos.y > 2 ? 32 : 0;
       v.speed = damp(v.speed, desired, heli ? 1.8 : .65, dt);
-      v.vel.x = damp(v.vel.x, -Math.sin(v.yaw) * v.speed, 2.1, dt);
-      v.vel.z = damp(v.vel.z, -Math.cos(v.yaw) * v.speed, 2.1, dt);
+      v.vel.x = damp(v.vel.x, -Math.sin(v.yaw) * v.speed, 2.1 * control, dt);
+      v.vel.z = damp(v.vel.z, -Math.cos(v.yaw) * v.speed, 2.1 * control, dt);
       const vertical = input.up ? (heli ? 13 : 17) : input.down ? -11 : 0;
-      v.vel.y = damp(v.vel.y, vertical, 2.5, dt);
+      v.vel.y = damp(v.vel.y, vertical, 2.5 * control, dt);
       if (v.pos.y >= 220 && v.vel.y > 0) v.vel.y = 0;
       move(v.pos, v.vel, dt, heli ? 1.35 : 2.7, heli ? 2.9 : 2.7);
       v.mesh.rotation.set(damp(v.mesh.rotation.x, v.vel.y * .015 - (heli ? throttle * .12 : 0), 3, dt), v.yaw,
@@ -238,26 +247,29 @@ export function makeMotion(scene, camera, world, g) {
       const right = new THREE.Vector3(Math.cos(v.yaw), 0, -Math.sin(v.yaw));
       let longitudinal = v.vel.dot(forward), lateral = v.vel.dot(right);
       const skilled = g.hero === 1 && g.skill > 0;
-      const nitro = !!(input.boost && v.nitro && throttle > 0);
+      const nitro = !!(input.boost && v.nitro && throttle > 0 && !v.wreck);
+      v.nitroActive = nitro;
       const handbrake = !!input.up && !boat;
       const acceleration = boat ? 9 : v.type === 'sport' ? 18 : 13;
       longitudinal += throttle * acceleration * (nitro ? 1.85 : 1) * dt;
       longitudinal *= Math.exp(-(throttle ? .15 : boat ? .75 : .55) * dt);
       if (throttle && Math.sign(throttle) !== Math.sign(longitudinal) && Math.abs(longitudinal) > 2) longitudinal *= Math.exp(-3.4 * dt);
       if (handbrake) longitudinal *= Math.exp(-1.7 * dt);
-      longitudinal = clamp(longitudinal, -11, boat ? 27 : nitro ? 65 : v.type === 'sport' ? 45 : 34);
+      longitudinal = clamp(longitudinal, v.crashLock > 0 ? -100 : -11, v.crashLock > 0 ? 100 : boat ? 27 : nitro ? 65 : v.type === 'sport' ? 45 : 34);
       const turnPower = clamp(Math.abs(longitudinal) / 5, 0, 1) / (1 + Math.abs(longitudinal) / 42);
       v.yaw -= steering * (boat ? 1.05 : skilled ? 1.75 : 1.5) * turnPower * Math.sign(longitudinal || 1) * dt;
       // Rotate the body, then resolve existing velocity in its new frame: genuine lateral inertia.
       forward.set(-Math.sin(v.yaw), 0, -Math.cos(v.yaw)); right.set(Math.cos(v.yaw), 0, -Math.sin(v.yaw));
       lateral = v.vel.dot(right) + (handbrake ? steering * Math.abs(longitudinal) * .07 : 0);
-      lateral *= Math.exp(-(boat ? 1.1 : handbrake ? skilled ? 2.3 : .9 : skilled ? 10 : 5.4) * dt);
+      lateral *= Math.exp(-(v.crashLock > 0 ? .65 : boat ? 1.1 : handbrake ? skilled ? 2.3 : .9 : skilled ? 10 : 5.4) * dt);
       v.vel.copy(forward.multiplyScalar(longitudinal)).addScaledVector(right, lateral);
       v.vel.y = boat ? 0 : -2;
       const wetRule = boat ? p => !water(p.x, p.z) : p => water(p.x, p.z);
       const crash = move(v.pos, v.vel, dt, boat ? 1.1 : 1.25, boat ? 1.4 : 1.65, wetRule);
       v.pos.y = boat ? -.32 + Math.sin(clock * 2.4) * .045 : Math.max(.18, floorAt(v.pos, 1.25));
-      if (crash && before > 11 && damageCooldown <= 0) { g.damage?.(Math.min(18, Math.round(before * .3))); sound('crash'); damageCooldown = .8; }
+      if (crash && before > 11 && damageCooldown <= 0) {
+        v.wallImpact = { strength: before, pos: v.pos.clone() }; damageCooldown = .8;
+      }
       v.speed = longitudinal;
       v.mesh.rotation.set(boat ? Math.sin(clock * 1.7) * .025 : 0, v.yaw, boat ? -steering * longitudinal * .003 : 0);
     }
@@ -269,8 +281,8 @@ export function makeMotion(scene, camera, world, g) {
   function traffic(dt) {
     aiClock += dt;
     for (const v of vehicles) {
-      if (v === g.vehicle || occupied(v)) continue;
-      if (v.ai && v.route) {
+      if (v === g.vehicle && !v.wreck && !transition && !(Number.isFinite(g.hp) && g.hp <= 0)) continue;
+      if (v.ai && v.route && !v.crashLock && !v.wreck && !occupied(v)) {
         let target = v.route[v.waypoint];
         if (v.pos.distanceTo(target) < 2.5) { v.waypoint = (v.waypoint + 1) % v.route.length; target = v.route[v.waypoint]; }
         direction.copy(target).sub(v.pos); direction.y = 0;
@@ -282,15 +294,22 @@ export function makeMotion(scene, camera, world, g) {
         }
         if (!g.vehicle && Math.abs(g.pos.y - v.pos.y) < 2 && g.pos.distanceTo(v.pos) < 5) pace = 0;
         v.speed = damp(v.speed, pace, 3, dt);
-        v.vel.copy(direction).multiplyScalar(Math.min(v.speed, distance / Math.max(dt, .001)));
+        tmp.copy(direction).multiplyScalar(Math.min(v.speed, distance / Math.max(dt, .001)));
+        v.vel.lerp(tmp, 1 - Math.exp(-2.4 * dt));
         v.yaw = turn(v.yaw, Math.atan2(-direction.x, -direction.z), 4, dt);
         move(v.pos, v.vel, dt, 1.2, 1.65, p => water(p.x, p.z));
         v.mesh.rotation.y = v.yaw;
-      } else if (!v.owner && v.owner !== 0 && v.vel.lengthSq() > .01) {
-        if (v.type === 'heli' || v.type === 'jet') v.vel.y = Math.max(-12, v.vel.y - 9 * dt);
-        v.vel.x *= Math.exp(-2 * dt); v.vel.z *= Math.exp(-2 * dt);
-        move(v.pos, v.vel, dt, v.type === 'jet' ? 2.7 : 1.25, 2);
-        v.speed = Math.hypot(v.vel.x, v.vel.z);
+      } else {
+        const air = v.type === 'heli' || v.type === 'jet', boat = v.type === 'boat';
+        v.yaw += v.yawRate * dt; v.yawRate *= Math.exp(-2.2 * dt);
+        v.vel.x *= Math.exp(-(v.crashLock > 0 ? .65 : 1.5) * dt);
+        v.vel.z *= Math.exp(-(v.crashLock > 0 ? .65 : 1.5) * dt);
+        v.vel.y = boat ? 0 : Math.max(-16, v.vel.y - (air ? 9 : 18) * dt);
+        move(v.pos, v.vel, dt, v.type === 'jet' ? 2.7 : 1.25, air ? 2.7 : 1.65,
+          air ? null : boat ? p => !water(p.x, p.z) : p => water(p.x, p.z));
+        if (boat) v.pos.y = -.32;
+        v.speed = -Math.sin(v.yaw) * v.vel.x - Math.cos(v.yaw) * v.vel.z;
+        v.mesh.rotation.y = v.yaw;
       }
       v.wheelPhase += dt; v.mesh.userData.animate?.(v.wheelPhase, v.speed);
     }
@@ -345,6 +364,7 @@ export function makeMotion(scene, camera, world, g) {
   function update(dt, simDt, t, input = {}) {
     dt = clamp(finite(dt), 0, .05); simDt = clamp(finite(simDt, dt), 0, .1);
     clock += dt; lookIdle += dt; damageCooldown = Math.max(0, damageCooldown - dt);
+    for (const v of vehicles) { v.nitroActive = false; v.crashLock = Math.max(0, finite(v.crashLock) - (v === g.vehicle ? dt : simDt)); }
     if (!transition && !(Number.isFinite(g.hp) && g.hp <= 0)) { if (g.vehicle) drive(dt, input); else walk(dt, input); }
     traffic(simDt);
     for (let i = 0; i < heroes.length; i++) {
@@ -361,6 +381,8 @@ export function makeMotion(scene, camera, world, g) {
         vel: h.vel.toArray(), parachute: h.parachute, falling: h.falling })),
       vehicles: vehicles.map(v => ({ id: v.id, type: v.type, pos: v.pos.toArray(), yaw: v.yaw,
         vel: v.vel.toArray(), speed: v.speed, nitro: !!v.nitro, paint: v.paint,
+        hull: v.hull, burn: v.burn, burnBlame: !!v.burnBlame, wreck: v.wreck, wreckAge: v.wreckAge,
+        crashLock: v.crashLock, yawRate: v.yawRate,
         ai: v.ai, waypoint: v.waypoint, rotation: [v.mesh.rotation.x, v.yaw, v.mesh.rotation.z] })) };
   }
   function vector(data, fallback, limit = 2000) {
@@ -369,7 +391,12 @@ export function makeMotion(scene, camera, world, g) {
   function restore(data) {
     if (!data || typeof data !== 'object') return false;
     active = clamp(Math.floor(finite(g.hero, active)), 0, 2); transition = null;
-    for (const v of vehicles) v.owner = null;
+    for (const v of vehicles) {
+      v.owner = null; v.hull = 100; v.burn = 0; v.wreck = false; v.wreckAge = 0;
+      v.crashLock = 0; v.yawRate = 0; v.nitroActive = false; delete v.wallImpact;
+      v.burnBlame = false; v.physicsRevision = (v.physicsRevision || 0) + 1;
+      v.mesh.userData.paint?.(v.paint || v.homePaint);
+    }
     if (Array.isArray(data.vehicles)) for (const saved of data.vehicles.slice(0, 100)) {
       if (!saved || typeof saved !== 'object') continue;
       const v = vehicles.find(v => v.id === saved.id && v.type === saved.type); if (!v) continue;
@@ -379,7 +406,14 @@ export function makeMotion(scene, camera, world, g) {
       safePosition(v.pos, v.type === 'jet' ? 2.7 : 1.25, 1.65);
       v.yaw = wrap(finite(saved.yaw, v.yaw)); v.vel.copy(vector(saved.vel, new THREE.Vector3(), 100));
       v.speed = clamp(finite(saved.speed), -15, 80); v.nitro = saved.nitro === true;
+      v.hull = clamp(finite(saved.hull, 100), 0, 100); v.wreck = saved.wreck === true;
+      v.burn = v.wreck ? 0 : clamp(finite(saved.burn), 0, 12);
+      v.burnBlame = saved.burnBlame === true;
+      if (!v.wreck && v.hull <= 0 && !v.burn) v.burn = 6;
+      v.wreckAge = clamp(finite(saved.wreckAge), 0, 1000);
+      v.crashLock = clamp(finite(saved.crashLock), 0, 4); v.yawRate = clamp(finite(saved.yawRate), -5, 5);
       if (typeof saved.paint === 'string' && /^#[0-9a-f]{6}$/i.test(saved.paint)) { v.paint = saved.paint; v.mesh.userData.paint(v.paint); }
+      if (v.wreck) { v.hull = 0; v.mesh.userData.paint?.('#25282b'); }
       v.ai = saved.ai === true && !!v.route; v.owner = null;
       v.waypoint = clamp(Math.floor(finite(saved.waypoint)), 0, 3);
       const rotation = vector(saved.rotation, new THREE.Vector3(), 10);
@@ -395,7 +429,8 @@ export function makeMotion(scene, camera, world, g) {
         h.vel.copy(vector(saved.vel, new THREE.Vector3(), 80)); h.parachute = saved.parachute === true && h.pos.y > floorAt(h.pos) + 2;
         h.falling = clamp(finite(saved.falling), 0, 30);
         const v = vehicles.find(v => v.id === saved.vehicle);
-        if (v && !claimed.has(v.id)) { h.vehicle = v; v.owner = i; v.ai = false; claimed.add(v.id); h.pos.copy(v.pos); }
+        if (v && !v.wreck && !claimed.has(v.id)) { h.vehicle = v; v.owner = i; v.ai = false; claimed.add(v.id); h.pos.copy(v.pos); }
+        else if (v?.wreck) h.pos.copy(safePosition(v.pos.clone().add(new THREE.Vector3(3, 0, 0))));
       }
     }
     const h = heroes[active];
@@ -403,7 +438,8 @@ export function makeMotion(scene, camera, world, g) {
     if (!Array.isArray(data.heroes)) {
       h.pos.copy(safePosition(vector(data.pos, h.pos))); h.yaw = wrap(finite(data.yaw)); h.pitch = clamp(finite(data.pitch, .035), -.85, .9);
       const v = vehicles.find(v => v.id === data.vehicle || (Number.isInteger(data.vehicle) && vehicles[data.vehicle] === v));
-      if (v) { h.vehicle = v; v.owner = active; v.ai = false; h.pos.copy(v.pos); }
+      if (v && !v.wreck) { h.vehicle = v; v.owner = active; v.ai = false; h.pos.copy(v.pos); }
+      else if (v?.wreck) h.pos.copy(safePosition(v.pos.clone().add(new THREE.Vector3(3, 0, 0))));
     }
     g.vehicle = h.vehicle; g.pos.copy(h.vehicle ? h.vehicle.pos : h.pos); yaw = h.yaw; pitch = h.pitch;
     radioIndex = data.radio === -1 ? 3 : clamp(Math.floor(finite(data.radio)), 0, 3); currentSpeed = h.vehicle ? Math.hypot(h.vehicle.vel.x, h.vehicle.vel.z) : h.vel.length();
@@ -418,8 +454,53 @@ export function makeMotion(scene, camera, world, g) {
     // Keep a usable starter car at the respawn point without stealing another hero's car.
     let starter = vehicles[0];
     if (occupied(starter)) starter = vehicles.find(v => v.type === 'sport' && !occupied(v));
-    if (starter) { starter.ai = false; starter.owner = null; starter.pos.set(3, .18, 24); starter.yaw = 0; starter.vel.set(0, 0, 0); starter.speed = 0; starter.mesh.rotation.set(0, 0, 0); }
+    if (starter) {
+      resetVehicle(starter, new THREE.Vector3(3, .18, 24)); starter.ai = false; starter.yaw = 0; starter.mesh.rotation.set(0, 0, 0);
+    }
     camera.position.set(.55, 1.7, 28.3); view(1); saveActive();
+  }
+  function resetVehicle(v, position = v.home) {
+    v.pos.copy(safePosition(position.clone(), v.type === 'jet' ? 2.7 : 1.25, 1.65));
+    v.yaw = v.homeYaw; v.vel.set(0, 0, 0); v.speed = 0; v.owner = null;
+    v.hull = 100; v.burn = 0; v.wreck = false; v.wreckAge = 0; v.crashLock = 0; v.yawRate = 0;
+    v.nitroActive = false; v.burnBlame = false; v.ai = v.homeAI; delete v.wallImpact;
+    v.mesh.userData.paint?.(v.paint || v.homePaint);
+    v.mesh.rotation.set(0, v.yaw, 0); v.physicsRevision = (v.physicsRevision || 0) + 1;
+  }
+  function wreckVehicle(v) {
+    v.wreck = true; v.hull = 0; v.burn = 0; v.nitroActive = false; v.wreckAge = 0;
+    v.mesh.userData.paint?.('#25282b');
+    for (let i = 0; i < heroes.length; i++) {
+      const h = heroes[i]; if (h.vehicle !== v) continue;
+      h.vehicle = null; h.vel.set(0, 0, 0); h.parachute = false; h.chute.visible = false;
+      h.pos.copy(safePosition(v.pos.clone().add(new THREE.Vector3(Math.cos(v.yaw) * 3, 0, -Math.sin(v.yaw) * 3))));
+      h.mesh.position.copy(h.pos); h.mesh.visible = true;
+      if (i === active) { g.vehicle = null; g.pos.copy(h.pos); currentSpeed = 0; }
+    }
+    v.owner = null;
+  }
+  function reconcile() {
+    if (g.vehicle?.wreck) wreckVehicle(g.vehicle);
+    if (g.vehicle) {
+      tmp.copy(g.vehicle.pos).sub(g.pos); camera.position.add(tmp); g.pos.copy(g.vehicle.pos);
+      currentSpeed = Math.hypot(g.vehicle.vel.x, g.vehicle.vel.z);
+    }
+    for (let i = 0; i < heroes.length; i++) {
+      const h = heroes[i]; if (h.vehicle) h.pos.copy(h.vehicle.pos);
+      if (i === active) h.pos.copy(g.pos);
+      h.mesh.position.copy(h.pos); h.mesh.visible = !h.vehicle;
+    }
+    view(0); saveActive();
+  }
+  function recoverVehicles(dt) {
+    for (const v of vehicles) if (v.wreck) {
+      v.wreckAge += dt;
+      // Recycle only unseen, unoccupied vehicles; never visibly reset an explosion.
+      if (v.wreckAge < 30 || g.pos.distanceTo(v.pos) < 70 || g.pos.distanceTo(v.home) < 70 ||
+          heroes.some(h => h.pos.distanceTo(v.pos) < 35 || h.pos.distanceTo(v.home) < 20) ||
+          vehicles.some(o => o !== v && o.pos.distanceTo(v.home) < 6)) continue;
+      resetVehicle(v);
+    }
   }
   function radar() { return vehicles.map(v => ({ x: v.pos.x, z: v.pos.z, kind: 'vehicle' })); }
   function cycleRadio() {
@@ -430,6 +511,7 @@ export function makeMotion(scene, camera, world, g) {
   camera.position.copy(g.pos).add(new THREE.Vector3(.55, 1.6, 4.3));
   view(1); g.aim = aim;
   return { update, interact, switchTo, radar, state, restore, respawn, nearVehicle, aim, look,
+    collisionCars: () => vehicles, reconcile, wreckVehicle, recoverVehicles,
     get yaw() { return yaw; }, get speed() { return currentSpeed; },
     get radio() { return g.vehicle && radioIndex < 3 ? radioIndex : -1; }, cycleRadio };
 }

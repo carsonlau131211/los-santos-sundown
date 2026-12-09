@@ -1,9 +1,12 @@
 import * as THREE from 'three';
 import { makePerson, makeVehicle } from './models.js';
+import { personCapsule, rayCapsule, sweepPersonOBB, makeRagdoll } from './ragdoll.js';
 
 // Fictional, non-graphic arcade simulation. All timers use simDt except visual FX.
 export function makeAction(scene, world, g) {
-  const people = [], units = [], cars = [], cash = [], effects = [];
+  const people = [], units = [], cars = [], cash = [], effects = [], ragdolls = [];
+  const vehicleHistory = new WeakMap();
+  let nextCarId = 1;
   const solids = world.solids || [];
   const grid = new Map(), CELL = 16;
   const weapons = [
@@ -30,6 +33,7 @@ export function makeAction(scene, world, g) {
   const flat = (x, z) => new THREE.Vector3(x, 0, z);
   const water = (x, z) => !!world.onWater?.(x, z);
   const bounds = Number.isFinite(world.bounds) ? world.bounds : 360;
+  const ground = Number.isFinite(world.groundY) ? world.groundY : world.roads ? .18 : 0;
   const dirty = () => { savePending = true; };
   const notify = text => g.notify?.(text);
   const sound = key => g.sfx?.(key);
@@ -64,6 +68,21 @@ export function makeAction(scene, world, g) {
     if (Math.abs(x) > bounds || Math.abs(z) > bounds || water(x, z)) return false;
     for (const b of boxesAt(x, z, radius)) {
       if (x > b.minX - radius && x < b.maxX + radius && z > b.minZ - radius && z < b.maxZ + radius) return false;
+    }
+    return true;
+  }
+  function openCar(x,z,yaw,car) {
+    const c = Math.cos(yaw), s = Math.sin(yaw), w = car.width/2, l = car.length/2;
+    const ex = w*Math.abs(c)+l*Math.abs(s), ez = w*Math.abs(s)+l*Math.abs(c);
+    if (Math.abs(x)+ex>bounds || Math.abs(z)+ez>bounds || water(x,z)) return false;
+    for (const sx of [-1,1]) for (const sz of [-1,1]) if (water(x+sx*w*c+sz*l*s,z-sx*w*s+sz*l*c)) return false;
+    for (const box of boxesAt(x,z,Math.max(ex,ez))) {
+      const bx = (box.minX+box.maxX)/2-x, bz = (box.minZ+box.maxZ)/2-z;
+      const bw = (box.maxX-box.minX)/2, bl = (box.maxZ-box.minZ)/2;
+      if (Math.abs(bx)>=bw+ex || Math.abs(bz)>=bl+ez) continue;
+      if (Math.abs(bx*c-bz*s)>=w+bw*Math.abs(c)+bl*Math.abs(s)) continue;
+      if (Math.abs(bx*s+bz*c)>=l+bw*Math.abs(s)+bl*Math.abs(c)) continue;
+      return false;
     }
     return true;
   }
@@ -118,11 +137,17 @@ export function makeAction(scene, world, g) {
     if (!root?.isObject3D) {
       root = new THREE.Group();
       const mesh = new THREE.Mesh(vehicle ? new THREE.BoxGeometry(1.9, 1, 3.8) : new THREE.CapsuleGeometry(.3, 1, 4, 8), material(color));
+      mesh.userData.actionGeometry = true;
       mesh.position.y = vehicle ? .8 : 1; root.add(mesh);
     }
+    const privateMaterials = [];
+    if (vehicle) privateMaterials.push(root.children[0]?.material);
+    root.traverse(o=> { if (o.userData.base || (!vehicle && o.userData.actionGeometry)) privateMaterials.push(o.material); });
     root.traverse(object => {
       if (!object.isMesh) return;
       object.castShadow = true;
+      // Factory lamp vertex colors animate on a per-instance cloned geometry.
+      if (vehicle && object.userData.base) object.userData.actionGeometry = true;
       // Clone, never recolor factory-shared materials (skin and wheels remain recognizable).
       const tint = m => {
         const copy = m.clone();
@@ -131,6 +156,8 @@ export function makeAction(scene, world, g) {
       };
       object.material = Array.isArray(object.material) ? object.material.map(tint) : tint(object.material);
     });
+    for (const entry of new Set(privateMaterials.filter(Boolean))) for (const m of Array.isArray(entry) ? entry : [entry]) m.dispose();
+    if (vehicle) root.userData.paint = color => root.children[0]?.material?.color?.set(color);
     scene.add(root);
     return root;
   }
@@ -150,6 +177,7 @@ export function makeAction(scene, world, g) {
     const root = modelRoot(false, color, style); root.position.copy(pos);
     const entity = { id: nextId++, kind, root, pos: root.position, hp: kind === 'npc' ? 45 : kind === 'guard' ? 80 : 90,
       target: pos.clone(), flee: 0, wander: random(0, 3), attack: random(.8, 2.5), steer: Math.random() > .5 ? 1 : -1, blocked: 0, lost: 0, phase: random(0, 6) };
+    entity.capsule = personCapsule(root); entity.stagger = 0; entity.impactLock = 0;
     if (kind === 'npc') people.push(entity); else units.push(entity);
     return entity;
   }
@@ -178,9 +206,10 @@ export function makeAction(scene, world, g) {
     const turns = [0, .45 * entity.steer, .9 * entity.steer, 1.45 * entity.steer, -.75 * entity.steer, 2.1 * entity.steer];
     for (const turn of turns) {
       const angle = base + turn, x = entity.pos.x + Math.sin(angle) * step, z = entity.pos.z + Math.cos(angle) * step;
-      if (!open(x, z, radius)) continue;
+      const valid = (px,pz) => entity.kind === 'car' ? openCar(px,pz,angle+Math.PI,entity) : open(px,pz,radius);
+      if (!valid(x, z)) continue;
       // Verify the complete short movement segment, not just the end point.
-      if (!open((x + entity.pos.x) / 2, (z + entity.pos.z) / 2, radius)) continue;
+      if (!valid((x + entity.pos.x) / 2, (z + entity.pos.z) / 2)) continue;
       entity.pos.set(x, entity.pos.y, z); entity.root.rotation.y = angle + Math.PI;
       entity.blocked = 0; return true;
     }
@@ -224,33 +253,120 @@ export function makeAction(scene, world, g) {
     stars = Math.max(stars, Math.min(5, tier)); hidden = 0; dirty();
     if (stars > before && alertCooldown <= 0) { sound('alert'); notify(`通緝 ${stars} 星：離開視線、藏入街巷。`); alertCooldown = 3; }
   }
-  function makeCash(pos, amount) {
+  function makeCash(pos, amount, id = null, body = null) {
     if (cash.length >= 32) { const old = cash.shift(); dispose(old.root); }
     const root = new THREE.Group(); root.position.copy(pos); root.position.y = .55;
+    root.visible = !body;
     const token = owned(new THREE.Mesh(new THREE.OctahedronGeometry(.3), material(0x67f5bd, 1.2))); root.add(token);
     const halo = owned(new THREE.Mesh(new THREE.TorusGeometry(.48, .025, 5, 20), material(0xb9ffe7, .8)));
     halo.rotation.x = Math.PI / 2; root.add(halo); scene.add(root);
-    cash.push({ root, pos: root.position, amount, life: 60 }); dirty();
+    cash.push({ root, pos: root.position, amount, life: 60, id, body }); dirty();
   }
-  function knock(entity) {
-    burst(entity.pos.clone().add(new THREE.Vector3(0, 1, 0)), entity.kind === 'npc' ? 0x84f5d0 : 0x92baff);
-    if (entity.kind === 'car') {
-      burst(entity.pos.clone().add(new THREE.Vector3(0, 1, 0)), 0xffa565, true); sound('boom');
-      dispose(entity.root); const index = cars.indexOf(entity); if (index !== -1) cars.splice(index, 1);
-      dirty(); return;
-    }
-    makeCash(entity.pos, entity.kind === 'npc' ? Math.floor(random(20, 91)) : 120);
-    dispose(entity.root);
+  function knock(entity, velocity = new THREE.Vector3(0, 3, -5)) {
+    if (entity.dead) return null;
+    entity.dead = true;
     const collection = entity.kind === 'npc' ? people : units;
     const index = collection.indexOf(entity); if (index !== -1) collection.splice(index, 1);
+    const body = makeRagdoll(entity, velocity, open, bounds, ground);
+    const glow = owned(new THREE.Mesh(new THREE.CircleGeometry(.85, 24), material(0xff2348, .7, .35)));
+    glow.material.depthWrite = false;
+    glow.rotation.x = -Math.PI / 2; glow.position.set(entity.pos.x, ground + .045, entity.pos.z);
+    scene.add(glow); body.glow = glow;
+    if (ragdolls.length >= 32) retireBody(ragdolls.shift());
+    ragdolls.push(body);
+    const amount = Math.floor(random(50, 251)); entity.dropAmount = amount;
+    makeCash(entity.pos, amount, entity.id, body);
     if (entity.kind === 'guard' && mission === 'guards' && !units.some(e => e.kind === 'guard')) {
       mission = 'vault'; hacks = 0; dirty(); sound('ok'); notify('保全挑戰完成。前往金庫，按 F 進行符號同步。');
     }
+    dirty(); return body;
   }
-  function hit(entity, damage) {
-    entity.hp -= damage; entity.flee = 12;
-    if (entity.hp <= 0) knock(entity);
-    else burst(entity.pos.clone().add(new THREE.Vector3(0, 1, 0)), 0xa7d5ff);
+  function retireBody(body) {
+    for (const pickup of cash) if (pickup.body === body) pickup.body = null;
+    dispose(body.root); dispose(body.glow);
+  }
+  const playerBlame = blame => blame === true || blame === 'player' || blame?.player === true || blame?.source === 'player';
+  function personImpact(entity, damage, velocity, blame, source, speed, force = false) {
+    if (entity.dead || !(entity.kind === 'npc' ? people : units).includes(entity)) return false;
+    const blamed = playerBlame(blame);
+    if (blamed) raiseCrime(entity.kind === 'npc' ? 2.5 : 4, entity.kind === 'cop' ? 3 : entity.kind === 'npc' ? 1 : 2);
+    entity.flee = 12;
+    // AI incidents never call player damage or crime; combat HP remains meaningful.
+    if (blamed) entity.hp -= damage;
+    if (entity.kind === 'npc' || force || entity.hp <= 0) knock(entity, velocity);
+    else {
+      entity.stagger = .65; entity.impactLock = .35;
+      const offset = velocity.clone().multiplyScalar(.035);
+      if (open(entity.pos.x + offset.x, entity.pos.z + offset.z)) entity.pos.add(new THREE.Vector3(offset.x, 0, offset.z));
+      burst(entity.pos.clone().add(new THREE.Vector3(0, 1, 0)), 0xa7d5ff);
+    }
+    g.event?.('personImpact', { id: entity.id, kind: entity.kind, source, speed, amount: entity.dropAmount || 0,
+      x: entity.pos.x, z: entity.pos.z, velocity: { x: velocity.x, y: velocity.y, z: velocity.z } });
+    return true;
+  }
+  function hit(entity, damage, velocity = new THREE.Vector3(0, 3, -5), blame = true, source = 'projectile') {
+    if (entity.kind !== 'car') return personImpact(entity, damage, velocity, blame, source, velocity.length());
+    if (entity.wreck) return false;
+    if (playerBlame(blame)) raiseCrime(4, 3);
+    // Hull is solver-owned and may have changed in traffic since the last shot.
+    entity.hp = Math.max(0,entity.hull * 1.8 - damage); entity.hull = Math.max(0, entity.hp / 180 * 100);
+    entity.vel.addScaledVector(velocity, .35); entity.crashLock = Math.max(entity.crashLock, .8);
+    // A critically damaged hull is ignited on the traffic solver's next step.
+    if (entity.hull <= 22 && playerBlame(blame)) entity.burnBlame = true;
+    burst(entity.pos.clone().add(new THREE.Vector3(0, 1, 0)), entity.hull <= 22 ? 0xffa565 : 0xa7d5ff);
+    dirty(); return true;
+  }
+  function vehicleSweep(v, prevPos, dt, blame = false) {
+    if (!v?.pos || !prevPos || ![v.pos.x, v.pos.z, prevPos.x, prevPos.z].every(Number.isFinite)) return 0;
+    const mesh = v.mesh || v.root, yaw = Number.isFinite(v.yaw) ? v.yaw : mesh?.rotation.y || 0;
+    const lastYaw = Number.isFinite(v.prevYaw) ? v.prevYaw : vehicleHistory.get(v) ?? yaw;
+    const angle = Math.atan2(Math.sin(yaw - lastYaw), Math.cos(yaw - lastYaw));
+    vehicleHistory.set(v, yaw);
+    const travel = new THREE.Vector3(v.pos.x - prevPos.x, 0, v.pos.z - prevPos.z);
+    const seconds = Math.max(.001, Number(dt) || .016);
+    const velocity = v.vel?.clone?.() || travel.clone().multiplyScalar(1 / seconds);
+    if (![velocity.x, velocity.y, velocity.z].every(Number.isFinite)) return 0;
+    const speed = Math.max(Math.hypot(velocity.x, velocity.z), travel.length() / seconds);
+    const w = Math.max(.4, (v.width || mesh?.userData.width || 2.2) / 2), l = Math.max(.6, (v.length || mesh?.userData.length || 4.6) / 2);
+    const segments = Math.max(1, Math.ceil(Math.abs(angle) / .08));
+    let hits = 0;
+    for (const entity of [...people, ...units]) {
+      if (entity.dead) continue;
+      if (Number(v.pos.y || 0) > entity.pos.y + entity.capsule.height || Number(v.pos.y || 0) + 1.8 < entity.pos.y) continue;
+      let contact = null;
+      for (let i = 0; i < segments; i++) {
+        const a = new THREE.Vector3().copy(prevPos).addScaledVector(travel, i / segments);
+        const b = new THREE.Vector3().copy(prevPos).addScaledVector(travel, (i + 1) / segments);
+        // Small angular slices dilate by the maximum corner excursion; never tunnel while turning.
+        const radius = entity.capsule.radius + Math.hypot(w,l) * Math.abs(angle) / segments / 2;
+        const t = sweepPersonOBB(a,b,lastYaw + angle * (i + .5) / segments,w,l,entity.pos,radius);
+        if (t !== null) { contact = (i + t) / segments; break; }
+      }
+      if (contact === null || speed < .25) continue;
+      if (entity.impactLock > 0) {
+        if (entity.kind === 'cop' && playerBlame(blame)) raiseCrime(0,3);
+        continue;
+      }
+      const impulse = travel.lengthSq() > .001 ? travel.clone().normalize().multiplyScalar(speed * .7) : velocity.clone().multiplyScalar(.7);
+      impulse.y = Math.min(9, 1.2 + speed * .15); impulse.clampLength(0, 48);
+      const damage = speed >= 7 ? Math.max(entity.hp,speed*5) : speed*5;
+      if (personImpact(entity, damage, impulse, blame, 'vehicle', speed, speed >= 7)) hits++;
+    }
+    return hits;
+  }
+  function blastAt(pos, radius = 7, power = 130, blame = false) {
+    if (!pos || ![pos.x,pos.y,pos.z,radius,power].every(Number.isFinite) || radius <= 0 || power <= 0) return 0;
+    let count = 0;
+    // Motion/traffic owns all car explosion damage (including collisionCars()).
+    for (const entity of [...people, ...units]) {
+      const center = entity.pos.clone().add(new THREE.Vector3(0,1,0)), delta = center.clone().sub(pos), distance = delta.length();
+      if (distance >= radius || !lineOfSight(pos,center)) continue;
+      const strength = Math.max(.15,1 - distance / radius);
+      if (delta.lengthSq() < .001) delta.set(0,1,.1);
+      const velocity = delta.normalize().multiplyScalar(Math.min(38,power * .13) * strength); velocity.y = Math.max(3,velocity.y + 4);
+      if (hit(entity,power * strength,velocity,blame,'explosion')) count++;
+    }
+    return count;
   }
   function frighten(origin) {
     for (const npc of people) if (dist(npc.pos, origin) < 55) {
@@ -271,37 +387,39 @@ export function makeAction(scene, world, g) {
     const aim = g.aim?.();
     const direction = aim?.isVector3 && aim.lengthSq() > 1e-8 ? aim.clone().normalize() : new THREE.Vector3(0, 0, -1);
     const wallDistance = obstruction(origin, direction, weapon.range);
-    let target = null, bestScore = Infinity;
+    let target = null, targetDistance = wallDistance;
     for (const entity of [...people, ...units, ...cars]) {
-      const center = entity.pos.clone().add(new THREE.Vector3(0, 1, 0));
-      const delta = center.clone().sub(origin), distance = delta.length(), along = delta.dot(direction);
-      if (distance > weapon.range || along <= 0 || distance < .01) continue;
-      // Full 3D cone: allows modest crosshair forgiveness but never through walls.
-      const lateral = Math.sqrt(Math.max(0, distance * distance - along * along));
-      if (lateral > (entity.kind === 'car' ? 1.15 : .5) + along * weapon.cone || !lineOfSight(origin, center)) continue;
-      const score = lateral / Math.max(1, along) * 55 + along * .012;
-      if (score < bestScore) { bestScore = score; target = entity; }
+      if (entity.dead || entity.wreck) continue;
+      let distance;
+      if (entity.kind === 'car') {
+        const c = Math.cos(entity.yaw), s = Math.sin(entity.yaw), delta = origin.clone().sub(entity.pos);
+        const localOrigin = new THREE.Vector3(delta.x*c-delta.z*s,delta.y,delta.x*s+delta.z*c);
+        const localDirection = new THREE.Vector3(direction.x*c-direction.z*s,direction.y,direction.x*s+direction.z*c);
+        distance = rayBox(localOrigin,localDirection,{minX:-entity.width/2,maxX:entity.width/2,minZ:-entity.length/2,maxZ:entity.length/2,height:1.8},targetDistance);
+      } else {
+        distance = rayCapsule(origin,direction,entity.pos,entity.capsule,targetDistance);
+        // Close melee keeps its original modest forgiveness; ranged aim gets only
+        // four centimeters inside eight meters, never a broad distant aim cone.
+        if (distance === null && origin.distanceTo(entity.pos) < (index ? 8 : weapon.range)) {
+          distance = rayCapsule(origin,direction,entity.pos,{...entity.capsule,radius:entity.capsule.radius + (index ? .04 : .4)},targetDistance);
+        }
+      }
+      if (distance !== null && distance < targetDistance - .001) { targetDistance = distance; target = entity; }
     }
     sound('shot');
-    const endpoint = target ? target.pos.clone().add(new THREE.Vector3(0, 1, 0)) : origin.clone().addScaledVector(direction, wallDistance);
+    const endpoint = origin.clone().addScaledVector(direction, target ? targetDistance : wallDistance);
     if (index) { tracer(origin, endpoint, index === 5 ? 0xff8a67 : index === 4 ? 0xaadfff : 0xffe9a3); frighten(origin); raiseCrime(.45); }
     else burst(origin.clone().addScaledVector(direction, 1), 0xd4b9ff);
     const damage = weapon.damage * (g.hero === 2 && g.skill > 0 ? 2 : 1);
     if (index === 5) {
-      // Stylized immediate rocket burst: bounded radial damage with individual cover checks.
       burst(endpoint, 0xff985d, true); sound('boom');
-      let harmed = false;
-      for (const entity of [...people, ...units, ...cars]) {
-        const center = entity.pos.clone().add(new THREE.Vector3(0, 1, 0));
-        const radiusDistance = center.distanceTo(endpoint);
-        if (radiusDistance < 7 && lineOfSight(endpoint.clone().addScaledVector(direction, -.2), center)) {
-          hit(entity, damage * Math.max(.2, 1 - radiusDistance / 8)); harmed = true;
-        }
-      }
-      if (harmed) raiseCrime(8, 2);
+      blastAt(endpoint.clone().addScaledVector(direction,-.04),7,damage,true);
+      // Traffic owns fixtures and all cars; its fifth argument skips people,
+      // who have already received exactly one local blast above.
+      g.radialBlast?.(endpoint,7,damage,true,true);
     } else if (target) {
-      raiseCrime(target.kind === 'npc' ? 2.5 : 4, target.kind === 'npc' ? 1 : 2);
-      hit(target, damage); sound('hit');
+      const velocity = direction.clone().multiplyScalar(index ? Math.min(20,4 + damage * .09) : 5); velocity.y += index ? 3.5 : 2;
+      hit(target, damage, velocity, true, index ? 'projectile' : 'melee'); sound('hit');
     } else if (index && wallDistance < weapon.range) burst(endpoint, 0xffd391);
     return true;
   }
@@ -311,13 +429,23 @@ export function makeAction(scene, world, g) {
     const root = modelRoot(true, fib ? 0x222b42 : 0xe5eced, 3, fib ? 'fib' : 'police'); root.position.copy(pos);
     const beacon = owned(new THREE.Mesh(new THREE.BoxGeometry(.85, .13, .3), material(0x61aaff, 2)));
     beacon.position.set(0, 1.65, 0); root.add(beacon);
-    const car = { root, pos: root.position, kind: 'car', target: g.pos.clone(), roadblock, fib, beacon, hp: 180, steer: Math.random() > .5 ? 1 : -1, blocked: 0, age: 0 };
+    const car = { id: `pursuit-${String(nextCarId++).padStart(2,'0')}`, type: fib ? 'fib' : 'police', mesh: root, root, pos: root.position, kind: 'car',
+      target: g.pos.clone(), roadblock, fib, beacon, hp: 180, hull: 100, burn: 0, wreck: false, crashLock: 0, spin: 0, vel: new THREE.Vector3(), yaw: 0,
+      yawRate: 0, speed: 0, wreckAge: 0,
+      width: root.userData.width || 2.2, length: root.userData.length || 4.7, steer: Math.random() > .5 ? 1 : -1, blocked: 0, age: 0 };
     root.rotation.y = roadblock ? Math.PI / 2 : random(0, Math.PI * 2);
+    car.yaw = root.rotation.y;
+    if (!openCar(car.pos.x,car.pos.z,car.yaw,car)) {
+      const safe = safePoint(car.pos.x,car.pos.z,1,12,Math.hypot(car.width/2,car.length/2));
+      if (!safe) { dispose(root); return; }
+      car.pos.copy(safe);
+    }
     cars.push(car);
     for (let i = 0; i < (fib ? 2 : 1); i++) {
       if (units.filter(u => u.kind === 'cop').length >= 12) break;
       const p = safePoint(pos.x, pos.z, 2, 6); if (p) { const officer = person('cop', p); officer.fib = fib; officer.hp = fib ? 120 : 90; }
     }
+    return car;
   }
   function makeHeli() {
     if (heli) return;
@@ -420,9 +548,11 @@ export function makeAction(scene, world, g) {
       hacks, hackSymbol: symbols[Math.floor(clock / .95) % 4], hackTarget: symbols[hackSequence[Math.min(hacks, 3)]],
       hackTime: .95 - clock % .95, hackTotal: 4, heat, paid, clock,
       guards: units.filter(u => u.kind === 'guard').map(u => ({ x: u.pos.x, z: u.pos.z, hp: u.hp })),
-      pickups: cash.map(c => ({ x: c.pos.x, z: c.pos.z, amount: c.amount, life: c.life })),
+      pickups: cash.map(c => ({ x: c.pos.x, z: c.pos.z, amount: c.amount, life: c.life, id: c.id })),
       wanted: units.filter(u => u.kind === 'cop').map(u => ({ x: u.pos.x, z: u.pos.z, hp: u.hp, fib: !!u.fib })),
-      policeCars: cars.map(c => ({ x: c.pos.x, z: c.pos.z, roadblock: c.roadblock, fib: c.fib })),
+      policeCars: cars.map(c => ({ id: c.id, x: c.pos.x, y: c.pos.y, z: c.pos.z, roadblock: c.roadblock, fib: c.fib,
+        yaw: c.yaw, vel: c.vel.toArray(), hull: c.hull, hp: c.hp, burn: c.burn, burnBlame: !!c.burnBlame, wreck: c.wreck,
+        crashLock: c.crashLock, yawRate: c.yawRate, spin: c.spin, age: c.age, wreckAge: c.wreckAge })),
     };
   }
   function radar() {
@@ -433,6 +563,7 @@ export function makeAction(scene, world, g) {
   function restore(data) {
     if (!data || typeof data !== 'object') return;
     clearPursuit(); clearGuards();
+    for (const body of ragdolls) retireBody(body); ragdolls.length = 0;
     for (const item of cash) dispose(item.root); cash.length = 0;
     const valid = ['ready', 'guards', 'vault', 'bag', 'escape', 'done'];
     mission = valid.includes(data.mission) ? data.mission : 'ready';
@@ -446,16 +577,30 @@ export function makeAction(scene, world, g) {
     if (mission === 'guards') setupGuards(Array.isArray(data.guards) ? data.guards.filter(p => Number.isFinite(p.x) && Number.isFinite(p.z)) : null);
     for (const item of (Array.isArray(data.pickups) ? data.pickups : []).slice(0, 32)) {
       if (!Number.isFinite(item.x) || !Number.isFinite(item.z) || !(item.amount > 0)) continue;
-      makeCash(flat(item.x, item.z), Math.min(1000, Math.floor(item.amount)));
+      makeCash(flat(item.x, item.z), Math.min(1000, Math.floor(item.amount)), item.id ?? null);
       cash[cash.length - 1].life = THREE.MathUtils.clamp(Number(item.life) || 60, 1, 60);
     }
-    if (stars > 0) {
-      // Rebuild finite saved squads; cars do not duplicate their saved officers.
-      for (const item of (Array.isArray(data.policeCars) ? data.policeCars : []).slice(0, 6)) {
+    // Rebuild finite saved cars, including destroyed bodies. Legacy saves receive
+    // sensible defaults; reconstructing a car never duplicates its saved squad.
+    for (const item of (Array.isArray(data.policeCars) ? data.policeCars : []).slice(0, 6)) {
+        if (!stars && !item.wreck) continue;
         if (!Number.isFinite(item.x) || !Number.isFinite(item.z) || !open(item.x, item.z, 1.3)) continue;
-        const before = units.length; policeCar(flat(item.x, item.z), !!item.roadblock, !!item.fib);
+        const before = units.length; const car = policeCar(flat(item.x, item.z), !!item.roadblock, !!item.fib);
         for (let i = units.length - 1; i >= before; i--) { dispose(units[i].root); units.splice(i, 1); }
-      }
+        if (!car) continue;
+        if (typeof item.id === 'string' && /^pursuit-\d+$/.test(item.id) && !cars.some(c => c !== car && c.id === item.id)) {
+          car.id = item.id; nextCarId = Math.max(nextCarId, Number(item.id.slice(8)) + 1);
+        }
+        const number = (v, fallback, lo, hi) => THREE.MathUtils.clamp(Number.isFinite(v) ? v : fallback,lo,hi);
+        car.pos.y = number(item.y,0,0,20); car.yaw = number(item.yaw,car.yaw,-100,100); car.root.rotation.y = car.yaw;
+        if (Array.isArray(item.vel) && item.vel.length === 3 && item.vel.every(Number.isFinite)) car.vel.fromArray(item.vel).clampLength(0,100);
+        car.hull = number(item.hull,100,0,100); car.hp = number(item.hp,car.hull * 1.8,0,180);
+        car.wreck = !!item.wreck; car.burnBlame = !!item.burnBlame; if (car.wreck) { car.hull = 0; car.hp = 0; }
+        car.burn = number(item.burn,0,0,20); car.crashLock = number(item.crashLock,0,0,5);
+        car.yawRate = number(item.yawRate,0,-8,8); car.spin = number(item.spin,0,-8,8);
+        car.age = number(item.age,0,0,1000); car.wreckAge = number(item.wreckAge,0,0,1000);
+    }
+    if (stars > 0) {
       for (const item of (Array.isArray(data.wanted) ? data.wanted : []).slice(0, 12)) {
         if (!Number.isFinite(item.x) || !Number.isFinite(item.z) || !open(item.x, item.z)) continue;
         const cop = person('cop', flat(item.x, item.z)); cop.hp = Math.max(1, Math.min(120, Number(item.hp) || 90)); cop.fib = !!item.fib;
@@ -480,7 +625,10 @@ export function makeAction(scene, world, g) {
     }
     const playerEye = g.pos.clone().add(new THREE.Vector3(0, g.vehicle ? 1.65 : 1.3, 0));
     seen = false;
-    for (const npc of people) {
+    for (const npc of [...people]) {
+      if (npc.dead) continue;
+      if (!people.includes(npc)) continue;
+      npc.impactLock = Math.max(0,npc.impactLock-dt); npc.stagger = Math.max(0,npc.stagger-dt);
       npc.flee = Math.max(0, npc.flee - dt); npc.wander -= dt;
       if (npc.wander <= 0 || dist(npc.pos, npc.target) < 1) {
         const p = safePoint(npc.pos.x, npc.pos.z, 3, npc.flee > 0 ? 24 : 13);
@@ -491,15 +639,18 @@ export function makeAction(scene, world, g) {
       npc.root.userData.animate?.(clock * (npc.flee > 0 ? 13 : 7) + npc.phase, moving ? npc.flee > 0 ? 1.3 : .6 : 0);
     }
     for (const unit of [...units]) {
+      if (unit.dead) continue;
+      if (!units.includes(unit)) continue;
+      unit.impactLock = Math.max(0,unit.impactLock-dt); unit.stagger = Math.max(0,unit.stagger-dt);
       const distance = dist(unit.pos, g.pos), eye = unit.pos.clone().add(new THREE.Vector3(0, 1.4, 0));
       const canSee = distance < (unit.kind === 'guard' ? 35 : 52 + stars * 3) && lineOfSight(eye, playerEye);
       if (canSee) { if (stars > 0) seen = true; unit.target.copy(g.pos); unit.lost = 0; }
       else { unit.lost += dt; if (dist(unit.pos, unit.target) < 2 && unit.lost > 2) { const p = safePoint(unit.pos.x, unit.pos.z, 3, 12); if (p) unit.target.copy(p); } }
       const chasing = unit.kind === 'guard' ? mission === 'guards' : stars > 0;
-      const moving = chasing && distance > (canSee ? 8 : 1) && steerMove(unit, unit.target, unit.kind === 'guard' ? 2.6 : unit.fib ? 4.4 : 3.8, dt);
+      const moving = unit.stagger <= 0 && chasing && distance > (canSee ? 8 : 1) && steerMove(unit, unit.target, unit.kind === 'guard' ? 2.6 : unit.fib ? 4.4 : 3.8, dt);
       unit.root.userData.animate?.(clock * 10 + unit.phase, moving ? .9 : 0);
       unit.attack -= dt;
-      if (chasing && canSee && distance < (unit.kind === 'guard' ? 25 : 37) && unit.attack <= 0 && g.hp > 0) {
+      if (unit.stagger <= 0 && chasing && canSee && distance < (unit.kind === 'guard' ? 25 : 37) && unit.attack <= 0 && g.hp > 0) {
         unit.attack = random(1.45, 2.7) / (1 + stars * .06);
         const hitChance = distance < 10 ? .65 : .32;
         const endpoint = playerEye.clone().add(new THREE.Vector3(random(-.6, .6), random(-.3, .3), random(-.6, .6)));
@@ -512,15 +663,51 @@ export function makeAction(scene, world, g) {
         if (index !== -1) { dispose(unit.root); units.splice(index, 1); }
       }
     }
-    for (let i = cars.length - 1; i >= 0; i--) {
-      const car = cars[i]; car.age += dt;
+    for (const car of [...cars]) {
+      if (!cars.includes(car)) continue;
+      car.age += dt; if (car.wreck) car.wreckAge += dt;
+      car.hp = THREE.MathUtils.clamp(car.hull,0,100)*1.8;
       car.beacon.material.color.set(Math.sin(clock * 12) > 0 ? 0xff4d77 : 0x4d99ff);
       const distance = dist(car.pos, g.pos);
-      const canSee = stars > 0 && distance < 48 && lineOfSight(car.pos.clone().add(new THREE.Vector3(0, 1.5, 0)), playerEye);
+      const canSee = !car.wreck && stars > 0 && distance < 48 && lineOfSight(car.pos.clone().add(new THREE.Vector3(0, 1.5, 0)), playerEye);
       if (canSee) { seen = true; car.target.copy(g.pos); }
-      const moving = !car.roadblock && dist(car.pos, car.target) > 18 && stars > 0 && steerMove(car, car.target, 8 + stars * .5, dt, 1.35);
-      car.root.userData.animate?.(clock, moving ? 8 + stars * .5 : 0);
-      if (distance > 125 || (car.age > 90 && distance > 45)) { dispose(car.root); cars.splice(i, 1); }
+      const previous = car.pos.clone(); car.prevYaw = car.yaw;
+      // Solver impulses survive intact until their lock expires. Roadblocks are
+      // actual dynamic cars, not pinned obstacles: pushed roadblocks coast too.
+      if (car.crashLock > 0 || car.wreck || car.roadblock) {
+        const desiredYaw = car.yaw + (car.yawRate + car.spin) * dt;
+        if (openCar(car.pos.x,car.pos.z,desiredYaw,car)) car.yaw = desiredYaw;
+        else { car.yawRate *= -.2; car.spin *= -.2; }
+        car.yawRate *= Math.exp(-2 * dt); car.spin *= Math.exp(-2 * dt);
+        car.vel.clampLength(0,100); car.vel.y -= 18 * dt;
+        const steps = Math.max(1,Math.ceil(car.vel.length()*dt/.25));
+        for (let k = 0; k < steps; k++) {
+          for (const axis of ['x','z']) {
+            const old = car.pos[axis]; car.pos[axis] += car.vel[axis]*dt/steps;
+            if (!openCar(car.pos.x,car.pos.z,car.yaw,car)) { car.pos[axis] = old; car.vel[axis] *= -.2; }
+          }
+          car.pos.y = Math.max(ground,car.pos.y + car.vel.y*dt/steps);
+          if (car.pos.y <= ground) car.vel.y = 0;
+        }
+        car.vel.x *= Math.exp(-1.1*dt); car.vel.z *= Math.exp(-1.1*dt);
+      } else {
+        const moving = dist(car.pos,car.target)>18 && stars>0 && steerMove(car,car.target,8+stars*.5,dt,1.35);
+        car.vel.copy(car.pos).sub(previous).multiplyScalar(1/dt);
+        if (moving) car.yaw = car.root.rotation.y;
+      }
+      car.crashLock = Math.max(0,car.crashLock-dt);
+      car.root.rotation.y = car.yaw;
+      car.speed = -Math.sin(car.yaw)*car.vel.x - Math.cos(car.yaw)*car.vel.z;
+      car.root.userData.animate?.(clock,car.speed);
+      // The common traffic solver sweeps people and ticks the fuse once per step.
+      if (distance > 125 || (car.age > 90 && distance > 45)) {
+        const index = cars.indexOf(car); if (index !== -1) { dispose(car.root); cars.splice(index,1); }
+      }
+    }
+    for (let i = ragdolls.length-1; i >= 0; i--) {
+      const body = ragdolls[i]; body.step(dt);
+      body.glow.position.set(body.root.position.x,ground + .045,body.root.position.z);
+      if (body.age > 45) { retireBody(body); ragdolls.splice(i,1); }
     }
     if (stars >= 4) makeHeli(); else removeHeli();
     if (heli) {
@@ -552,8 +739,12 @@ export function makeAction(scene, world, g) {
     } else { seen = false; hidden = 0; }
     for (let i = cash.length - 1; i >= 0; i--) {
       const c = cash[i]; c.life -= dt; c.root.rotation.y += dt * 1.6; c.root.position.y = .6 + Math.sin(clock * 3 + i) * .13;
-      if (dist(c.pos, g.pos) < 2.3 && g.hp > 0) {
+      if (c.body) { c.pos.x = c.body.root.position.x; c.pos.z = c.body.root.position.z; }
+      const landed = !c.body || c.body.sleeping || (c.body.age > .7 && c.body.root.position.y < .4);
+      c.root.visible = landed;
+      if (landed && dist(c.pos, g.pos) < 2.3 && g.hp > 0 && Math.abs(g.pos.y-c.pos.y) < 3) {
         dispose(c.root); cash.splice(i, 1); dirty(); g.addCash?.(c.amount); sound('cash');
+        g.event?.('cashPickup',{amount:c.amount,id:c.id,x:c.pos.x,z:c.pos.z});
       }
       else if (c.life <= 0) { dispose(c.root); cash.splice(i, 1); dirty(); }
     }
@@ -582,5 +773,12 @@ export function makeAction(scene, world, g) {
       try { g.save?.(); } finally { saving = false; }
     }
   }
-  return { update, fire, interact, radar, state, restore, resetOnDown };
+  function diagnostics() {
+    return { people: [...people,...units].filter(e=>!e.dead).map(e=>({id:e.id,kind:e.kind,x:e.pos.x,y:e.pos.y,z:e.pos.z,hp:e.hp,capsule:{...e.capsule}})),
+      ragdolls: ragdolls.map(b=>({id:b.id,kind:b.kind,x:b.root.position.x,y:b.root.position.y,z:b.root.position.z,sleeping:b.sleeping,age:b.age,
+        joints:b.nodes.map(n=>({x:n.p.x,y:n.p.y,z:n.p.z})),constraints:b.constraints.length})),
+      cash: cash.map(c=>({id:c.id,amount:c.amount,x:c.pos.x,y:c.pos.y,z:c.pos.z,available:c.root.visible})),
+      cars: cars.map(c=>({id:c.id,type:c.type,x:c.pos.x,y:c.pos.y,z:c.pos.z,vel:c.vel.toArray(),hull:c.hull,wreck:c.wreck,crashLock:c.crashLock})), effects:effects.length };
+  }
+  return { update, fire, interact, radar, state, restore, resetOnDown, vehicleSweep, blastAt, collisionCars:()=>cars, diagnostics };
 }

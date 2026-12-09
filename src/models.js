@@ -11,6 +11,60 @@ const q = new THREE.Quaternion();
 const e = new THREE.Euler();
 const m = new THREE.Matrix4();
 
+// Reusable local-space face mapping survives merges, recolors and action clones.
+export function ensureSurfaceUV(g) {
+  if (g.getAttribute('uv')) return g;
+  if (!g.getAttribute('normal')) g.computeVertexNormals();
+  const p = g.getAttribute('position'), n = g.getAttribute('normal');
+  const uv = new Float32Array(p.count * 2);
+  for (let i = 0; i < p.count; i++) {
+    const x = Math.abs(n.getX(i)), y = Math.abs(n.getY(i)), z = Math.abs(n.getZ(i));
+    uv[i * 2] = y >= x && y >= z ? p.getX(i) : x >= z ? p.getZ(i) : p.getX(i);
+    uv[i * 2 + 1] = y >= x && y >= z ? p.getZ(i) : p.getY(i);
+  }
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  return g;
+}
+
+let paintTextures = null, paintUsers = 0;
+export function acquirePaintTextures(anisotropy = 1) {
+  paintUsers++;
+  if (paintTextures) return paintTextures;
+  const size = 512, diffuse = new Uint8Array(size * size * 4), normal = diffuse.slice();
+  let seed = 73491;
+  const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+  for (let i = 0; i < diffuse.length; i += 4) {
+    const flake = random() > .975, shade = flake ? 255 : 232 + Math.floor(random() * 18);
+    diffuse.set([shade, shade, shade, 255], i);
+    normal.set([128 + Math.round((random() - .5) * (flake ? 32 : 5)), 128 + Math.round((random() - .5) * (flake ? 32 : 5)), 254, 255], i);
+  }
+  const texture = (data, colorSpace) => {
+    const t = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+    t.name = 'Procedural automotive metalflakes 512'; t.colorSpace = colorSpace;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 3);
+    t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter;
+    t.generateMipmaps = true; t.anisotropy = anisotropy; t.needsUpdate = true; return t;
+  };
+  paintTextures = { map: texture(diffuse, THREE.SRGBColorSpace), normalMap: texture(normal, THREE.NoColorSpace) };
+  return paintTextures;
+}
+export function releasePaintTextures() {
+  if (paintUsers > 0) paintUsers--;
+  if (paintUsers === 0 && paintTextures) {
+    paintTextures.map.dispose(); paintTextures.normalMap.dispose(); paintTextures = null;
+  }
+}
+function paintMaterialFor(type, color) {
+  const material = new THREE.MeshPhysicalMaterial({
+    color, vertexColors: true, metalness: type === 'boat' ? .08 : .58,
+    roughness: type === 'fib' ? .38 : .27, clearcoat: 1, clearcoatRoughness: .16,
+    flatShading: true, envMapIntensity: 1.05,
+    ...(paintTextures || {}), normalScale: new THREE.Vector2(.11, .11)
+  });
+  material.name = 'vehicle-paint'; material.userData.vehiclePaint = true;
+  return material;
+}
+
 function bake(geometry, color, position = [0, 0, 0], rotation = [0, 0, 0]) {
   const g = geometry.index ? geometry.toNonIndexed() : geometry;
   if (g !== geometry) geometry.dispose();
@@ -23,6 +77,7 @@ function bake(geometry, color, position = [0, 0, 0], rotation = [0, 0, 0]) {
   e.set(...rotation); q.setFromEuler(e); v.set(...position);
   m.compose(v, q, new THREE.Vector3(1, 1, 1));
   g.applyMatrix4(m);
+  ensureSurfaceUV(g);
   return g;
 }
 function box(parts, size, pos, color, rot) { parts.push(bake(new THREE.BoxGeometry(...size), color, pos, rot)); }
@@ -176,7 +231,7 @@ function wheelGeometry(radius, width) {
   });
 }
 function carGeometry(type) {
-  const paint=[], detail=[], lights=[];
+  const paint=[], detail=[], lights=[], headlamps=[], taillamps=[];
   const sport=type==='sport', armored=type==='fib';
   const width=armored?1.06:0.96, length=armored?2.5:2.25;
   hull(paint,[[-length,0.38,sport?0.67:0.85,width*0.88,width*0.94],[-1.3,0.36,sport?0.83:0.95,width,width],[1.35,0.36,0.92,width,width],[length,0.39,0.79,width*0.94,width*0.92]],0xffffff);
@@ -196,8 +251,8 @@ function carGeometry(type) {
   box(detail,[width*1.94,0.16,0.15],[0,0.48,length+0.03],BLACK);
   box(detail,[0.63,0.19,0.035],[0,0.68,-length-0.035],0x252e33);
   for(const x of [-width*0.68,width*0.68]) {
-    box(detail,[sport?0.48:0.38,0.15,0.04],[x,0.7,-length-0.05],0xf5efb3);
-    box(detail,[0.4,0.13,0.035],[x,0.69,length+0.04],0xb93430);
+    box(headlamps,[sport?0.48:0.38,0.15,0.04],[x,0.7,-length-0.05],0xf5efb3);
+    box(taillamps,[0.4,0.13,0.035],[x,0.69,length+0.04],0xb93430);
   }
   box(detail,[0.32,0.1,0.04],[0,0.51,length+0.09],0xd8daca);
   if(sport) {
@@ -234,7 +289,7 @@ function carGeometry(type) {
     box(detail,[1.8,0.29,0.14],[0,0.62,-2.63],0x535c63);
     for(const x of [-0.65,0.65]) box(detail,[0.08,0.65,0.14],[x,0.86,-2.62],BLACK);
   }
-  return { paint:merged(paint), detail:merged(detail), lights:merged(lights), wheels:[[-width,0.35,-1.4],[width,0.35,-1.4],[-width,0.35,1.38],[width,0.35,1.38]], radius:0.35, length:length*2.1, width:width*2.3 };
+  return { paint:merged(paint), detail:merged(detail), lights:merged(lights), headlamps:merged(headlamps), taillamps:merged(taillamps), wheels:[[-width,0.35,-1.4],[width,0.35,-1.4],[-width,0.35,1.38],[width,0.35,1.38]], radius:0.35, length:length*2.1, width:width*2.3 };
 }
 function aircraftGeometry(type) {
   const p=[],d=[],r=[],tail=[],lights=[];
@@ -302,8 +357,16 @@ export function makeVehicle(type, color) {
   const car=['sport','taxi','police','fib'].includes(type);
   const data=cached(`vehicle:${type}`,()=>car?carGeometry(type):type==='boat'?boatGeometry():aircraftGeometry(type));
   const group=new THREE.Group(); group.name=type;
-  const paintMaterial=MAT.clone(); paintMaterial.color.set(color??vehicleDefaults[type]);
+  const paintMaterial=paintMaterialFor(type,color??vehicleDefaults[type]);
   group.add(mesh(data.paint,paintMaterial),mesh(data.detail));
+  for(const kind of ['headlamps','taillamps']) if(data[kind]) {
+    const material=cached(`vehicle-${kind}`,()=>new THREE.MeshStandardMaterial({
+      vertexColors:true, roughness:.24,
+      emissive:kind==='taillamps'?0xff1810:0xffe4af,
+      emissiveIntensity:kind==='taillamps'?2.3:1.7
+    }));
+    material.name=kind; const light=mesh(data[kind],material); light.castShadow=false; group.add(light);
+  }
   const wheels=[];
   if(data.wheels) for(const position of data.wheels) {
     const w=mesh(wheelGeometry(data.radius,0.24)); w.position.set(...position); group.add(w); wheels.push(w);
@@ -312,7 +375,12 @@ export function makeVehicle(type, color) {
   if(data.rotor) { rotor=mesh(data.rotor); rotor.position.set(0,2.68,-0.15); group.add(rotor); }
   if(data.tail) { tail=mesh(data.tail); tail.position.set(0.15,1.92,2.92); group.add(tail); }
   if(data.lights) {
-    const material=MAT.clone(); material.emissive.set(0xffffff); material.emissiveIntensity=0.6;
+    const material=MAT.clone(); material.emissive.set(0xffffff); material.emissiveIntensity=3.8;
+    material.name='police-flasher'; material.userData.vertexEmission=true;
+    material.onBeforeCompile=(shader)=>{
+      shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n#ifdef USE_COLOR\n totalEmissiveRadiance *= vColor;\n#endif');
+    };
+    material.customProgramCacheKey=()=> 'vertex-emission-v1';
     // One draw call for both colors; alter per-half vertex colors to alternate flashes.
     lamp=mesh(data.lights.clone(),material); lamp.castShadow=false; group.add(lamp);
     lamp.userData.base=lamp.geometry.getAttribute('color').array.slice();
@@ -327,7 +395,14 @@ export function makeVehicle(type, color) {
     cone=new THREE.Mesh(g,material); cone.position.set(0.27,0.99,-1.08); cone.rotation.x=0.28; group.add(cone);
   }
   group.userData.type=type; group.userData.length=data.length; group.userData.width=data.width;
-  group.userData.paint=(hexColor)=>{ paintMaterial.color.set(hexColor); };
+  group.userData.paint=(hexColor)=>{
+    group.traverse(object=>{
+      if(!object.material) return;
+      for(const material of Array.isArray(object.material)?object.material:[object.material]) {
+        if(material.userData.vehiclePaint || material.name==='vehicle-paint') material.color.set(hexColor);
+      }
+    });
+  };
   group.userData.animate=(t=0,speed=0)=>{
     for(const w of wheels) w.rotation.x=-t*speed/data.radius;
     if(rotor) rotor.rotation.y=t*(24+Math.min(Math.abs(speed),30));

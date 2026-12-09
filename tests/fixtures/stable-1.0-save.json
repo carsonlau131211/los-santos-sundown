@@ -1,0 +1,550 @@
+{
+ "version": 1,
+ "date": 1796827836270,
+ "hero": 1,
+ "stats": [
+  {
+   "cash": 50000,
+   "hp": 100,
+   "cool": 0
+  },
+  {
+   "cash": 15000,
+   "hp": 100,
+   "cool": 0
+  },
+  {
+   "cash": 5000,
+   "hp": 100,
+   "cool": 0
+  }
+ ],
+ "weapon": 1,
+ "ammo": [
+  0,
+  96,
+  150,
+  150,
+  20,
+  6
+ ],
+ "skill": 0,
+ "waypoint": {
+  "x": -167.15633314520682,
+  "z": -159.08731758445538
+ },
+ "motion": {
+  "version": 2,
+  "pos": [
+   54,
+   0.18,
+   70
+  ],
+  "yaw": 0,
+  "pitch": 0.035,
+  "hero": 1,
+  "vehicle": null,
+  "speed": 0,
+  "radio": 0,
+  "heroes": [
+   {
+    "pos": [
+     0,
+     0.18,
+     24
+    ],
+    "yaw": 0,
+    "pitch": 0.035,
+    "vehicle": null,
+    "vel": [
+     0,
+     0,
+     0
+    ],
+    "parachute": false,
+    "falling": 0
+   },
+   {
+    "pos": [
+     54,
+     0.18,
+     70
+    ],
+    "yaw": 0,
+    "pitch": 0.035,
+    "vehicle": null,
+    "vel": [
+     0,
+     0,
+     0
+    ],
+    "parachute": false,
+    "falling": 0
+   },
+   {
+    "pos": [
+     197,
+     0.18,
+     -150
+    ],
+    "yaw": 0,
+    "pitch": 0.035,
+    "vehicle": null,
+    "vel": [
+     0,
+     0,
+     0
+    ],
+    "parachute": false,
+    "falling": 0
+   }
+  ],
+  "vehicles": [
+   {
+    "id": "v0",
+    "type": "sport",
+    "pos": [
+     3,
+     0.18,
+     24
+    ],
+    "yaw": 0,
+    "vel": [
+     0,
+     0,
+     0
+    ],
+    "speed": 0,
+    "nitro": false,
+    "paint": "#e8563f",
+    "ai": false,
+    "waypoint": 0,
+    "rotation": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "id": "v1",
+    "type": "boat",
+    "pos": [
+     -198,
+     -0.32,
+     33
+    ],
+    "yaw": 1.5707963267948966,
+    "vel": [
+     0,
+     0,
+     0
+    ],
+    "speed": 0,
+    "nitro": false,
+    "paint": null,
+    "ai": false,
+    "waypoint": 0,
+    "rotation": [
+     0,
+     1.5707963267948966,
+     0
+    ]
+   },
+   {
+    "id": "v2",
+    "type": "heli",
+    "pos": [
+     200,
+     0.18,
+     -154
+    ],
+    "yaw": 0,
+    "vel": [
+     0,
+     0,
+     0
+    ],
+    "speed": 0,
+    "nitro": false,
+    "paint": null,
+    "ai": false,
+    "waypoint": 0,
+    "rotation": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "id": "v3",
+    "type": "jet",
+    "pos": [
+     230,
+     0.18,
+     -165
+    ],
+    "yaw": 0,
+    "vel": [
+     0,
+     0,
+     0
+    ],
+    "speed": 0,
+    "nitro": false,
+    "paint": null,
+    "ai": false,
+    "waypoint": 0,
+    "rotation": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "id": "v4",
+    "type": "sport",
+    "pos": [
+     57,
+     0.18,
+     76
+    ],
+    "yaw": 0,
+    "vel": [
+     0,
+     0,
+     0
+    ],
+    "speed": 0,
+    "nitro": false,
+    "paint": "#2da69b",
+    "ai": false,
+    "waypoint": 0,
+    "rotation": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "id": "v5",
+    "type": "sport",
+    "pos": [
+     -71.00734740224539,
+     0.18,
+     -105
+    ],
+    "yaw": -1.5707963267948966,
+    "vel": [
+     3.157546364872042,
+     0,
+     0
+    ],
+    "speed": 3.1575463648720423,
+    "nitro": false,
+    "paint": "#e8563f",
+    "ai": true,
+    "waypoint": 1,
+    "rotation": [
+     0,
+     -1.5707963267948966,
+     0
+    ]
+   },
+   {
+    "id": "v6",
+    "type": "taxi",
+    "pos": [
+     111,
+     0.18,
+     29.639000567750596
+    ],
+    "yaw": 0,
+    "vel": [
+     0,
+     0,
+     -3.8679942969682517
+    ],
+    "speed": 3.8679942969682517,
+    "nitro": false,
+    "paint": null,
+    "ai": true,
+    "waypoint": 2,
+    "rotation": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "id": "v7",
+    "type": "sport",
+    "pos": [
+     178.83065373325582,
+     0.18,
+     51
+    ],
+    "yaw": 1.5707963267948966,
+    "vel": [
+     -4.578442229064461,
+     0,
+     0
+    ],
+    "speed": 4.578442229064461,
+    "nitro": false,
+    "paint": "#6099d1",
+    "ai": true,
+    "waypoint": 3,
+    "rotation": [
+     0,
+     1.5707963267948966,
+     0
+    ]
+   },
+   {
+    "id": "v8",
+    "type": "police",
+    "pos": [
+     -111,
+     0.18,
+     -83.72734740224539
+    ],
+    "yaw": -3.141592653589793,
+    "vel": [
+     0,
+     0,
+     3.1575463648720423
+    ],
+    "speed": 3.1575463648720423,
+    "nitro": false,
+    "paint": null,
+    "ai": true,
+    "waypoint": 0,
+    "rotation": [
+     0,
+     -3.141592653589793,
+     0
+    ]
+   },
+   {
+    "id": "v9",
+    "type": "sport",
+    "pos": [
+     48.360999432249415,
+     0.18,
+     -105
+    ],
+    "yaw": -1.5707963267948966,
+    "vel": [
+     3.8679942969682517,
+     0,
+     0
+    ],
+    "speed": 3.8679942969682517,
+    "nitro": false,
+    "paint": "#e8563f",
+    "ai": true,
+    "waypoint": 1,
+    "rotation": [
+     0,
+     -1.5707963267948966,
+     0
+    ]
+   },
+   {
+    "id": "v10",
+    "type": "taxi",
+    "pos": [
+     219,
+     0.18,
+     -17.48934626674421
+    ],
+    "yaw": 0,
+    "vel": [
+     0,
+     0,
+     -4.578442229064461
+    ],
+    "speed": 4.578442229064461,
+    "nitro": false,
+    "paint": null,
+    "ai": true,
+    "waypoint": 2,
+    "rotation": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "id": "v11",
+    "type": "sport",
+    "pos": [
+     12.207347402245375,
+     0.18,
+     159
+    ],
+    "yaw": 1.5707963267948966,
+    "vel": [
+     -3.1575463648720423,
+     0,
+     0
+    ],
+    "speed": 3.1575463648720423,
+    "nitro": false,
+    "paint": "#6099d1",
+    "ai": true,
+    "waypoint": 3,
+    "rotation": [
+     0,
+     1.5707963267948966,
+     0
+    ]
+   },
+   {
+    "id": "v12",
+    "type": "police",
+    "pos": [
+     -3,
+     0.18,
+     71.40099943224942
+    ],
+    "yaw": -3.141592653589793,
+    "vel": [
+     0,
+     0,
+     3.8679942969682517
+    ],
+    "speed": 3.8679942969682517,
+    "nitro": false,
+    "paint": null,
+    "ai": true,
+    "waypoint": 0,
+    "rotation": [
+     0,
+     -3.141592653589793,
+     0
+    ]
+   },
+   {
+    "id": "v13",
+    "type": "sport",
+    "pos": [
+     154.7693462667442,
+     0.18,
+     3
+    ],
+    "yaw": -1.5707963267948966,
+    "vel": [
+     4.578442229064461,
+     0,
+     0
+    ],
+    "speed": 4.578442229064461,
+    "nitro": false,
+    "paint": "#e8563f",
+    "ai": true,
+    "waypoint": 1,
+    "rotation": [
+     0,
+     -1.5707963267948966,
+     0
+    ]
+   },
+   {
+    "id": "v14",
+    "type": "taxi",
+    "pos": [
+     111,
+     0.18,
+     43.64734740224537
+    ],
+    "yaw": 0,
+    "vel": [
+     0,
+     0,
+     -3.157546364872042
+    ],
+    "speed": 3.1575463648720423,
+    "nitro": false,
+    "paint": null,
+    "ai": true,
+    "waypoint": 2,
+    "rotation": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "id": "v15",
+    "type": "sport",
+    "pos": [
+     31.079000567750583,
+     0.18,
+     159
+    ],
+    "yaw": 1.5707963267948966,
+    "vel": [
+     -3.8679942969682517,
+     0,
+     0
+    ],
+    "speed": 3.8679942969682517,
+    "nitro": false,
+    "paint": "#6099d1",
+    "ai": true,
+    "waypoint": 3,
+    "rotation": [
+     0,
+     1.5707963267948966,
+     0
+    ]
+   },
+   {
+    "id": "v16",
+    "type": "police",
+    "pos": [
+     -3,
+     0.18,
+     118.52934626674421
+    ],
+    "yaw": -3.141592653589793,
+    "vel": [
+     0,
+     0,
+     4.578442229064461
+    ],
+    "speed": 4.578442229064461,
+    "nitro": false,
+    "paint": null,
+    "ai": true,
+    "waypoint": 0,
+    "rotation": [
+     0,
+     -3.141592653589793,
+     0
+    ]
+   }
+  ]
+ },
+ "action": {
+  "stars": 0,
+  "hidden": 0,
+  "seen": false,
+  "mission": "ready",
+  "goal": "徒步前往 H 銀行標記，開始銀行挑戰",
+  "guardLeft": 0,
+  "hacks": 0,
+  "hackSymbol": "●",
+  "hackTarget": "◆",
+  "hackTime": 0.7826599999999562,
+  "hackTotal": 4,
+  "heat": 0,
+  "paid": false,
+  "clock": 0.1673400000000438,
+  "guards": [],
+  "pickups": [],
+  "wanted": [],
+  "policeCars": []
+ }
+}

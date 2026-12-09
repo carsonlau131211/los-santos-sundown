@@ -7,6 +7,7 @@ export function makeAudio() {
   let sirenGain, sirenOsc, noise, muted = false, paused = false, allowed = false;
   let station = -1, step = 0, next = 0, engineLevel = 0, sirenLevel = 0;
   const live = new Set();
+  const impactAt = { metal: -1, crash: -1 };
   // Each station has its own original 16-bar progression and melodic vocabulary.
   const stations = [
     { bpm: 104, wave: 'triangle', roots: [45, 41, 48, 43], minor: true,
@@ -29,12 +30,15 @@ export function makeAudio() {
     }
   }
   function voice({ freq = 440, endFreq, wave = 'sine', duration = .15,
-    gain = .1, at, group = 'effects', noisy = false, cutoff = 5000 }) {
+    gain = .1, at, group = 'effects', noisy = false, cutoff = 5000,
+    filterType = 'lowpass', endCutoff, resonance = 1 }) {
     if (!ctx || paused || !allowed || muted || live.size >= 72) return;
     at = at ?? ctx.currentTime;
     const source = noisy ? ctx.createBufferSource() : ctx.createOscillator();
     const envelope = ctx.createGain(), filter = ctx.createBiquadFilter();
-    filter.type = 'lowpass'; filter.frequency.value = cutoff;
+    filter.type = filterType; filter.frequency.setValueAtTime(cutoff, at);
+    filter.Q.value = resonance;
+    if (endCutoff) filter.frequency.exponentialRampToValueAtTime(Math.max(40, endCutoff), at + duration);
     if (noisy) source.buffer = noise;
     else {
       source.type = wave; source.frequency.setValueAtTime(Math.max(20, freq), at);
@@ -101,11 +105,44 @@ export function makeAudio() {
   return {
     unlock() { allowed = true; if (init()) run(); },
     setMuted(value) { muted = !!value; if (muted) clear(); ramp(master, muted ? 0 : .48, .025); },
-    sfx(name) {
+    sfx(name, speed, volume = 1) {
       if (!ctx || paused || !allowed || muted || ctx.state !== 'running') return;
       const t = ctx.currentTime;
       const tone = (freq, endFreq, duration, gain, wave = 'sine', delay = 0) => voice({ freq, endFreq, duration, gain, wave, at: t + delay });
+      // New impacts accept either (name, speed, volume) or (name, {speed, volume}).
+      // Rate/voice caps keep repeated collision callbacks from masking the music.
+      let impactGain = 1, impactSpeed = .5;
+      if (name === 'metal' || name === 'crash') {
+        if (speed && typeof speed === 'object') { volume = speed.volume ?? volume; speed = speed.speed; }
+        const raw = Number(speed);
+        impactSpeed = Number.isFinite(raw) ? clamp(Math.abs(raw) / 40, 0, 1) : .5;
+        const level = Number(volume);
+        impactGain = clamp(Number.isFinite(level) ? level : 1, 0, 1) * (.4 + .6 * impactSpeed);
+        if (!impactGain || live.size > 64 || t - impactAt[name] < (name === 'metal' ? .045 : .1)) return;
+        impactAt[name] = t;
+      }
       switch (name) {
+        case 'metal':
+          // A dry fracture followed by inharmonic, falling metallic resonances.
+          voice({ noisy: true, duration: .045, gain: .23 * impactGain, cutoff: 5700,
+            filterType: 'highpass', resonance: .7 });
+          tone(165, 55, .075, .14 * impactGain, 'triangle');
+          tone(940, 905, .25, .105 * impactGain);
+          tone(1510, 1440, .18, .065 * impactGain, 'sine', .008);
+          tone(2470, 2300, .11, .04 * impactGain, 'triangle', .003);
+          break;
+        case 'crash': {
+          const length = .2 + impactSpeed * .24;
+          // Resonant sliding noise + descending tire squeal, beneath a low thump.
+          voice({ noisy: true, duration: length, gain: .27 * impactGain, cutoff: 2100,
+            endCutoff: 650, filterType: 'bandpass', resonance: 2.8 });
+          voice({ freq: 830 + impactSpeed * 360, endFreq: 340, wave: 'sawtooth',
+            duration: length * .9, gain: .075 * impactGain, cutoff: 1600,
+            endCutoff: 600, filterType: 'bandpass', resonance: 1.7, at: t + .012 });
+          tone(105 + impactSpeed * 35, 29, .22, .29 * impactGain);
+          voice({ noisy: true, duration: .065, gain: .16 * impactGain, cutoff: 800 });
+          break;
+        }
         case 'shot': voice({ noisy: true, duration: .075, gain: .26, cutoff: 3300 }); tone(140, 45, .08, .2); break;
         case 'boom': voice({ noisy: true, duration: .7, gain: .36, cutoff: 750 }); tone(90, 24, .55, .34); break;
         case 'cash': tone(880, null, .14, .12, 'triangle'); tone(1320, null, .22, .12, 'triangle', .10); tone(1760, null, .25, .09, 'sine', .2); break;

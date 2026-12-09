@@ -1,8 +1,16 @@
 import * as THREE from 'three';
+import { createStreetPhysics } from './street-physics.js';
 
 /** Procedural Pacific-city scenery. All positions use Y-up, and ground is Y=0.
  * No lights, cameras, vehicles, characters or external assets are created here.
  * Collision rectangles are axis aligned, ground-supported architectural solids.
+ * street: 337 breakable fixtures / 49 merged instanced draws: 67 streetlights,
+ * 168 intersection signal units, 84 hydrants, 7 freestanding signs, 11 runway lamps.
+ * Call street.contact(v, previousPosition, dt, g) after EACH vehicle's movement;
+ * street.step(dt, camera, playerPosition) once per simulation tick;
+ * street.blast(position, radius, power, g) on explosions. blocksPoint is optional on foot.
+ * diagnostics exposes fixture poses, physical properties, counters and timed break/reset events.
+ * Building-attached signs, architectural solids and unrelated environmental furniture stay static.
  */
 export function makeWorld(scene) {
   const root = new THREE.Group();
@@ -57,10 +65,25 @@ export function makeWorld(scene) {
   materials.leaf.side = materials.leafLight.side = THREE.DoubleSide;
   const batches = new Map();
   const dummy = new THREE.Object3D();
+  const street = createStreetPhysics(root, solids, { geometries, materials });
+  let capture = null;
+  const recordFixturePart = (kind, material, shadow) => {
+    const matrix = dummy.matrix.clone();
+    matrix.elements[12] -= capture.x; matrix.elements[13] -= capture.y; matrix.elements[14] -= capture.z;
+    capture.parts.push({ kind, material, shadow, matrix });
+  };
+  // Captured meshes never enter the old static batches: panels, lettering and poles move together.
+  const fixture = (key, kind, x, z, build, y = 0) => {
+    capture = { x, y, z, parts: [] };
+    build();
+    const parts = capture.parts; capture = null;
+    return street.register(key, kind, x, y, z, parts);
+  };
   const add = (kind, material, x, y, z, sx, sy, sz, rx = 0, ry = 0, rz = 0, shadow = true) => {
     const key = `${kind}/${material}/${shadow ? 1 : 0}`;
-    if (!batches.has(key)) batches.set(key, { kind, material, shadow, transforms: [] });
     dummy.position.set(x, y, z); dummy.rotation.set(rx, ry, rz); dummy.scale.set(sx, sy, sz); dummy.updateMatrix();
+    if (capture) { recordFixturePart(kind, material, shadow); return; }
+    if (!batches.has(key)) batches.set(key, { kind, material, shadow, transforms: [] });
     batches.get(key).transforms.push(dummy.matrix.clone());
   };
   const box = (material, x, y, z, w, h, d, shadow = true) => add('box', material, x, y, z, w, h, d, 0, 0, 0, shadow);
@@ -76,6 +99,7 @@ export function makeWorld(scene) {
     dummy.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), delta.normalize());
     dummy.scale.set(radius, length, radius); dummy.updateMatrix();
     const key = `${kind}/${material}/1`;
+    if (capture) { recordFixturePart(kind, material, true); return; }
     if (!batches.has(key)) batches.set(key, { kind, material, shadow: true, transforms: [] });
     batches.get(key).transforms.push(dummy.matrix.clone());
   };
@@ -189,11 +213,44 @@ export function makeWorld(scene) {
     add('sphere', 'trunk', tx + 0.25, h - 0.25, tz, 0.16, 0.19, 0.16);
   };
   const lamp = (x, z, toward = 1) => {
-    box('metal', x, 0.25, z, 0.52, 0.5, 0.52);
-    line('metal', [x,0.5,z], [x,7.6,z], 0.095);
-    line('metal', [x,7.6,z], [x+toward*1.5,8,z], 0.075);
-    box('metal', x+toward*1.5, 7.92, z, 0.75, 0.2, 0.4);
-    box('lamp', x+toward*1.5, 7.79, z, 0.61, 0.05, 0.32, false);
+    fixture(`streetlight/${toward}`, 'streetlight', x, z, () => {
+      box('metal', x, 0.25, z, 0.52, 0.5, 0.52);
+      line('metal', [x,0.5,z], [x,7.6,z], 0.095);
+      line('metal', [x,7.6,z], [x+toward*1.5,8,z], 0.075);
+      box('metal', x+toward*1.5, 7.92, z, 0.75, 0.2, 0.4);
+      box('lamp', x+toward*1.5, 7.79, z, 0.61, 0.05, 0.32, false);
+    });
+  };
+  const hydrant = (x, z) => fixture('hydrant', 'hydrant', x, z, () => {
+    add('cylinder', 'metal', x, 0.13, z, 0.32, 0.26, 0.32);
+    add('cylinder', 'red', x, 0.65, z, 0.23, 0.86, 0.23);
+    add('sphere', 'red', x, 1.1, z, 0.25, 0.17, 0.25);
+    line('red', [x-0.39,0.72,z], [x+0.39,0.72,z], 0.14);
+    for (const s of [-1,1]) add('cylinder', 'metal', x+s*0.4, 0.72, z, 0.16, 0.09, 0.16, 0, 0, Math.PI/2);
+    box('metal', x, 1.28, z, 0.12, 0.13, 0.12);
+  });
+  const trafficSignal = (x, z, axis, toward) => fixture(`trafficSignal/${axis}/${toward}`, 'trafficSignal', x, z, () => {
+    box('metal', x, 0.25, z, 0.48, 0.5, 0.48);
+    line('metal', [x,0.5,z], [x,6.2,z], 0.11);
+    const hx = x+(axis==='x'?toward*4:0), hz = z+(axis==='z'?toward*4:0);
+    line('metal', [x,6.2,z], [hx,6.2,hz], 0.095);
+    line('metal', [hx,6.2,hz], [hx,5.4,hz], 0.075);
+    box('metal', hx, 5.15, hz, axis==='x'?0.44:0.38, 1.38, axis==='x'?0.38:0.44);
+    for (let i=0; i<3; i++) {
+      const color=['red','yellow','mint'][i];
+      if (axis==='x') box(color, hx, 5.57-i*0.42, hz+0.205, 0.29, 0.29, 0.065, false);
+      else box(color, hx+0.205, 5.57-i*0.42, hz, 0.065, 0.29, 0.29, false);
+    }
+    // A narrow street-name plate on the same pole, not an oversized collision envelope.
+    box('teal', x, 3.1, z, axis==='x'?1.7:0.12, 0.36, axis==='x'?0.12:1.7);
+    text(axis==='x'?'COAST':'PALM', x+(axis==='z'?0.075:0), 3.1, z+(axis==='x'?0.075:0), 0.23, 'white', axis==='x'?'z':'x');
+  });
+  for (const x of roads.xs) for (const z of roads.zs) {
+    for (const side of [-1,1]) {
+      trafficSignal(x+side*8.4, z+side*8.4, 'x', -side);
+      trafficSignal(x-side*8.4, z+side*8.4, 'z', -side);
+    }
+    hydrant(x+8.1, z+13.5);
   };
   const bench = (x, z) => {
     box('trunk', x, 0.62, z, 2.4, 0.16, 0.65); box('trunk', x, 1.1, z-0.32, 2.4, 0.75, 0.12);
@@ -202,7 +259,10 @@ export function makeWorld(scene) {
   for (let z = -325; z < 340; z += 30) { palm(-143, z, 10 + rand()*3, 1.4); lamp(-129, z+8, -1); if (Math.abs(z)%3 < 1.5) bench(-131,z+16); }
   for (const x of [-108,-54,0,54,108,162,216]) for (let z = -90; z < 190; z += 54) {
     lamp(x+8,z+15,-1); if (rand() > 0.3) palm(x-9,z+20,8+rand()*4,0.6);
+    hydrant(x-8.2,z+30);
   }
+  // Nearby reproducible tests, away from the default parked car.
+  lamp(7.3,10,-1); lamp(7.3,-8,-1);
 
   const building = (x, z, w, d, h, material, style = 0) => {
     block(material, x, z, w, d, h);
@@ -290,7 +350,9 @@ export function makeWorld(scene) {
   add('cylinder','teal',9,0.13,-22,1.8,0.04,1.8,0,0,0,false);
   text('$',9,0.17,-22,2.1,'white','ground');
   // An upright freestanding street beacon, alongside rather than inside the interaction radius.
-  block('teal',11.5,-14.5,0.5,0.6,4.4); sign('$',11.5,4,-14.2,2,2.1,'teal');
+  fixture('bankBeacon', 'streetSign', 11.5, -14.5, () => {
+    box('teal',11.5,2.2,-14.5,0.5,4.4,0.6); sign('$',11.5,4,-14.2,2,2.1,'teal');
+  });
   bench(32,-12); palm(39,-11,11); palm(6,-12,10);
 
   // Corner market faces east onto the -54 avenue.
@@ -336,8 +398,14 @@ export function makeWorld(scene) {
   box('white',146,25,-174,18,0.5,18);
   line('metal',[146,25,-174],[146,31,-174],0.12);
   box('yellow',146,31,-174,4,0.12,0.25);
-  sign('AIRPORT >',132,7,-115,17,2.5,'teal');
-  for (let z = -230; z < -77; z += 14) { add('cylinder','metal',282,0.4,z,0.1,0.8,0.1); box('lamp',282,0.8,z,0.22,0.1,0.22,false); }
+  fixture('airportSign', 'streetSign', 132, -115, () => {
+    sign('AIRPORT >',132,7,-115,17,2.5,'teal');
+    for (const x of [124.6,139.4]) line('metal',[x,0,-115],[x,8,-115],0.09);
+  });
+  for (let z = -230; z < -77; z += 14) fixture('runwayLamp', 'runwayLamp', 282, z, () => {
+    add('cylinder','metal',282,0.4,z,0.1,0.8,0.1);
+    box('metal',282,0.76,z,0.24,0.09,0.24); box('lamp',282,0.8,z,0.22,0.1,0.22,false);
+  });
   // Hangars stand east of the runway; no giant collision rectangle seals off the apron.
   for (const z of [-205,-144]) { block('concrete',323,z,36,42,13); box('glass',304.85,5.6,z,0.1,9,34,false); sign('SKYPORT',304.7,11,z,30,1.5,'metal','x'); }
 
@@ -348,7 +416,10 @@ export function makeWorld(scene) {
     line('white',[x,1.45,z],[x+5,1.45,z],0.055);
   }
   for (let x = -211; x < -177; x += 1.25) box('sand',x,0.78,47,0.065,0.035,4.9,false);
-  sign('COVE MARINA',-178,3,50,13,1.6,'teal');
+  fixture('marinaSign', 'streetSign', -178, 50, () => {
+    sign('COVE MARINA',-178,3,50,13,1.6,'teal');
+    for (const x of [-183.5,-172.5]) line('metal',[x,0,50],[x,3.7,50],0.075);
+  });
   for (const x of [-164,-154]) for (const z of [72,81]) line('trunk',[x,0,z],[x,3,z],0.18);
   box('white',-159,3,76.5,12,0.5,11); box('mint',-159,5.1,76.5,11,4,10);
   box('red',-159,7.4,76.5,14,0.5,13); box('glass',-159,5.5,81.6,9,1.6,0.1,false);
@@ -369,8 +440,10 @@ export function makeWorld(scene) {
     block('concrete',x,202,3.5,6,11.4); box('concrete',x,10.9,202,8,1.4,11);
     box('yellow',x,12.82,202,8,0.025,0.18,false);
   }
-  sign('COVE / DOWNTOWN',-6,17.4,211,25,3,'teal');
-  line('metal',[-20,12.8,211],[-20,19.4,211],0.12); line('metal',[10,12.8,211],[10,19.4,211],0.12);
+  fixture('highwaySign', 'streetSign', -6, 211, () => {
+    sign('COVE / DOWNTOWN',-6,17.4,211,25,3,'teal');
+    line('metal',[-20,12.8,211],[-20,19.4,211],0.12); line('metal',[10,12.8,211],[10,19.4,211],0.12);
+  }, 12.8);
 
   // Cinematic outskirts: faceted hills, an original hillside sign and a distant hazy city.
   for (let i = 0; i < 22; i++) {
@@ -393,10 +466,17 @@ export function makeWorld(scene) {
   // Street-level place names and an art-deco coastal hotel at the western entrance.
   building(-113,-156,22,29,23,'terracotta');
   sign('TIDELINE',-113,19,-141.3,20,2.7,'teal');
-  sign('PALM COAST',-114,5.7,12,18,2.1,'teal');
-  line('metal',[-122,0,12],[-122,7,12],0.08);
-  sign('SUNSET AVE',-7,4.5,62.5,10,1,'metal'); line('metal',[-12,0,62.5],[-12,5.3,62.5],0.065);
-  sign('COAST HWY',-117,4,-100,10,1.1,'teal'); line('metal',[-122,0,-100],[-122,5,-100],0.065);
+  fixture('palmCoastSign', 'streetSign', -122, 12, () => {
+    sign('PALM COAST',-114,5.7,12,18,2.1,'teal');
+    line('metal',[-122,0,12],[-122,7,12],0.08);
+  });
+  fixture('sunsetSign', 'streetSign', -12, 62.5, () => {
+    sign('SUNSET AVE',-7,4.5,62.5,10,1,'metal'); line('metal',[-12,0,62.5],[-12,5.3,62.5],0.065);
+  });
+  fixture('coastSign', 'streetSign', -122, -100, () => {
+    sign('COAST HWY',-117,4,-100,10,1.1,'teal'); line('metal',[-122,0,-100],[-122,5,-100],0.065);
+  });
+  street.finalize();
 
   // One GPU instanced batch per geometry/material/shadow state. Thousands of details, few draws.
   for (const [key, batch] of batches) {
@@ -419,7 +499,7 @@ export function makeWorld(scene) {
   };
   update(0,0,24);
   return {
-    solids, update, roads, markers, bounds: 360,
+    solids, update, roads, markers, street, bounds: 360,
     onWater: (x,z) => x < -184,
     region: (x,z) => x < -184 ? 'PACIFIC OCEAN' : x < -128 ? 'COVE BEACH' : x > 125 && z < -65 ? 'PACIFIC AIRPORT' : z < -235 ? 'SUNCREST HILLS' : z > 192 ? 'COAST HIGHWAY' : 'PALM COAST'
   };
