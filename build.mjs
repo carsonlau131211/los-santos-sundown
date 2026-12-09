@@ -1,0 +1,12 @@
+import {build} from 'esbuild';
+import fs from 'node:fs';
+const read=p=>fs.readFileSync(new URL(p,import.meta.url),'utf8');
+const uri=(p,type)=>`data:${type};base64,${fs.readFileSync(new URL(p,import.meta.url)).toString('base64')}`;
+const art=n=>uri(`./art/${n}.svg`,'image/svg+xml');
+const names=['michael','franklin','trevor'];
+const font=(n,w)=>uri(`./node_modules/@fontsource/${n}/files/${n}-latin-${w}.woff2`,'font/woff2');
+const result=await build({entryPoints:['src/main.js'],bundle:true,format:'iife',minify:true,target:'es2020',legalComments:'inline',write:false,define:{__PORTRAITS__:JSON.stringify(names.map(art))}});
+const style=read('./src/style.css').replace('%%DISPLAY%%',font('barlow-condensed','800-italic')).replace('%%SPACE%%',font('space-grotesk','700-normal')).replace('%%COVER%%',art('cover'));
+const licenses=['./LICENSE','./node_modules/three/LICENSE','./node_modules/@fontsource/barlow-condensed/LICENSE','./node_modules/@fontsource/space-grotesk/LICENSE'].map(p=>p+'\n'+read(p)).join('\n\n');
+let html=read('./src/shell.html').replace('%%STYLE%%',()=>style).replace('%%SCRIPT%%',()=>result.outputFiles[0].text.replace(/<\/script/gi,'<\\/script')).replace('%%NOTICES%%',()=>licenses.replace(/--/g,'—'));
+fs.writeFileSync('index.html',html); console.log('Built index.html:',Buffer.byteLength(html).toLocaleString(),'bytes');

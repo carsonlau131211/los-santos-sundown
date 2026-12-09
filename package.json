@@ -1,0 +1,18 @@
+{
+  "name": "los-santos-sundown",
+  "version": "1.0.0",
+  "description": "Single-file open-world fan game in Traditional Chinese",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@fontsource/barlow-condensed": "5.2.8",
+    "@fontsource/space-grotesk": "5.2.8",
+    "esbuild": "^0.25.12",
+    "three": "^0.170.0"
+  },
+  "type": "module"
+}

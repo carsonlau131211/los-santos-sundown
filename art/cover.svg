@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+<defs>
+  <linearGradient id="sky" x2="0.35" y2="1"><stop stop-color="#75557f"/><stop offset=".34" stop-color="#d57f91"/><stop offset=".68" stop-color="#ffad84"/><stop offset="1" stop-color="#ffd0a1"/></linearGradient>
+  <radialGradient id="haze"><stop stop-color="#ffe5a9" stop-opacity=".84"/><stop offset=".47" stop-color="#ffc28b" stop-opacity=".38"/><stop offset="1" stop-color="#ffa689" stop-opacity="0"/></radialGradient>
+  <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffe7a7"/><stop offset="1" stop-color="#ffba75"/></linearGradient>
+  <linearGradient id="ocean" x2=".7" y2="1"><stop stop-color="#dc989c"/><stop offset=".38" stop-color="#aa82a1"/><stop offset="1" stop-color="#446a80"/></linearGradient>
+  <linearGradient id="road" x1=".8" y1="0" x2=".1" y2="1"><stop stop-color="#845166"/><stop offset=".55" stop-color="#402c4f"/><stop offset="1" stop-color="#23263c"/></linearGradient>
+  <linearGradient id="body" x2=".6" y2="1"><stop stop-color="#47c3b4"/><stop offset=".45" stop-color="#147b80"/><stop offset="1" stop-color="#073e50"/></linearGradient>
+  <linearGradient id="glass" x2=".8" y2="1"><stop stop-color="#547c87"/><stop offset=".5" stop-color="#203749"/><stop offset="1" stop-color="#082b3c"/></linearGradient>
+  <linearGradient id="leftVeil" x2="1" y2="0"><stop stop-color="#31324e" stop-opacity=".48"/><stop offset=".53" stop-color="#47374e" stop-opacity=".10"/><stop offset="1" stop-color="#47374e" stop-opacity="0"/></linearGradient>
+  <filter id="glow" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="5"/></filter>
+  <filter id="soft"><feGaussianBlur stdDeviation="18"/></filter>
+  <clipPath id="seaClip"><path d="M0 415L550 412 730 450 991 492 1041 549 768 694 0 706Z"/></clipPath>
+  <g id="palmCrown" fill="#173c49">
+    <path d="M0 0L-19-29-55-44-110-43-155-24-109-29-126-14-75-25-90-10-43-16Z"/>
+    <path d="M0 0L-28-11-74 3-110 34-138 80-101 44-106 62-71 25-76 45-38 13Z"/>
+    <path d="M0 0L-14-41-44-75-85-95-120-96-88-82-97-77-59-59-71-57-34-33Z"/>
+    <path d="M0 0L13-43 49-69 95-75 140-61 100-61 112-50 72-55 84-43 37-34Z"/>
+    <path d="M0 0L37-24 89-17 135 7 169 42 130 18 137 35 96 6 104 24 57-2Z"/>
+    <path d="M0 0L34 5 67 38 83 81 83 121 69 81 64 94 48 51 42 65 20 28Z"/>
+    <path d="M0 0L-3 23-22 53-45 77-26 44-33 48-9 12Z"/>
+    <path d="M0 0L-6-42 4-77 23-97 13-64 21-69 9-37Z"/>
+  </g>
+</defs>
+<!-- Luminous atmosphere, deliberately quiet behind the left-side title. -->
+<path fill="url(#sky)" d="M0 0H1600V900H0Z"/>
+<ellipse cx="1120" cy="284" rx="437" ry="350" fill="url(#haze)"/>
+<circle cx="1120" cy="275" r="133" fill="url(#sun)"/>
+<path fill="#e69c9d" opacity=".30" d="M0 116L238 145 493 139 733 169 431 174 161 150 0 154ZM0 228L299 241 550 229 714 247 477 260 207 253 0 261Z"/>
+<path fill="#ffd2a1" opacity=".30" d="M803 345L1003 332 1354 343 1600 333V350L1312 359 1082 352Z"/>
+<path fill="#aa7897" opacity=".3" d="M0 339L253 325 467 346 762 342 1025 361 574 364 275 352 0 367Z"/>
+<!-- Coastal basin and progressively warmer, softer mountain planes. -->
+<path fill="#c68b9b" d="M0 404L100 385 170 395 295 371 402 394 524 381 642 409 736 390 869 416 1000 397 1078 421 1600 410V524H0Z"/>
+<path fill="#b17b94" d="M0 428L178 407 326 435 429 413 619 443 748 420 913 451 1087 426 1236 444 1600 415V524H0Z"/>
+<path fill="#976e91" d="M0 446L166 430 349 454 488 432 639 464 799 451 958 471 1127 435 1304 462 1600 435V558H0Z"/>
+<!-- Downtown, cut against the enormous sun. -->
+<g fill="#b77f91">
+<path d="M1010 423V378H1031V369H1054V422H1063V345H1080V328H1096V423H1105V367H1127V356H1148V423H1155V311L1172 293 1188 311V425H1201V355H1229V425H1238V333H1259V322H1279V425H1294V372H1311V361H1335V425H1347V381H1377V425H1409V393H1443V442H1008Z"/>
+</g>
+<g fill="#875d7c">
+<path d="M1062 430V384H1087V430H1095V350H1115V340H1134V431H1144V371H1160V431H1172V324L1188 308 1204 324V433H1215V365H1236V434H1249V347H1270V435H1284V397H1303V437H1310V369H1337V438H1347V404H1377V441H1400V398H1420V446H1053Z"/>
+</g>
+<g fill="#e8a091" opacity=".65">
+<path d="M1173 324L1188 308V431H1173ZM1096 350H1101V429H1096ZM1249 347H1255V434H1249ZM1311 370H1317V438H1311Z"/>
+<path d="M1110 362H1125V365H1110ZM1110 379H1125V382H1110ZM1110 397H1125V400H1110ZM1219 379H1231V382H1219ZM1219 391H1231V394H1219ZM1286 407H1299V410H1286Z"/>
+</g>
+<path fill="#745575" d="M971 454V425H998V409H1018V445H1031V431H1073V417H1091V452H1122V434H1153V448H1180V422H1206V454H1250V435H1282V452H1308V430H1327V449H1371V432H1408V453H1451V439H1490V470H971Z"/>
+<path d="M911 455L1160 451 1441 458 1600 470" fill="none" stroke="#e5a597" stroke-width="6" opacity=".45"/>
+<!-- Pacific water: long tapered glints rather than a noisy texture. -->
+<path fill="url(#ocean)" d="M0 415L550 412 730 450 991 492 1041 549 768 694 0 706Z"/>
+<g clip-path="url(#seaClip)">
+<path fill="#eeb69e" opacity=".72" d="M0 428H708L777 433H0ZM0 448H594L699 452H0ZM204 469H782L816 473H132ZM430 486H846L889 492H327ZM635 509H951L985 515H574Z"/>
+<path fill="#d9a3a0" opacity=".65" d="M31 485L332 483 436 488 0 491ZM89 527L489 522 567 528 17 534ZM0 568L297 560 381 565 0 578ZM298 552L781 547 852 554 247 559ZM422 591L846 578 901 585 333 600Z"/>
+<path fill="#86a3ac" opacity=".46" d="M0 606L276 590 373 599 0 619ZM46 648L460 625 620 632 0 665ZM567 626L876 604 927 612 498 638Z"/>
+<path fill="#ffe2b1" opacity=".6" d="M740 457H859L878 460H716ZM687 478H911L928 482H647ZM790 501H984L1001 506H752ZM779 530H1060L1043 537H707ZM772 568L1002 555 1006 561 735 574Z"/>
+</g>
+<!-- Faceted coastal promontories. -->
+<path fill="#6e587a" d="M1600 406L1496 418 1456 451 1399 462 1371 494 1278 501 1210 535 1091 549 1082 594 1600 659Z"/>
+<path fill="#92647e" d="M1600 406L1496 418 1456 451 1559 433Z"/>
+<path fill="#b17685" d="M1496 418L1456 451 1399 462 1473 464 1559 433Z"/>
+<path fill="#5a4968" d="M1399 462L1371 494 1278 501 1375 539 1483 489Z"/>
+<path fill="#82627f" d="M1278 501L1210 535 1091 549 1176 569 1375 539Z"/>
+<path fill="#3a4b61" d="M1600 505L1483 489 1375 539 1269 588 1162 595 1251 706 1600 757Z"/>
+<path fill="#365363" d="M1483 489L1375 539 1461 572 1600 549 1600 505Z"/>
+<path fill="#624b69" d="M1375 539L1269 588 1388 623 1461 572Z"/>
+<path fill="#3b4a5b" d="M0 666L127 624 261 639 399 609 547 630 691 605 799 634 944 611 1068 666 1133 737 793 900H0Z"/>
+<path fill="#525570" d="M0 666L127 624 261 639 153 704Z"/>
+<path fill="#665b77" d="M261 639L399 609 547 630 493 680 358 685Z"/>
+<path fill="#5c5b79" d="M547 630L691 605 799 634 707 669 493 680Z"/>
+<path fill="#926d85" d="M799 634L944 611 1068 666 934 658Z"/>
+<path fill="#274653" d="M0 733L153 704 358 685 493 680 621 729 521 803 241 806 0 900Z"/>
+<path fill="#31515d" d="M358 685L493 680 621 729 427 745Z"/>
+<path fill="#24384b" d="M0 900L241 806 521 803 621 729 805 754 715 900Z"/>
+<path fill="#567077" d="M493 680L707 669 831 693 805 754 621 729Z"/>
+<!-- Curving coastal highway and luminous retaining edge. -->
+<path fill="#a07c85" d="M500 900Q626 726 827 619Q1273 645 1378 550Q1411 478 1240 423L1257 422Q1458 444 1515 508Q1569 568 1600 654V900Z"/>
+<path fill="url(#road)" d="M544 900Q660 740 847 633Q1280 660 1400 551Q1418 486 1241 424L1257 424Q1432 451 1495 516Q1558 582 1600 687V900Z"/>
+<path fill="#6b4664" opacity=".42" d="M544 900Q660 740 847 633Q1280 660 1400 551Q1418 486 1241 424L1249 424Q1442 496 1430 558Q1416 670 1151 740L917 900Z"/>
+<path d="M565 900Q677 752 862 647Q1297 674 1411 552Q1429 486 1246 426" fill="none" stroke="#e9a69b" stroke-width="4"/>
+<path d="M1588 898Q1547 629 1484 529Q1431 455 1252 426" fill="none" stroke="#cba299" stroke-width="3"/>
+<!-- Double center line, continuously convergent through the entire S bend. -->
+<path d="M1090 916C1215 804 1455 716 1459 596C1463 510 1363 455 1250 426" fill="none" stroke="#f7c389" stroke-width="6"/>
+<path d="M1110 916C1232 804 1466 716 1468 596C1470 510 1367 455 1252 426" fill="none" stroke="#e5a975" stroke-width="3"/>
+<!-- Perspective roadside posts, rail and a fine warm top reflection. -->
+<g fill="#2b3e50">
+<path d="M582 820L591 811 597 860 587 869ZM649 723L657 716 663 758 654 765ZM732 644L740 639 745 674 737 680ZM837 600L844 600 849 632 842 632ZM970 603L976 603 981 631 975 631ZM1130 594L1135 593 1141 617 1135 619ZM1270 569L1275 567 1282 589 1277 592ZM1375 531L1379 529 1389 545 1385 549ZM1368 491L1371 490 1379 504 1376 505ZM1324 459L1327 459 1331 469 1328 470Z"/>
+</g>
+<path d="M548 888Q642 713 831 607Q1260 634 1382 541Q1401 497 1254 433" fill="none" stroke="#3c4a5b" stroke-width="10"/>
+<path d="M548 882Q642 707 831 602Q1260 629 1382 538Q1401 494 1254 431" fill="none" stroke="#d8a599" stroke-width="3"/>
+<path d="M548 899Q642 724 831 616Q1260 643 1382 548" fill="none" stroke="#72838a" stroke-width="3"/>
+<!-- Roadside lights, diminishing cleanly into downtown. -->
+<g fill="none" stroke="#3e4359" stroke-linejoin="miter">
+<path stroke-width="7" d="M1564 735L1529 482 1496 458 1458 462"/>
+<path stroke-width="4" d="M1479 563L1458 428 1437 414 1411 417"/>
+<path stroke-width="3" d="M1399 488L1390 411 1376 401 1360 403"/>
+<path stroke-width="2" d="M1329 454L1324 412 1315 405 1304 406"/>
+</g>
+<g fill="#ffd3a1"><path d="M1457 461L1495 458 1492 464 1459 467Z"/><path d="M1410 416L1437 413 1433 419 1411 420Z"/><path d="M1360 402L1376 400 1373 404 1360 405Z"/><path d="M1303 405H1316L1313 408H1303Z"/></g>
+<!-- The center palm: blade-shaped fronds and tapering, leaning trunk. -->
+<path fill="#213d4d" d="M798 620L818 620Q846 412 857 242L849 238Q838 409 798 620Z"/>
+<path fill="#b67a80" opacity=".55" d="M814 601Q847 404 857 242L854 243Q842 415 809 607Z"/>
+<use href="#palmCrown" transform="translate(852 242) rotate(-8) scale(.88)"/>
+<path fill="#213d4d" d="M708 590L719 594Q739 462 754 369L748 367Q728 478 708 590Z"/>
+<use href="#palmCrown" transform="translate(750 369) rotate(8) scale(.47)"/>
+<!-- Far-right palms frame the road instead of competing with the car. -->
+<path fill="#193c46" d="M1507 900L1550 900Q1511 562 1539 230L1529 228Q1495 565 1507 900Z"/>
+<path fill="#35575d" d="M1538 900L1550 900Q1511 562 1539 230L1535 236Q1509 565 1538 900Z"/>
+<use href="#palmCrown" transform="translate(1534 235) rotate(13) scale(1.24)"/>
+<path fill="#244554" d="M1586 587L1604 590Q1583 389 1598 324L1592 321Q1574 413 1586 587Z"/>
+<use href="#palmCrown" transform="translate(1595 324) rotate(-19) scale(.65)"/>
+<path fill="#355064" d="M1455 477L1461 478 1455 363 1450 362Z"/>
+<use href="#palmCrown" transform="translate(1453 363) scale(.27)"/>
+<!-- Sports car shadow and restrained red reflection. -->
+<path fill="#172437" opacity=".70" d="M857 692L1176 750 1391 651 1311 604 1025 620Z"/>
+<path fill="#e54b66" opacity=".13" d="M893 699L1173 737 1140 757 853 713Z"/>
+<!-- Three physically attached wheels: rear far-side, near rear, near front. -->
+<path fill="#112332" d="M912 662C891 654 885 676 891 696C895 711 910 720 924 707L940 683Z"/>
+<g transform="translate(1210 681) rotate(-25)"><ellipse rx="25" ry="39" fill="#101f2c"/><ellipse cx="4" rx="16" ry="30" fill="#355260"/><ellipse cx="5" rx="10" ry="23" fill="#67848a"/><path d="M5-23V23M-4-14L14 14M14-14L-4 14" stroke="#203b4b" stroke-width="4"/><ellipse cx="5" rx="5" ry="7" fill="#a1adb0"/></g>
+<g transform="translate(1313 621) rotate(-25)"><ellipse rx="20" ry="30" fill="#101f2c"/><ellipse cx="4" rx="12" ry="23" fill="#456776"/><ellipse cx="4" rx="7" ry="16" fill="#819695"/><path d="M4-16V16M-2-10L10 10M10-10L-2 10" stroke="#233e4d" stroke-width="3"/></g>
+<!-- Wedge silhouette; far nose points into the bend, rear fascia faces the viewer. -->
+<path fill="url(#body)" d="M887 627L933 591 1037 583 1055 544 1190 525 1252 559 1328 559 1350 604 1323 620Q1317 587 1299 609L1279 659 1235 680Q1224 642 1201 665L1185 711 907 682Z"/>
+<!-- Upper body, angular engine deck, roof and windows. -->
+<path fill="#278d91" d="M933 591L1037 583 1091 609 1190 625 1189 649 887 627Z"/>
+<path fill="#40b9ae" d="M933 591L1037 583 1091 609 1190 625 1140 625Z"/>
+<path fill="#246b79" d="M1037 583L1055 544 1190 525 1252 559 1222 616 1091 609Z"/>
+<path fill="#61c5b6" d="M1055 544L1190 525 1212 537 1073 557Z"/>
+<path fill="url(#glass)" d="M1063 551L1195 533 1225 567 1094 595 1048 579Z"/>
+<path fill="#88c8bf" opacity=".38" d="M1063 551L1195 533 1203 542 1061 566Z"/>
+<path fill="#173747" d="M1094 595L1225 567 1231 572 1100 603Z"/>
+<path fill="#163c4e" d="M1211 541L1247 562 1216 615 1197 619 1203 579 1220 568Z"/>
+<path fill="#1e6b75" d="M1247 562L1328 559 1350 604 1190 649 1190 625 1216 615Z"/>
+<path fill="#52b9a9" d="M1247 562L1328 559 1334 570 1236 579Z"/>
+<path fill="#388a8a" d="M1334 570L1350 604 1290 619 1236 579Z"/>
+<!-- Recessed engine louvers converge on the same body plane. -->
+<path fill="#153e4e" d="M974 592L1031 590 1085 611 1020 606ZM960 599L1018 598 1069 619 1004 613ZM946 606L1003 606 1055 626 988 620Z"/>
+<path d="M978 591L1031 590M964 598L1018 598M950 605L1003 606" fill="none" stroke="#73d9c2" stroke-width="1.6"/>
+<!-- Vertical rear panel and deep under-bumper. -->
+<path fill="#105063" d="M887 627L1190 649 1185 711 907 682Z"/>
+<path fill="#133745" d="M892 643L1189 664 1187 686 901 663Z"/>
+<path fill="#0c2f3d" d="M902 669L1187 691 1185 711 907 682Z"/>
+<path fill="#216674" d="M887 627L1190 649 1189 661 893 639Z"/>
+<!-- Single horizontal red taillight ribbon, split by a narrow central recess. -->
+<path fill="#ff335d" filter="url(#glow)" opacity=".85" d="M902 646L1180 667 1179 677 904 656Z"/>
+<path fill="#ff3b59" d="M902 645L1039 655 1039 665 904 655ZM1054 656L1180 666 1179 676 1054 666Z"/>
+<path fill="#ff9580" d="M902 645L1039 655 1039 658 903 649ZM1054 656L1180 666 1180 669 1054 659Z"/>
+<path stroke="#9e214a" stroke-width="2" d="M931 648L932 657M960 650L961 659M991 652L992 661M1020 654L1021 664M1081 658V668M1111 661V670M1142 663V673M1171 665V675"/>
+<!-- Side planes and wheel-arch cutouts remain crisp and attached. -->
+<path fill="#0e485b" d="M1190 649L1350 604 1323 620Q1317 587 1299 609L1279 659 1235 680Q1224 642 1201 665L1185 711Z"/>
+<path fill="#146579" d="M1190 649L1350 604 1341 615 1190 662Z"/>
+<path fill="#0c3445" d="M1235 680L1279 659 1286 642 1237 663Z"/>
+<path d="M1229 637L1285 620 1276 647 1244 658" fill="none" stroke="#2b8c93" stroke-width="2"/>
+<path fill="#76c3b7" d="M1239 629L1256 624 1255 628 1239 633Z"/>
+<path fill="#153e4a" d="M1240 585L1260 579 1271 585 1260 593 1240 594Z"/>
+<path fill="#7bd0bd" d="M1240 585L1260 579 1271 585 1248 589Z"/>
+<!-- Thin aqua edges catch the sunset and bring out the silhouette. -->
+<path d="M888 627L1190 649 1350 604M933 591L1037 583M1055 544L1190 525 1252 559 1328 559M1190 649L1185 711" fill="none" stroke="#88ead1" stroke-width="2.7" stroke-linejoin="bevel"/>
+<path d="M907 682L1185 711M1236 680L1279 659" fill="none" stroke="#348c94" stroke-width="2"/>
+<path fill="#132c39" d="M924 674L950 676 952 683 927 681ZM1116 689L1144 691 1143 698 1116 696Z"/>
+<!-- Foreground coastal foliage: sparse graphic blades, no texture noise. -->
+<g fill="#16343f"><path d="M0 900V784L33 843 26 758 64 847 78 795 92 863 143 800 116 886 195 855 151 900ZM233 900L256 847 271 874 298 808 289 880 343 837 317 891 386 873 356 900ZM407 900L430 862 445 883 469 837 462 887 502 866 489 900Z"/><path d="M1572 900L1553 832 1584 864 1597 790 1600 900Z"/></g>
+<path fill="url(#leftVeil)" d="M0 0H1600V900H0Z"/>
+</svg>
