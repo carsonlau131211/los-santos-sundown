@@ -41,7 +41,7 @@ node tests/action-smoke.mjs
 python3 -m http.server 8000
 ```
 
-GitHub Pages 使用 `main` 分支的根目錄。修改後重新建置並提交 `index.html`，Pages 就會更新；不需資料庫或環境變數。
+GitHub Pages 從 `gh-pages` 分支的根目錄發佈。修改原始碼後，在 `main` 重新建置、提交並推送，然後執行 `git push origin main:gh-pages` 更新正式站。不需資料庫或環境變數。
 
 ## 授權
 
