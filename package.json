@@ -1,6 +1,6 @@
 {
   "name": "los-santos-sundown",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Single-file open-world fan game in Traditional Chinese",
   "scripts": {
     "build": "node build.mjs",

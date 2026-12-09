@@ -148,8 +148,9 @@ export function makeGraphics(renderer, scene, camera, sun, { touch = false, init
     };
     material.customProgramCacheKey = () => water ? 'pacific-world-uv-ripples-v2' : 'asphalt-world-uv-v2';
   }
+  let nextMaterialScan = 0;
   function upgradeScene() {
-    scene.traverse(object => {
+    scene.traverseVisible(object => {
       if (!object.material) return;
       const materials = Array.isArray(object.material) ? object.material : [object.material];
       for (const material of materials) {
@@ -277,7 +278,10 @@ export function makeGraphics(renderer, scene, camera, sun, { touch = false, init
     if (disposed) return;
     time.value += THREE.MathUtils.clamp(Number(dt) || 0, 0, .1);
     if (desiredDPR() !== currentDPR) resize(width, height);
-    syncBuffer(); upgradeScene();
+    syncBuffer();
+    // Streamed batches share materials. Inspect newly visible meshes at most
+    // four times per second instead of traversing the six districts every frame.
+    const now=performance.now(); if(now>=nextMaterialScan){upgradeScene();nextMaterialScan=now+250;}
     if (composer) composer.render(dt); else renderer.render(scene, camera);
   }
   function info() {

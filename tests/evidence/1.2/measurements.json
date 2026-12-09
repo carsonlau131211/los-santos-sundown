@@ -1,0 +1,329 @@
+{
+  "sha256": "34b41a3c644956ddbc2d8a7413a964c536b46f869f23e76f37f8fcd9e70d5ad4",
+  "worldWidthMeters": 15000,
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 16.0.0) (0x0000C0DE)), SwiftShader driver)",
+  "tourChecks": 55,
+  "tourPassed": 55,
+  "pageOrConsoleErrors": [],
+  "districtArrivals": [
+    {
+      "poi": "observatory",
+      "position": {
+        "x": -1650,
+        "y": 145.18,
+        "z": -2450
+      },
+      "peopleWithin200m": 42,
+      "aiTrafficWithin600m": 16,
+      "loadedChunks": 9
+    },
+    {
+      "poi": "pier",
+      "position": {
+        "x": -5210,
+        "y": 4.18,
+        "z": 1200
+      },
+      "peopleWithin200m": 38,
+      "aiTrafficWithin600m": 16,
+      "loadedChunks": 9
+    },
+    {
+      "poi": "lsia",
+      "position": {
+        "x": -2450,
+        "y": 8.209999999999999,
+        "z": 4300
+      },
+      "peopleWithin200m": 42,
+      "aiTrafficWithin600m": 16,
+      "loadedChunks": 9
+    },
+    {
+      "poi": "base",
+      "position": {
+        "x": 4304,
+        "y": 22.18,
+        "z": 3300
+      },
+      "peopleWithin200m": 42,
+      "aiTrafficWithin600m": 16,
+      "loadedChunks": 9
+    },
+    {
+      "poi": "summit",
+      "position": {
+        "x": 2400,
+        "y": 800,
+        "z": -4950
+      },
+      "peopleWithin200m": 42,
+      "aiTrafficWithin600m": 14,
+      "loadedChunks": 9
+    },
+    {
+      "poi": "bank",
+      "position": {
+        "x": 9,
+        "y": 0.18,
+        "z": -22
+      },
+      "peopleWithin200m": 42,
+      "aiTrafficWithin600m": 16,
+      "loadedChunks": 9
+    }
+  ],
+  "gps": {
+    "routeLength": 273.3,
+    "routePoints": 95,
+    "meshVertexCount": 222
+  },
+  "gpsProgressBeforeAfter": [
+    0,
+    8.944280773599974
+  ],
+  "driving": {
+    "drive": {
+      "chunkSize": 256,
+      "geometricChunkCells": [
+        [
+          22,
+          -1
+        ],
+        [
+          22,
+          0
+        ]
+      ],
+      "distance": 281.55905096350335,
+      "simSeconds": 18.050000000000196,
+      "frameDelta": 180,
+      "hullStart": 100,
+      "hullEnd": 100,
+      "minimumY": 40
+    },
+    "straight-flyover": {
+      "distance": 749.7812250682086,
+      "startY": 38,
+      "endY": 38,
+      "hullEnd": 100,
+      "minTerrainClearance": 1.5798572361208016,
+      "streamCenters": [
+        "{'x': 5, 'z': -5}",
+        "{'x': 5, 'z': -4}",
+        "{'x': 5, 'z': -3}",
+        "{'x': 5, 'z': -2}"
+      ]
+    },
+    "lower-grade-crossing": {
+      "distance": 497.78122506820864,
+      "startY": 18,
+      "endY": 18,
+      "hullEnd": 100,
+      "minTerrainClearance": 0,
+      "streamCenters": [
+        "{'x': 4, 'z': -4}",
+        "{'x': 5, 'z': -4}",
+        "{'x': 6, 'z': -4}"
+      ]
+    },
+    "interchange-ramp": {
+      "distance": 431.32808508579075,
+      "startY": 18,
+      "endY": 34,
+      "hullEnd": 100,
+      "minTerrainClearance": 0,
+      "streamCenters": [
+        "{'x': 7, 'z': -4}",
+        "{'x': 7, 'z': -3}",
+        "{'x': 7, 'z': -2}"
+      ]
+    }
+  },
+  "airliner": {
+    "aircraft": "station-lsia-airliner",
+    "type": "airliner",
+    "distance": 3987.701249760897,
+    "altitudeGain": 798.7146991309646
+  },
+  "parachuteMarkedSummit": true,
+  "caseResults": {
+    "drive": "passed",
+    "flight": "passed",
+    "summit": "passed"
+  },
+  "personImpact": {
+    "seq": 2,
+    "type": "personImpact",
+    "data": {
+      "id": 8,
+      "kind": "npc",
+      "source": "vehicle",
+      "speed": 11.946112197752825,
+      "amount": 148,
+      "x": -30.939244251981503,
+      "z": -64.28471755677859,
+      "velocity": {
+        "x": -8.362278538426978,
+        "y": 2.991916829662924,
+        "z": 0
+      }
+    }
+  },
+  "trafficContact": {
+    "seq": 3,
+    "type": "vehicleContact",
+    "data": {
+      "a": "v0",
+      "b": "v6",
+      "relative": 15.396616181942917,
+      "normal": {
+        "x": 0,
+        "z": -1
+      },
+      "beforeA": {
+        "x": 0,
+        "z": -15.396616181942917
+      },
+      "beforeB": {
+        "x": 0,
+        "z": 0
+      },
+      "afterA": {
+        "x": 0,
+        "z": -5.339326540238062
+      },
+      "afterB": {
+        "x": 0,
+        "z": -8.110717452987787
+      }
+    }
+  },
+  "tourFrameMeasurements": [
+    {
+      "label": "low-start",
+      "gameFrames": 5,
+      "rAFmedianMs": 599.9000000000015,
+      "rAFp95Ms": 1016.6999999999971,
+      "wallSeconds": 4
+    },
+    {
+      "label": "low-summit",
+      "gameFrames": 34,
+      "rAFmedianMs": 116.69999999999709,
+      "rAFp95Ms": 199.89999999999418,
+      "wallSeconds": 4
+    },
+    {
+      "label": "high-summit",
+      "gameFrames": 7,
+      "rAFmedianMs": 416.5,
+      "rAFp95Ms": 416.7000000000007,
+      "wallSeconds": 3
+    },
+    {
+      "label": "ultra-summit",
+      "gameFrames": 9,
+      "rAFmedianMs": 316.6999999999971,
+      "rAFp95Ms": 500,
+      "wallSeconds": 3
+    },
+    {
+      "label": "low-summit",
+      "gameFrames": 13,
+      "rAFmedianMs": 233.3000000000029,
+      "rAFp95Ms": 300,
+      "wallSeconds": 3
+    }
+  ],
+  "fixtureImpact": {
+    "seq": 4,
+    "type": "fixtureBreak",
+    "data": {
+      "id": "street-317",
+      "kind": "streetlight",
+      "speed": 10.866706881127115,
+      "origin": {
+        "x": 7.3,
+        "y": 0,
+        "z": 10
+      },
+      "velocity": {
+        "x": 0,
+        "y": 1.1,
+        "z": -4.020681546016998
+      }
+    }
+  },
+  "offline": {
+    "sha256": "34b41a3c644956ddbc2d8a7413a964c536b46f869f23e76f37f8fcd9e70d5ad4",
+    "worldSize": 15000,
+    "districts": 6,
+    "mapOpened": true,
+    "errors": [],
+    "networkRequests": [],
+    "renderer": "Chromium ANGLE SwiftShader (software)",
+    "quality": "low",
+    "resolution": [
+      640,
+      360
+    ],
+    "situation": "stationary at initial downtown spawn; 30 consecutive animation-frame intervals, no HTTP access",
+    "intervalsMs": [
+      516.7,
+      83.3,
+      300,
+      283.3,
+      283.3,
+      283.4,
+      283.3,
+      549.9,
+      266.7,
+      266.7,
+      300,
+      283.3,
+      283.4,
+      666.5,
+      283.3,
+      616.8,
+      50,
+      283.2,
+      550,
+      233.4,
+      66.6,
+      283.4,
+      299.9,
+      2216.6,
+      100,
+      200,
+      283.3,
+      283.3,
+      283.3,
+      283.4
+    ],
+    "medianMs": 283.3,
+    "p95Ms": 666.5,
+    "populationNear": 45
+  },
+  "qualityAndControls": {
+    "graphics": "passed",
+    "controls": "passed"
+  },
+  "graphicsPresets": {
+    "low": {
+      "shadowResolution": 0,
+      "bloom": false,
+      "fxaa": false
+    },
+    "high": {
+      "shadowResolution": 1024,
+      "bloom": true,
+      "fxaa": true
+    },
+    "ultra": {
+      "shadowResolution": 2048,
+      "bloom": true,
+      "fxaa": true
+    }
+  }
+}

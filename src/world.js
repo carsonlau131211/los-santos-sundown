@@ -1,5 +1,8 @@
 import * as THREE from 'three';
 import { createStreetPhysics } from './street-physics.js';
+import { makeStreamWorld, inLegacy } from './stream-world.js';
+import { groundAt, surfaceAt, isWater, regionAt } from './atlas.js';
+import { makeLandmarks } from './landmarks.js';
 
 /** Procedural Pacific-city scenery. All positions use Y-up, and ground is Y=0.
  * No lights, cameras, vehicles, characters or external assets are created here.
@@ -12,7 +15,7 @@ import { createStreetPhysics } from './street-physics.js';
  * diagnostics exposes fixture poses, physical properties, counters and timed break/reset events.
  * Building-attached signs, architectural solids and unrelated environmental furniture stay static.
  */
-export function makeWorld(scene) {
+function makeCoreWorld(scene) {
   const root = new THREE.Group();
   root.name = 'PALM COAST / procedural world';
   scene.add(root);
@@ -30,7 +33,8 @@ export function makeWorld(scene) {
     materials[name].name = name;
   };
   mat('land', '#b6aa86'); mat('sand', '#e2c99c'); mat('sandLight', '#f1dbb0');
-  mat('asphalt', '#333d47'); mat('sidewalk', '#bcb7a7'); mat('curb', '#e0d7c1');
+  // Keep thin asphalt ahead of its tan support slab at the 24 km camera depth range.
+  mat('asphalt', '#333d47', { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }); mat('sidewalk', '#bcb7a7'); mat('curb', '#e0d7c1');
   mat('white', '#eee9d5'); mat('yellow', '#e7b44f'); mat('terracotta', '#bc745e');
   mat('cream', '#e8d3b0'); mat('stone', '#b5b4a6'); mat('pink', '#d8a093');
   mat('concrete', '#869994'); mat('roof', '#657c79'); mat('metal', '#314d50', { metalness: 0.42, roughness: 0.46 });
@@ -503,4 +507,26 @@ export function makeWorld(scene) {
     onWater: (x,z) => x < -184,
     region: (x,z) => x < -184 ? 'PACIFIC OCEAN' : x < -128 ? 'COVE BEACH' : x > 125 && z < -65 ? 'PACIFIC AIRPORT' : z < -235 ? 'SUNCREST HILLS' : z > 192 ? 'COAST HIGHWAY' : 'PALM COAST'
   };
+}
+
+/** Original 1.1 city remains a permanent, independent scene subtree and collider inventory. */
+export function makeWorld(scene) {
+  const core=makeCoreWorld(scene),stream=makeStreamWorld(scene,core);
+  let landmarks=null,time=0;
+  const world={...core,bounds:7500,groundAt,onWater:isWater,
+    surfaceAt(x,z,yHint=Infinity) {
+      const base=surfaceAt(x,z,yHint),extra=landmarks?.surfaceAt?.(x,z,yHint);
+      return Number.isFinite(extra)&&extra<=yHint+.3?Math.max(base,extra):base;
+    },
+    region:(x,z)=>inLegacy(x,z)?core.region(x,z):(regionAt(x,z)?.name||'洛聖都郊區'),
+    querySolids:stream.querySolids,streamInfo:stream.streamInfo,street:stream.street,
+    ensureAt(x,z){stream.ensureAt(x,z);},
+    update(t,x,z,camera,quality){time=Number.isFinite(t)?t:time;core.update(t,x,z);stream.update(t,x,z,camera,quality);landmarks?.update(time,x,z);},
+    dispose(){stream.dispose();landmarks?.dispose?.();}
+  };
+  landmarks=makeLandmarks(scene,world);
+  stream.setLandmarkSolids(()=>landmarks?.solids||[]);
+  world.landmarkDiagnostics=()=>landmarks?.diagnostics?.()||{};
+  world.ensureAt(0,24);
+  return world;
 }

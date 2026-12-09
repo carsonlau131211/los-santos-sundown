@@ -350,12 +350,75 @@ function boatGeometry() {
   cylinder(d,0.16,0.16,0.12,[-0.42,1.1,0.19],BLACK,8,[Math.PI/2,0,0]);
   return {paint:merged(p),detail:merged(d),length:5.4,width:1.95};
 }
-const vehicleDefaults = {sport:0xd54943,taxi:0xf4c329,police:0x17222e,fib:0x353e42,boat:0xefefe2,heli:0x496c55,policeheli:0x243e58,jet:0xb3bdc5};
+// Original fictional expedition vehicles; no real-world weapon systems are modeled.
+function expeditionGeometry(type) {
+  const p=[], d=[], prop=[];
+  if (type==='tank') {
+    hull(p,[[-3.1,.48,1.1,1.35,1.3],[-2.2,.4,1.45,1.4,1.35],[2.6,.4,1.4,1.4,1.35],[3.1,.5,1.1,1.3,1.2]],0xffffff);
+    hull(p,[[-1.25,1.4,2.35,.92,.72],[1.45,1.4,2.2,1.05,.78]],0xffffff);
+    // A blunt decorative sensor boom, not an operable weapon.
+    box(p,[.26,.26,2.2],[0,1.94,-2.2],0xffffff);
+    box(d,[.4,.36,.35],[0,1.94,-3.35],0x36444a);
+    for (const sign of [-1,1]) {
+      box(d,[.62,.95,5.65],[sign*1.49,.48,0],BLACK);
+      for(let i=0;i<7;i++) cylinder(d,.35,.35,.64,[sign*1.5,.47,-2.28+i*.76],0x48544b,10,[0,0,Math.PI/2]);
+      for(let i=0;i<19;i++) for(const y of [.05,.94]) box(d,[.66,.045,.16],[sign*1.5,y,-2.72+i*.3],0x7a8174);
+      box(p,[.48,.12,5.7],[sign*1.49,1.03,0],0xffffff);
+      box(d,[.08,.13,.24],[sign*1.14,1.12,-2.66],0xf1e9af);
+      for(let i=0;i<4;i++) box(d,[.1,.13,.5],[sign*.9,1.5,1.55+i*.23],BLACK);
+    }
+    cylinder(d,.4,.4,.1,[0,2.37,.62],0x465443,10);
+    box(d,[.65,.18,.1],[0,2.38,-.63],GLASS);
+    bar(d,[.6,2.2,1.1],[.6,3.1,1.1],.025,BLACK);
+    return {paint:merged(p),detail:merged(d),length:6.9,width:3.65,collisionHeight:2.5};
+  }
+  if (type==='airliner') {
+    hull(p,[[-14,.9,1.6,.12,.1],[-11,.7,2.5,.9,1.02],[-8,.7,3.8,1.43,1.43],[7,.75,3.8,1.43,1.43],[11,.95,3.15,.7,.82],[13,1.1,2.2,.13,.18]],0xffffff);
+    hull(p,[[-2,1.8,2,1.5,1.5],[3,1.8,2,12,12],[5,1.8,2,11.6,11.6]],0xffffff);
+    box(p,[.2,4.1,3.8],[0,4.95,10.1],0xffffff,[-.28,0,0]);
+    for(const sign of [-1,1]) {
+      box(p,[5.8,.16,2.1],[sign*3.1,2.77,10.25],0xffffff,[0,sign*.32,sign*.035]);
+      cylinder(p,.66,.77,2.7,[sign*4.7,1.25,1.3],0xffffff,12,[Math.PI/2,0,0]);
+      cylinder(d,.52,.52,.08,[sign*4.7,1.25,-.09],BLACK,12,[Math.PI/2,0,0]);
+      cylinder(d,.29,.45,.16,[sign*4.7,1.25,-.13],CHROME,8,[Math.PI/2,0,0]);
+      for(let i=0;i<19;i++) box(d,[.035,.25,.37],[sign*1.455,2.96,-7.3+i*.79],GLASS);
+      for(const z of [-7,6.4]) box(d,[.038,1.37,.61],[sign*1.46,2.25,z],0xc3d6da);
+      box(d,[.045,.2,15],[sign*1.46,2.52,-.3],0x276b92);
+      for(const z of [2.1,2.6]) {
+        bar(d,[sign*.95,.33,z],[sign*.95,1.35,z],.07,CHROME);
+        cylinder(d,.33,.33,.23,[sign*1.02,.33,z],BLACK,10,[0,0,Math.PI/2]);
+      }
+      ball(d,.09,[sign*11.8,1.99,3.9],sign<0?0xd92d2b:0x48c789);
+    }
+    box(d,[1.46,.57,.04],[0,2.74,-10.53],GLASS,[-.44,0,0]);
+    for(const z of [-9.05]) {
+      bar(d,[0,.28,z],[0,1.15,z],.07,CHROME);
+      cylinder(d,.28,.28,.31,[0,.28,z],BLACK,10,[0,0,Math.PI/2]);
+    }
+    return {paint:merged(p),detail:merged(d),length:28.2,width:24.1,collisionHeight:7.3};
+  }
+  hull(p,[[-3.6,.62,1.19,.27,.28],[-2,.54,1.55,.48,.49],[.8,.57,1.44,.45,.39],[3.2,.88,1.1,.1,.1]],0xffffff);
+  ball(d,.5,[0,1.53,-.25],GLASS,[.83,.64,1.5]);
+  box(p,[8.8,.13,1.5],[0,1.08,-.35],0xffffff,[0,0,.015]);
+  box(p,[3.7,.1,.94],[0,1.02,2.65],0xffffff);
+  box(p,[.09,1.29,1.04],[0,1.69,2.63],0xffffff,[-.22,0,0]);
+  cylinder(d,.25,.29,.35,[0,.96,-3.72],CHROME,10,[Math.PI/2,0,0]);
+  box(prop,[.13,2.55,.07],[0,0,0],BLACK);
+  box(prop,[2.55,.13,.07],[0,0,0],BLACK);
+  for(const sign of [-1,1]) {
+    bar(d,[sign*.73,.24,-.75],[sign*.35,.7,-.75],.05,CHROME);
+    cylinder(d,.24,.24,.19,[sign*.76,.24,-.75],BLACK,10,[0,0,Math.PI/2]);
+    box(d,[.18,.035,1.15],[sign*4.13,1.16,-.35],0xe9e7db);
+  }
+  cylinder(d,.15,.15,.14,[0,.15,2.54],BLACK,8,[0,0,Math.PI/2]);
+  return {paint:merged(p),detail:merged(d),prop:merged(prop),length:7.9,width:8.85,collisionHeight:2.4};
+}
+const vehicleDefaults = {sport:0xd54943,taxi:0xf4c329,police:0x17222e,fib:0x353e42,boat:0xefefe2,heli:0x496c55,policeheli:0x243e58,jet:0xb3bdc5,airliner:0xecebe3,stunt:0xe95432,tank:0x687553};
 
 export function makeVehicle(type, color) {
   if (!Object.hasOwn(vehicleDefaults,type)) throw new Error(`Unknown vehicle type: ${type}`);
   const car=['sport','taxi','police','fib'].includes(type);
-  const data=cached(`vehicle:${type}`,()=>car?carGeometry(type):type==='boat'?boatGeometry():aircraftGeometry(type));
+  const data=cached(`vehicle:${type}`,()=>['airliner','stunt','tank'].includes(type)?expeditionGeometry(type):car?carGeometry(type):type==='boat'?boatGeometry():aircraftGeometry(type));
   const group=new THREE.Group(); group.name=type;
   const paintMaterial=paintMaterialFor(type,color??vehicleDefaults[type]);
   group.add(mesh(data.paint,paintMaterial),mesh(data.detail));
@@ -371,7 +434,8 @@ export function makeVehicle(type, color) {
   if(data.wheels) for(const position of data.wheels) {
     const w=mesh(wheelGeometry(data.radius,0.24)); w.position.set(...position); group.add(w); wheels.push(w);
   }
-  let rotor, tail, lamp, cone;
+  let rotor, tail, lamp, cone, prop;
+  if(data.prop) { prop=mesh(data.prop); prop.position.set(0,.96,-3.94); group.add(prop); }
   if(data.rotor) { rotor=mesh(data.rotor); rotor.position.set(0,2.68,-0.15); group.add(rotor); }
   if(data.tail) { tail=mesh(data.tail); tail.position.set(0.15,1.92,2.92); group.add(tail); }
   if(data.lights) {
@@ -394,7 +458,7 @@ export function makeVehicle(type, color) {
     const material=cached('search-material',()=>new THREE.MeshBasicMaterial({color:0xfff4ba,transparent:true,opacity:0.075,depthWrite:false,side:THREE.DoubleSide}));
     cone=new THREE.Mesh(g,material); cone.position.set(0.27,0.99,-1.08); cone.rotation.x=0.28; group.add(cone);
   }
-  group.userData.type=type; group.userData.length=data.length; group.userData.width=data.width;
+  group.userData.type=type; group.userData.length=data.length; group.userData.width=data.width; group.userData.collisionHeight=data.collisionHeight;
   group.userData.paint=(hexColor)=>{
     group.traverse(object=>{
       if(!object.material) return;
@@ -405,6 +469,7 @@ export function makeVehicle(type, color) {
   };
   group.userData.animate=(t=0,speed=0)=>{
     for(const w of wheels) w.rotation.x=-t*speed/data.radius;
+    if(prop) prop.rotation.z=t*(16+Math.min(Math.abs(speed),120)*.6);
     if(rotor) rotor.rotation.y=t*(24+Math.min(Math.abs(speed),30));
     if(tail) tail.rotation.x=t*38;
     if(lamp) {

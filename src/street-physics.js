@@ -73,7 +73,7 @@ export function createStreetPhysics(root, solids, resources) {
   let clock=0,player=null,finished=false;
   const identity=new THREE.Quaternion(),matrix=new THREE.Matrix4(),scale=new THREE.Vector3(1,1,1);
   const cellSize=16;
-  const ground=(x,z)=>x< -184?-.28:.19;
+  const ground=(x,z,y)=>resources.groundFn ? resources.groundFn(x,z,y) : x< -184?-.28:.19;
   function worldBoxes(f,position=f.position,quaternion=f.quaternion) {
     if(!f.detached&&position===f.position&&quaternion===f.quaternion&&f.attachedBoxes) return f.attachedBoxes;
     return f.def.boxes.map(b=>obb(b.center.clone().applyQuaternion(quaternion).add(position),b.half,b.quaternion.clone().premultiply(quaternion)));
@@ -131,7 +131,7 @@ export function createStreetPhysics(root, solids, resources) {
       definitions.set(key,def);
     }
     const origin=new THREE.Vector3(x,y,z);
-    const f={id:`street-${fixtures.length}`,kind,def,origin,position:origin.clone().add(def.com),quaternion:new THREE.Quaternion(),
+    const f={id:resources.idPrefix?`${resources.idPrefix}/${fixtures.length}`:`street-${fixtures.length}`,kind,def,origin,position:origin.clone().add(def.com),quaternion:new THREE.Quaternion(),
       velocity:new THREE.Vector3(),angularVelocity:new THREE.Vector3(),detached:false,sleeping:false,age:0,sleepTime:0,breakCount:0,resetCount:0,index:def.instances.length};
     f.attachedBoxes=worldBoxes(f);
     def.instances.push(f); fixtures.push(f); addToGrid(f); return f.id;
@@ -154,15 +154,21 @@ export function createStreetPhysics(root, solids, resources) {
         groups.get(key).geometries.push(geometry);
       }
       for(const group of groups.values()) {
-        const geometry=mergeGeometries(group.geometries,false);
+        const cacheKey=`${def.key}/${group.material}/${group.shadow?1:0}`;
+        let geometry=resources.batchCache?.get(cacheKey);
+        if(!geometry) {
+          geometry=mergeGeometries(group.geometries,false);
+          resources.batchCache?.set(cacheKey,geometry);
+        }
         group.geometries.forEach(g=>g.dispose());
         const mesh=new THREE.InstancedMesh(geometry,resources.materials[group.material],def.instances.length);
         mesh.name=`breakable/${def.key}/${group.material}`;mesh.castShadow=group.shadow;mesh.receiveShadow=true;
         // Moving debris can leave its original instance bounds. No stale culling ghosts.
-        mesh.frustumCulled=false;mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);root.add(mesh);
+        mesh.frustumCulled=!!resources.frustumCulled;mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);root.add(mesh);
         def.batches.push(mesh);renderBatches.push(mesh);
       }
       for(const f of def.instances) sync(f);
+      if(resources.frustumCulled)for(const mesh of def.batches)mesh.computeBoundingSphere();
     }
   }
   function applyImpulse(f,impulse,point,wake=true) {
@@ -283,8 +289,8 @@ export function createStreetPhysics(root, solids, resources) {
     // Swept compound boxes against architecture. Fixed substeps also constrain rotational motion.
     const before=worldBoxes(f,previous,oldQ),after=worldBoxes(f),translation=f.position.clone().sub(previous);
     let earliest=null;
-    for(const s of solids) {
-      const minY=s.minY??0,maxY=s.maxY??s.h??20;
+    for(const s of resources.querySolids?.(f.position.x,f.position.z,f.def.radius+translation.length()) || solids) {
+      const minY=s.minY??s.y??0,maxY=s.maxY??(minY+(s.h??20));
       if(Math.abs(s.x-f.position.x)>s.w*.5+f.def.radius+translation.length()||Math.abs(s.z-f.position.z)>s.d*.5+f.def.radius+translation.length()) continue;
       const building=obb(new THREE.Vector3(s.x,(minY+maxY)*.5,s.z),new THREE.Vector3(s.w*.5,(maxY-minY)*.5,s.d*.5),identity);
       for(let i=0;i<before.length;i++) {
@@ -307,12 +313,12 @@ export function createStreetPhysics(root, solids, resources) {
     }
     const support=f.def.supports.map(p=>p.clone().applyQuaternion(f.quaternion).add(f.position));
     let penetration=0;
-    for(const p of support) penetration=Math.max(penetration,ground(p.x,p.z)-p.y);
+    for(const p of support) penetration=Math.max(penetration,ground(p.x,p.z,p.y)-p.y);
     let supported=!!earliest&&earliest.normal.y>.65;
     if(penetration>-.018) {
       supported=true;
       if(penetration>0) { f.position.y+=penetration;for(const p of support) p.y+=penetration; }
-      const points=support.filter(p=>p.y-ground(p.x,p.z)<.024).sort((a,b)=>a.y-b.y);
+      const points=support.filter(p=>p.y-ground(p.x,p.z,p.y)<.024).sort((a,b)=>a.y-b.y);
       // Multiple support contacts transfer impact into rotation, then dry friction dissipates it.
       for(let iteration=0;iteration<3;iteration++) for(const p of points)
         pointImpulse(f,p,UP,iteration===0&&f.velocity.y< -1?f.def.restitution:0,f.def.friction);
@@ -348,9 +354,12 @@ export function createStreetPhysics(root, solids, resources) {
       sync(f);
       const originalCenter=f.origin.clone().add(f.def.com),radius=f.def.radius+.6;
       // BOTH full bounds must be hidden. No camera = never reset. A nearby player also vetoes reset.
-      if(f.age>=30&&frustum&&!frustum.intersectsSphere(new THREE.Sphere(f.position,radius))&&!frustum.intersectsSphere(new THREE.Sphere(originalCenter,radius))&&
-        (!player||(player.distanceTo(f.position)>radius+25&&player.distanceTo(originalCenter)>radius+25))) reset(f);
+      const unseen=frustum&&!frustum.intersectsSphere(new THREE.Sphere(f.position,radius))&&!frustum.intersectsSphere(new THREE.Sphere(originalCenter,radius))&&
+        (!player||(player.distanceTo(f.position)>radius+25&&player.distanceTo(originalCenter)>radius+25));
+      f.unseenTime=unseen?(f.unseenTime||0)+elapsed:0;
+      if(unseen&&(resources.unseenReset?f.unseenTime>=30:f.age>=30)) reset(f);
     }
+    if(resources.frustumCulled) for(const mesh of renderBatches) { mesh.computeBoundingSphere();mesh.frustumCulled=true; }
   }
   function blast(pos,radius,power,g) {
     if(!pos||radius<=0||power<=0) return 0;
@@ -380,7 +389,7 @@ export function createStreetPhysics(root, solids, resources) {
   }
   function diagnostics() {
     const kinds={};for(const f of fixtures) kinds[f.kind]=(kinds[f.kind]||0)+1;
-    return {time:clock,counts:{total:fixtures.length,attached:fixtures.length-active.size,detached:active.size,
+      return {time:clock,counts:{total:fixtures.length,attached:fixtures.length-active.size,detached:active.size,
       moving:[...active].filter(f=>!f.sleeping).length,resting:[...active].filter(f=>f.sleeping).length,drawCalls:renderBatches.length,kinds,...stats},
       fixtures:fixtures.map(f=>({id:f.id,kind:f.kind,x:f.origin.x,z:f.origin.z,height:f.def.height,detached:f.detached,
         position:pointJSON(f.position.clone().add(f.def.com.clone().negate().applyQuaternion(f.quaternion))),centerOfMass:pointJSON(f.position),
@@ -388,5 +397,32 @@ export function createStreetPhysics(root, solids, resources) {
         quaternion:{x:f.quaternion.x,y:f.quaternion.y,z:f.quaternion.z,w:f.quaternion.w},age:f.age,sleeping:f.sleeping,
         radius:f.def.radius,compoundBoxes:f.def.boxes.length,mass:f.def.mass,breakSpeed:f.def.breakSpeed,breakCount:f.breakCount,resetCount:f.resetCount})),events:history.map(e=>({...e}))};
   }
-  return {register,finalize,contact,step,blast,blocksPoint,diagnostics};
+  // Only changed fixtures cross an unload boundary; no render resources are retained.
+  function captureState() {
+    return [...active].map(f=>({id:f.id,position:f.position.toArray(),quaternion:f.quaternion.toArray(),
+      velocity:f.velocity.toArray(),angularVelocity:f.angularVelocity.toArray(),age:f.age,sleeping:f.sleeping,
+      sleepTime:f.sleepTime,unseenTime:f.unseenTime||0,breakCount:f.breakCount,resetCount:f.resetCount}));
+  }
+  function restoreState(states,elapsed=0) {
+    const byId=new Map(states.map(s=>[s.id,s]));
+    for(const f of fixtures) {
+      const s=byId.get(f.id);if(!s) continue;
+      if((s.unseenTime||0)+elapsed>=30) continue;
+      f.position.fromArray(s.position);f.quaternion.fromArray(s.quaternion).normalize();
+      f.velocity.fromArray(s.velocity);f.angularVelocity.fromArray(s.angularVelocity);
+      f.detached=true;f.age=s.age+elapsed;f.sleeping=s.sleeping;f.sleepTime=s.sleepTime;
+      f.unseenTime=(s.unseenTime||0)+elapsed;f.breakCount=s.breakCount;f.resetCount=s.resetCount;
+      active.add(f);sync(f);
+    }
+  }
+  function dispose() {
+    for(const mesh of renderBatches) {root.remove(mesh);mesh.dispose();if(!resources.batchCache) mesh.geometry.dispose();}
+    renderBatches.length=0;active.clear();grid.clear();definitions.clear();fixtures.length=0;
+  }
+  function activeNear(a,b=a,r=1) {
+    for(const f of active)if(f.position.x+f.def.radius+r>=Math.min(a.x,b.x)&&f.position.x-f.def.radius-r<=Math.max(a.x,b.x)&&
+      f.position.z+f.def.radius+r>=Math.min(a.z,b.z)&&f.position.z-f.def.radius-r<=Math.max(a.z,b.z))return true;
+    return false;
+  }
+  return {register,finalize,contact,step,blast,blocksPoint,diagnostics,captureState,restoreState,dispose,hasActive:()=>active.size>0,activeNear};
 }

@@ -52,6 +52,7 @@ export function sweepPersonOBB(a, b, yaw, halfWidth, halfLength, pos, radius) {
 // The factory has one baked torso/head plus four separate limbs. Keep those exact
 // meshes: a distance-constrained rigid torso cage and four ball-jointed limbs.
 export function makeRagdoll(entity, velocity, open, bounds, ground = 0) {
+  const floorAt = (x,z,hint) => typeof ground === 'function' ? ground(x,z,hint) : ground;
   const root = entity.root;
   root.userData.animate?.(0, 0); root.updateMatrixWorld(true);
   const initial = root.matrixWorld.clone();
@@ -100,12 +101,13 @@ export function makeRagdoll(entity, velocity, open, bounds, ground = 0) {
           if (len > 1e-7) { delta.multiplyScalar((len - c.length) / len * .5); a.add(delta); b.sub(delta); }
         }
         for (const n of nodes) {
-          if (n.p.y < ground + n.radius) {
+          const floor = floorAt(n.p.x,n.p.z,n.prev.y);
+          if (n.p.y < floor + n.radius) {
             const vy = n.p.y - n.prev.y, vx = n.p.x - n.prev.x, vz = n.p.z - n.prev.z;
-            n.p.y = ground + n.radius; n.prev.y = n.p.y + Math.min(0, vy) * .22;
+            n.p.y = floor + n.radius; n.prev.y = n.p.y + Math.min(0, vy) * .22;
             n.prev.x = n.p.x - vx * .72; n.prev.z = n.p.z - vz * .72;
           }
-          if (!open(n.p.x, n.p.z, n.radius) || Math.abs(n.p.x) > bounds || Math.abs(n.p.z) > bounds) {
+          if (!open(n.p.x, n.p.z, n.radius, n.p.y) || Math.abs(n.p.x) > bounds || Math.abs(n.p.z) > bounds) {
             const dx = n.p.x - n.prev.x, dz = n.p.z - n.prev.z;
             n.p.x = n.prev.x; n.p.z = n.prev.z; n.prev.x = n.p.x + dx * .2; n.prev.z = n.p.z + dz * .2;
           }

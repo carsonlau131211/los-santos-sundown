@@ -6,7 +6,7 @@ const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 const dot = (a, b) => a.x * b.x + a.z * b.z;
 const cross = (a, b) => a.z * b.x - a.x * b.z; // Y-up angular moment.
 const flat = v => ({ x: v.x, z: v.z });
-const air = v => ['heli', 'jet', 'policeheli'].includes(v.type);
+const air = v => ['heli', 'jet', 'policeheli', 'airliner', 'stunt'].includes(v.type);
 
 /** Run before() immediately before motion/action updates, then step() after them.
  * Stable live actor references are required; positions and velocities are never replaced.
@@ -18,14 +18,18 @@ export function makeTrafficPhysics(scene, world, g, motion, action) {
   let lastPairs = 0, lastSamples = 0, lastCars = 0, lastMaxRelative = 0;
   const shapeCache = new WeakMap();
   const water = (x, z) => world.onWater ? !!world.onWater(x, z) : x < -184;
-  const bound = finite(world.bounds, 360);
+  const bound = finite(world.bounds, 360), expedition=bound>=7000;
+  const yOf=(value,fallback)=>finite(typeof value==='number'?value:value?.y??value?.height,fallback);
+  const terrain=(x,z)=>expedition && world.groundAt ? yOf(world.groundAt(x,z),.18) : water(x,z)?-.78:.18;
+  const surface=(x,z,hint)=>expedition && world.surfaceAt ? yOf(world.surfaceAt(x,z,hint),terrain(x,z)) : terrain(x,z);
+  const frameSolids=new Map(), dynamicIds=new WeakMap(); let nextSolid=0;
   const solids = (world.solids || []).filter(s => [s.x, s.z, s.w, s.d].every(Number.isFinite)).map((s, i) => ({
     id: `building-${i}`, pos: new THREE.Vector3(s.x, finite(s.y), s.z), yaw: 0,
     shape: { w: s.w / 2, l: s.d / 2, low: 0, high: finite(s.h, 30), mass: Infinity, inv: 0, inertia: Infinity },
   }));
   if (world.markers?.bank) solids.push(staticBox('bank-roof', 23, -33, 39, 31, 8.7, 9.8));
   if (world.markers?.garage) solids.push(staticBox('garage-roof', 75, 79, 31, 30, 7.95, 8.55));
-  if (world.roads) solids.push(staticBox('bridge', 100, 202, 430, 16, 11.35, 12.8));
+  if (!expedition && world.roads) solids.push(staticBox('bridge', 100, 202, 430, 16, 11.35, 12.8));
   const solidGrid = new Map(), CELL = 16;
   for (const s of solids) cells(s.pos.x - s.shape.w, s.pos.x + s.shape.w, s.pos.z - s.shape.l, s.pos.z + s.shape.l,
     key => { if (!solidGrid.has(key)) solidGrid.set(key, []); solidGrid.get(key).push(s); });
@@ -40,16 +44,17 @@ export function makeTrafficPhysics(scene, world, g, motion, action) {
   function cars() {
     const list = [...(motion.collisionCars?.() || []), ...(action.collisionCars?.() || [])];
     return [...new Set(list)].filter(v => v?.pos?.isVector3 && v.mesh && v.vel?.isVector3 &&
-      [v.pos.x, v.pos.y, v.pos.z].every(Number.isFinite));
+      [v.pos.x, v.pos.y, v.pos.z].every(Number.isFinite) &&
+      (!expedition || v===g.vehicle || v.owner!=null || v.protected || v.burn>0 || finite(v.hull,100)<=22 || Math.hypot(v.pos.x-g.pos.x,v.pos.z-g.pos.z)<850));
   }
   function shape(v) {
     if (v.shape) return v.shape;
     if (shapeCache.has(v)) return shapeCache.get(v);
     const data = v.mesh.userData || {}, mass = finite(v.mass,
-      v.type === 'fib' ? 2100 : v.type === 'sport' ? 1250 : v.type === 'boat' ? 1000 : v.type === 'jet' ? 3000 : air(v) ? 1800 : 1550);
+      v.type === 'tank' ? 12000 : v.type === 'airliner' ? 16000 : v.type === 'stunt' ? 950 : v.type === 'fib' ? 2100 : v.type === 'sport' ? 1250 : v.type === 'boat' ? 1000 : v.type === 'jet' ? 3000 : air(v) ? 1800 : 1550);
     const w = Math.max(.4, finite(data.width, v.type === 'fib' ? 2.44 : 2.2) / 2);
     const l = Math.max(.8, finite(data.length, v.type === 'fib' ? 5.25 : 4.72) / 2);
-    const high = v.type === 'sport' ? 1.45 : v.type === 'boat' ? 1.5 : v.type === 'jet' ? 2.45 : air(v) ? 2.65 : 1.95;
+    const high = finite(data.collisionHeight, v.type === 'sport' ? 1.45 : v.type === 'boat' ? 1.5 : v.type === 'jet' ? 2.45 : air(v) ? 2.65 : 1.95);
     const result = { w, l, low: .06, high, mass, inv: 1 / mass, inertia: mass * (w * w + l * l) / 3 };
     shapeCache.set(v, result); return result;
   }
@@ -156,14 +161,26 @@ export function makeTrafficPhysics(scene, world, g, motion, action) {
       afterA: flat(a.vel), afterB: b.vel ? flat(b.vel) : { x: 0, z: 0 } });
   }
   function nearbySolids(v) {
+    if (frameSolids.has(v)) return frameSolids.get(v);
     const e = extents(v), result = new Set();
     cells(v.pos.x - e.x, v.pos.x + e.x, v.pos.z - e.z, v.pos.z + e.z,
       key => { for (const s of solidGrid.get(key) || []) result.add(s); });
+    if (expedition && world.querySolids) for (const b of world.querySolids(v.pos.x,v.pos.z,Math.hypot(e.x,e.z)+2)||[]) {
+      if (!b || ![b.x,b.z,b.w,b.d].every(Number.isFinite)) continue;
+      if (!dynamicIds.has(b)) dynamicIds.set(b,`landmark-${nextSolid++}`);
+      result.add(staticBox(b.id || dynamicIds.get(b),b.x,b.z,b.w,b.d,finite(b.y),finite(b.y)+finite(b.h,30)));
+    }
     return result;
   }
   function groundAndWalls(v, previous, record) {
     const s = shape(v);
-    let floor = v.type === 'boat' ? -.32 : water(v.pos.x, v.pos.z) ? -.78 : .18;
+    let floor;
+    if (v.type==='boat') floor=expedition ? -.18 : -.32;
+    else if (expedition && record.floorPoint && Math.hypot(v.pos.x-record.floorPoint.x,v.pos.z-record.floorPoint.z)<1 && Math.abs(previous.y-record.floorHint)<2) floor=record.floor;
+    else {
+      floor=surface(v.pos.x,v.pos.z,previous.y);
+      record.floorPoint={x:v.pos.x,z:v.pos.z}; record.floorHint=previous.y; record.floor=floor;
+    }
     const nearby = nearbySolids(v);
     // Aircraft and roof-top cars retain real elevation. No projection to street level.
     for (const b of nearby) {
@@ -184,13 +201,15 @@ export function makeTrafficPhysics(scene, world, g, motion, action) {
       for (const x of [-1, 1]) for (const z of [-1, 1]) {
         const wet = water(v.pos.x + ax[0].x * s.w * x + ax[1].x * s.l * z,
           v.pos.z + ax[0].z * s.w * x + ax[1].z * s.l * z);
-        if (boat ? !wet : wet) forbidden = true;
+        const cornerX=v.pos.x+ax[0].x*s.w*x+ax[1].x*s.l*z, cornerZ=v.pos.z+ax[0].z*s.w*x+ax[1].z*s.l*z;
+        const deck=expedition && surface(cornerX,cornerZ,v.pos.y)>terrain(cornerX,cornerZ)+.8 && v.pos.y>terrain(cornerX,cornerZ)+.8;
+        if (boat ? !wet : wet && !deck && (!expedition || v.pos.y<terrain(cornerX,cornerZ)+1)) forbidden = true;
       }
       if (forbidden) {
         v.pos.x = previous.x; v.pos.z = previous.z;
         v.vel.x *= .25; v.vel.z *= .25; record.changed = true;
       }
-      if (boat) { v.pos.y = -.32; v.vel.y = 0; }
+      if (boat) { v.pos.y = expedition ? -.18 : -.32; v.vel.y = 0; }
     }
   }
   function pairs(records, previous) {
@@ -259,6 +278,19 @@ export function makeTrafficPhysics(scene, world, g, motion, action) {
     dt = clamp(finite(dt), 0, .1); simDt = clamp(finite(simDt, dt), 0, .1);
     clock += simDt; lastMaxRelative = 0;
     const live = cars(); lastCars = live.length;
+    // Capture an expanded swept neighborhood once, not at every CCD sample.
+    frameSolids.clear();
+    if (expedition) for (const v of live) {
+      const old=snapshots.get(v)?.pos||v.pos, e=extents(v), pad=Math.hypot(e.x,e.z)+Math.max(old.distanceTo(v.pos),v.vel.length()*Math.max(dt,simDt))+3;
+      const nearby=new Set();
+      cells(v.pos.x-pad,v.pos.x+pad,v.pos.z-pad,v.pos.z+pad,key=>{ for(const b of solidGrid.get(key)||[]) nearby.add(b); });
+      if (world.querySolids) for(const b of world.querySolids(v.pos.x,v.pos.z,pad)||[]) {
+        if(!b || ![b.x,b.z,b.w,b.d].every(Number.isFinite)) continue;
+        if(!dynamicIds.has(b)) dynamicIds.set(b,`landmark-${nextSolid++}`);
+        nearby.add(staticBox(b.id||dynamicIds.get(b),b.x,b.z,b.w,b.d,finite(b.y),finite(b.y)+finite(b.h,30)));
+      }
+      frameSolids.set(v,nearby);
+    }
     const owned = new Set(motion.collisionCars?.() || []);
     let travel = 0;
     const records = live.map(v => {

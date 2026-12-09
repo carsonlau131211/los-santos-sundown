@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { makePerson, makeVehicle } from './models.js';
 import { personCapsule, rayCapsule, sweepPersonOBB, makeRagdoll } from './ragdoll.js';
+import { roadsIn as atlasRoadsIn } from './atlas.js';
 
 // Fictional, non-graphic arcade simulation. All timers use simDt except visual FX.
 export function makeAction(scene, world, g) {
@@ -30,10 +31,38 @@ export function makeAction(scene, world, g) {
   const hackSequence = [2, 0, 3, 1], symbols = ['●', '▲', '◆', '■'];
   const random = (a, b) => a + Math.random() * (b - a);
   const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
-  const flat = (x, z) => new THREE.Vector3(x, 0, z);
+  const flat = (x, z, hint) => new THREE.Vector3(x, surface(x, z, hint), z);
   const water = (x, z) => !!world.onWater?.(x, z);
   const bounds = Number.isFinite(world.bounds) ? world.bounds : 360;
   const ground = Number.isFinite(world.groundY) ? world.groundY : world.roads ? .18 : 0;
+  // Old flat mock worlds remain supported; streamed worlds resolve each surface.
+  const groundAt = (x, z) => {
+    const value = world.groundAt?.(x, z);
+    return Number.isFinite(value) ? value : ground;
+  };
+  function surface(x, z, hint = groundAt(x, z)) {
+    const value = world.surfaceAt?.(x, z, hint);
+    let y = Number.isFinite(value) ? value : Number.isFinite(value?.y) ? value.y : groundAt(x, z);
+    // Terrain water masks also cover timber piers. Only a real raised, dry floor
+    // may override the submerged terrain; never turn the open sea into a path.
+    if (water(x,z) && y <= groundAt(x,z) + .3) {
+      const top = world.surfaceAt?.(x,z,Infinity);
+      const deck = Number.isFinite(top) ? top : top?.y;
+      if (Number.isFinite(deck) && deck > 0 && deck > groundAt(x,z) + .3) y = deck;
+    }
+    return y;
+  }
+  const dry = (x,z,hint) => !water(x,z) || (surface(x,z,hint) > 0 && surface(x,z,hint) > groundAt(x,z) + .3);
+  // A large flat legacy mock is not a full terrain/stream world.
+  const streamed = () => (bounds > 1000 || typeof world.roadsIn === 'function') &&
+    typeof world.groundAt === 'function' && typeof world.surfaceAt === 'function';
+  const inOriginalCore = (x,z) => Math.abs(x)<=360 && Math.abs(z)<=360;
+  const zones = [{ id: 'downtown', x: 0, z: 0 }, { id: 'hills', x: -1650, z: -2450 },
+    { id: 'beach', x: -4750, z: 1000 }, { id: 'airport', x: -2800, z: 4300 },
+    { id: 'desert', x: 3650, z: -1800 }, { id: 'chiliad', x: 2400, z: -4950 }];
+  const zoneAt = (x, z) => zones.reduce((best, zone) => Math.hypot(x-zone.x,z-zone.z) < Math.hypot(x-best.x,z-best.z) ? zone : best).id;
+  let populationAnchor = { x: 0, z: 0, zone: 'downtown' }, expeditionPopulation = false;
+  let populationRescan = 0;
   const dirty = () => { savePending = true; };
   const notify = text => g.notify?.(text);
   const sound = key => g.sfx?.(key);
@@ -55,8 +84,16 @@ export function makeAction(scene, world, g) {
       }
     }
   });
+  function collisionBox(s) {
+    if (Number.isFinite(s.minX) && Number.isFinite(s.maxX) && Number.isFinite(s.minZ) && Number.isFinite(s.maxZ)) {
+      return { ...s, minY: s.minY ?? s.y ?? 0, height: s.maxY ?? s.height ?? ((s.y ?? 0) + (s.h ?? 30)) };
+    }
+    if (![s.x, s.z, s.w, s.d].every(Number.isFinite)) return null;
+    return { minX:s.x-s.w/2, maxX:s.x+s.w/2, minZ:s.z-s.d/2, maxZ:s.z+s.d/2,
+      minY:s.minY ?? s.y ?? 0, height:s.maxY ?? ((s.y ?? 0)+(s.h ?? 30)) };
+  }
   function boxesAt(x, z, radius = 0) {
-    const found = new Set();
+    const found = new Set((world.querySolids?.(x,z,radius) || []).map(collisionBox).filter(Boolean));
     for (let i = Math.floor((x - radius) / CELL); i <= Math.floor((x + radius) / CELL); i++) {
       for (let j = Math.floor((z - radius) / CELL); j <= Math.floor((z + radius) / CELL); j++) {
         for (const b of grid.get(`${i},${j}`) || []) found.add(b);
@@ -64,10 +101,13 @@ export function makeAction(scene, world, g) {
     }
     return found;
   }
-  function open(x, z, radius = .55) {
-    if (Math.abs(x) > bounds || Math.abs(z) > bounds || water(x, z)) return false;
+  function open(x, z, radius = .55, yHint) {
+    if (Math.abs(x) > bounds || Math.abs(z) > bounds || !dry(x,z,yHint)) return false;
+    if (water(x,z) && [[radius,0],[-radius,0],[0,radius],[0,-radius]].some(([dx,dz])=>
+      !dry(x+dx,z+dz,yHint) || Math.abs(surface(x+dx,z+dz,yHint)-surface(x,z,yHint))>1.1)) return false;
     for (const b of boxesAt(x, z, radius)) {
-      if (x > b.minX - radius && x < b.maxX + radius && z > b.minZ - radius && z < b.maxZ + radius) return false;
+      const y = surface(x,z,yHint);
+      if (y + 1.8 > (b.minY ?? -.15) && y < b.height && x > b.minX - radius && x < b.maxX + radius && z > b.minZ - radius && z < b.maxZ + radius) return false;
     }
     return true;
   }
@@ -88,7 +128,7 @@ export function makeAction(scene, world, g) {
   }
   function rayBox(origin, direction, box, limit) {
     let lo = 0, hi = limit;
-    for (const [axis, min, max] of [['x', box.minX, box.maxX], ['y', -.15, box.height], ['z', box.minZ, box.maxZ]]) {
+    for (const [axis, min, max] of [['x', box.minX, box.maxX], ['y', box.minY ?? -.15, box.height], ['z', box.minZ, box.maxZ]]) {
       const d = direction[axis], p = origin[axis];
       if (Math.abs(d) < 1e-7) { if (p < min || p > max) return null; }
       else {
@@ -119,11 +159,11 @@ export function makeAction(scene, world, g) {
     const delta = new THREE.Vector3().subVectors(b, a), length = delta.length();
     return length < .01 || obstruction(a, delta.multiplyScalar(1 / length), length) >= length - .18;
   }
-  function safePoint(cx, cz, min = 0, max = 10, radius = .65) {
+  function safePoint(cx, cz, min = 0, max = 10, radius = .65, hint) {
     for (let i = 0; i < 48; i++) {
       const angle = random(0, Math.PI * 2), r = random(min, max);
       const x = cx + Math.sin(angle) * r, z = cz + Math.cos(angle) * r;
-      if (open(x, z, radius)) return flat(x, z);
+      if (open(x, z, radius, hint)) return flat(x, z, hint);
     }
     return null; // Never force an invalid spawn inside buildings or water.
   }
@@ -198,6 +238,106 @@ export function makeAction(scene, world, g) {
     const p = i < 7 ? safePoint(-156, random(-110, 130), 0, 14) || sidewalkPoint() : sidewalkPoint();
     if (p) person('npc', p);
   }
+  const originalResidents = new Set(people);
+
+  function localRoads(x, z, radius = 220) {
+    const query = world.roadsIn || world.atlas?.roadsIn || atlasRoadsIn;
+    if (typeof query === 'function') {
+      const roads = query(x-radius,z-radius,x+radius,z+radius) || [];
+      const piers = roads.filter(r=>/pier/.test(r.kind || ''));
+      const onPier = piers.some(r=>{
+        const dx=r.bx-r.ax,dz=r.bz-r.az,len=dx*dx+dz*dz;
+        const t=THREE.MathUtils.clamp(((x-r.ax)*dx+(z-r.az)*dz)/len,0,1);
+        return Math.hypot(x-r.ax-t*dx,z-r.az-t*dz)<(r.width || 10)/2+3;
+      });
+      return onPier && water(x,z) ? piers : roads;
+    }
+    return [];
+  }
+  function flatPath(x, z, hint) {
+    if (!open(x,z,.65,hint)) return null;
+    const y = surface(x,z,hint);
+    // Reject steep terrain and abrupt ledges, including bridge deck discontinuities.
+    for (const [dx,dz] of [[2,0],[-2,0],[0,2],[0,-2]]) {
+      if (!dry(x+dx,z+dz,y) || Math.abs(surface(x+dx,z+dz,y)-y) > 1.1) return null;
+    }
+    return new THREE.Vector3(x,y,z);
+  }
+  function populationPoint(x, z, roads, attempt) {
+    if (roads.length) {
+      const road = roads[attempt % roads.length], dx = road.bx-road.ax, dz = road.bz-road.az;
+      const length = Math.hypot(dx,dz);
+      if (length > 1) {
+        const nearest = ((x-road.ax)*dx+(z-road.az)*dz)/(length*length);
+        const t = THREE.MathUtils.clamp(nearest + random(-145,145)/length,.02,.98);
+        const pier = /pier/.test(road.kind || '');
+        const side = attempt % 2 ? 1 : -1, edge = (road.width || 10)/2 + (pier ? -1.35 : 1.35);
+        const px = road.ax+dx*t+dz/length*edge*side, pz = road.az+dz*t-dx/length*edge*side;
+        // Leave the pier's seaward boarding/taxi end clear; use the long deck,
+        // not a crowd on the small landing or the steps down to the marina.
+        if (pier && Math.hypot(px + 5210,pz - 1200) < 24) return null;
+        const hint = (road.ay ?? groundAt(px,pz))*(1-t)+(road.by ?? groundAt(px,pz))*t;
+        if (Math.hypot(px-x,pz-z) <= 175) {
+          const p = flatPath(px,pz,hint);
+          if (p) return { p, road, side };
+        }
+      }
+    }
+    if (roads.length && (attempt < 700 || roads.every(r=>/pier/.test(r.kind || '')))) return null;
+    // No nearby road: safe, locally flat wilderness paths, never water or solids.
+    const angle = attempt * 2.399963229728653, radius = 16 + (attempt % 23)*6;
+    const p = flatPath(x+Math.sin(angle)*radius,z+Math.cos(angle)*radius);
+    return p ? { p, road: null } : null;
+  }
+  function populationInfo(x = g.pos.x, z = g.pos.z) {
+    let near = 0;
+    for (const p of people) if ((p.pos.x-x)**2+(p.pos.z-z)**2 <= 40000) near++;
+    const zone = zoneAt(x,z);
+    return { count: people.length, near, nearCount: near,
+      anchor: { ...populationAnchor }, zone, currentZone: zone, streamed: expeditionPopulation };
+  }
+  function populateAt(x, z) {
+    if (![x,z].every(Number.isFinite)) return populationInfo();
+    if (!streamed()) return populationInfo(x,z);
+    expeditionPopulation = true;
+    // Core residents remain physical and untouched while the player stays there.
+    // Only the supplemental pool streams; at most 35 originals + 42 local walkers.
+    const protectCore = inOriginalCore(x,z), recyclable = [], retained = [];
+    let localCount = 0;
+    for (const p of people) {
+      const nearby = (p.pos.x-x)**2+(p.pos.z-z)**2 <= 32400;
+      if (nearby || (protectCore && originalResidents.has(p))) retained.push(p);
+      else recyclable.push(p);
+      if (nearby) localCount++;
+    }
+    const roads = localRoads(x,z);
+    const forward = g.aim?.();
+    // Reuse standing meshes and IDs; a knocked person is never in this pool.
+    for (let attempt = 0; attempt < 1600 && localCount < 42; attempt++) {
+      const candidate = populationPoint(x,z,roads,attempt);
+      if (!candidate || retained.some(p=>p.pos.distanceToSquared(candidate.p)<(/pier/.test(candidate.road?.kind || '') ? 9 : 2.25))) continue;
+      if (attempt < 180 && forward?.isVector3 && (candidate.p.x-x)*forward.x+(candidate.p.z-z)*forward.z > 0) continue;
+      const npc = recyclable.pop() || person('npc',candidate.p);
+      npc.pos.copy(candidate.p); npc.target.copy(candidate.p); npc.wander = 0;
+      npc.flee = 0; npc.blocked = 0; npc.road = candidate.road; npc.roadSide = candidate.side;
+      npc.root.rotation.z = 0; retained.push(npc); localCount++;
+    }
+    for (const npc of recyclable) { const i = people.indexOf(npc); if(i>=0) people.splice(i,1); dispose(npc.root); }
+    populationAnchor = { x,z,zone:zoneAt(x,z) };
+    populationRescan = .25;
+    return populationInfo(x,z);
+  }
+  // Fresh downtown and direct regional starts are dense before their first frame.
+  if (streamed()) populateAt(g.pos.x,g.pos.z);
+  function walkingTarget(npc) {
+    if (expeditionPopulation && npc.road && npc.flee <= 0) {
+      const road = npc.road, dx = road.bx-road.ax, dz = road.bz-road.az, length = Math.hypot(dx,dz);
+      const direction = Math.random()<.5 ? -1 : 1, travel = random(5,18);
+      const x = npc.pos.x+dx/length*travel*direction, z = npc.pos.z+dz/length*travel*direction;
+      const p = flatPath(x,z,npc.pos.y); if(p) return p;
+    }
+    return safePoint(npc.pos.x,npc.pos.z,3,npc.flee>0?24:13,.65,npc.pos.y);
+  }
 
   function steerMove(entity, destination, speed, dt, radius = .55) {
     const dx = destination.x - entity.pos.x, dz = destination.z - entity.pos.z;
@@ -206,11 +346,11 @@ export function makeAction(scene, world, g) {
     const turns = [0, .45 * entity.steer, .9 * entity.steer, 1.45 * entity.steer, -.75 * entity.steer, 2.1 * entity.steer];
     for (const turn of turns) {
       const angle = base + turn, x = entity.pos.x + Math.sin(angle) * step, z = entity.pos.z + Math.cos(angle) * step;
-      const valid = (px,pz) => entity.kind === 'car' ? openCar(px,pz,angle+Math.PI,entity) : open(px,pz,radius);
+      const valid = (px,pz) => entity.kind === 'car' ? openCar(px,pz,angle+Math.PI,entity) : open(px,pz,radius,entity.pos.y) && Math.abs(surface(px,pz,entity.pos.y)-entity.pos.y)<1.1;
       if (!valid(x, z)) continue;
       // Verify the complete short movement segment, not just the end point.
       if (!valid((x + entity.pos.x) / 2, (z + entity.pos.z) / 2)) continue;
-      entity.pos.set(x, entity.pos.y, z); entity.root.rotation.y = angle + Math.PI;
+      entity.pos.set(x, surface(x,z,entity.pos.y), z); entity.root.rotation.y = angle + Math.PI;
       entity.blocked = 0; return true;
     }
     entity.blocked += dt;
@@ -255,7 +395,7 @@ export function makeAction(scene, world, g) {
   }
   function makeCash(pos, amount, id = null, body = null) {
     if (cash.length >= 32) { const old = cash.shift(); dispose(old.root); }
-    const root = new THREE.Group(); root.position.copy(pos); root.position.y = .55;
+    const root = new THREE.Group(); root.position.copy(pos); root.position.y = surface(pos.x,pos.z,pos.y) + .55;
     root.visible = !body;
     const token = owned(new THREE.Mesh(new THREE.OctahedronGeometry(.3), material(0x67f5bd, 1.2))); root.add(token);
     const halo = owned(new THREE.Mesh(new THREE.TorusGeometry(.48, .025, 5, 20), material(0xb9ffe7, .8)));
@@ -267,10 +407,11 @@ export function makeAction(scene, world, g) {
     entity.dead = true;
     const collection = entity.kind === 'npc' ? people : units;
     const index = collection.indexOf(entity); if (index !== -1) collection.splice(index, 1);
-    const body = makeRagdoll(entity, velocity, open, bounds, ground);
+    if (entity.kind === 'npc') populationRescan = 0;
+    const body = makeRagdoll(entity, velocity, open, bounds, surface);
     const glow = owned(new THREE.Mesh(new THREE.CircleGeometry(.85, 24), material(0xff2348, .7, .35)));
     glow.material.depthWrite = false;
-    glow.rotation.x = -Math.PI / 2; glow.position.set(entity.pos.x, ground + .045, entity.pos.z);
+    glow.rotation.x = -Math.PI / 2; glow.position.set(entity.pos.x, surface(entity.pos.x,entity.pos.z,entity.pos.y) + .045, entity.pos.z);
     scene.add(glow); body.glow = glow;
     if (ragdolls.length >= 32) retireBody(ragdolls.shift());
     ragdolls.push(body);
@@ -459,7 +600,7 @@ export function makeAction(scene, world, g) {
     cone.position.y = -12; root.add(cone);
     const light = new THREE.SpotLight(0xc4eaff, 28, 65, .25, .8, 1); light.position.y = -1; root.add(light);
     const target = new THREE.Object3D(); scene.add(target); light.target = target;
-    root.position.set(g.pos.x + 25, 27, g.pos.z + 20); scene.add(root);
+    root.position.set(g.pos.x + 25, surface(g.pos.x,g.pos.z) + 27, g.pos.z + 20); scene.add(root);
     heli = { root, rotor, cone, light, target, age: 0 };
   }
   function removeHeli() { if (heli) { scene.remove(heli.target); dispose(heli.root); heli = null; } }
@@ -592,7 +733,7 @@ export function makeAction(scene, world, g) {
           car.id = item.id; nextCarId = Math.max(nextCarId, Number(item.id.slice(8)) + 1);
         }
         const number = (v, fallback, lo, hi) => THREE.MathUtils.clamp(Number.isFinite(v) ? v : fallback,lo,hi);
-        car.pos.y = number(item.y,0,0,20); car.yaw = number(item.yaw,car.yaw,-100,100); car.root.rotation.y = car.yaw;
+        car.pos.y = number(item.y,surface(item.x,item.z),-1000,4000); car.yaw = number(item.yaw,car.yaw,-100,100); car.root.rotation.y = car.yaw;
         if (Array.isArray(item.vel) && item.vel.length === 3 && item.vel.every(Number.isFinite)) car.vel.fromArray(item.vel).clampLength(0,100);
         car.hull = number(item.hull,100,0,100); car.hp = number(item.hp,car.hull * 1.8,0,180);
         car.wreck = !!item.wreck; car.burnBlame = !!item.burnBlame; if (car.wreck) { car.hull = 0; car.hp = 0; }
@@ -618,7 +759,13 @@ export function makeAction(scene, world, g) {
     clock += dt; fireCooldown = Math.max(0, fireCooldown - dt); hackCooldown = Math.max(0, hackCooldown - dt);
     spawnCooldown -= dt; alertCooldown = Math.max(0, alertCooldown - dt);
     npcCooldown -= dt;
-    if (people.length < 35 && npcCooldown <= 0) {
+    populationRescan -= dt;
+    if (streamed() && (populationRescan <= 0 || (g.pos.x-populationAnchor.x)**2+(g.pos.z-populationAnchor.z)**2 > 3025)) {
+      const info = populationInfo();
+      if (info.near < 35 || Math.hypot(g.pos.x-populationAnchor.x,g.pos.z-populationAnchor.z)>55 || info.zone!==populationAnchor.zone) populateAt(g.pos.x,g.pos.z);
+      populationRescan = .25;
+    }
+    if (!expeditionPopulation && people.length < 35 && npcCooldown <= 0) {
       const p = sidewalkPoint();
       if (p && dist(p, g.pos) > 25) person('npc', p);
       npcCooldown = 6;
@@ -631,7 +778,7 @@ export function makeAction(scene, world, g) {
       npc.impactLock = Math.max(0,npc.impactLock-dt); npc.stagger = Math.max(0,npc.stagger-dt);
       npc.flee = Math.max(0, npc.flee - dt); npc.wander -= dt;
       if (npc.wander <= 0 || dist(npc.pos, npc.target) < 1) {
-        const p = safePoint(npc.pos.x, npc.pos.z, 3, npc.flee > 0 ? 24 : 13);
+        const p = walkingTarget(npc);
         if (p) npc.target.copy(p); npc.wander = random(3, 7);
       }
       const moving = steerMove(npc, npc.target, npc.flee > 0 ? 5.5 : 1.25, dt);
@@ -686,8 +833,9 @@ export function makeAction(scene, world, g) {
             const old = car.pos[axis]; car.pos[axis] += car.vel[axis]*dt/steps;
             if (!openCar(car.pos.x,car.pos.z,car.yaw,car)) { car.pos[axis] = old; car.vel[axis] *= -.2; }
           }
-          car.pos.y = Math.max(ground,car.pos.y + car.vel.y*dt/steps);
-          if (car.pos.y <= ground) car.vel.y = 0;
+          const floor = surface(car.pos.x,car.pos.z,car.pos.y);
+          car.pos.y = Math.max(floor,car.pos.y + car.vel.y*dt/steps);
+          if (car.pos.y <= floor) car.vel.y = 0;
         }
         car.vel.x *= Math.exp(-1.1*dt); car.vel.z *= Math.exp(-1.1*dt);
       } else {
@@ -706,7 +854,7 @@ export function makeAction(scene, world, g) {
     }
     for (let i = ragdolls.length-1; i >= 0; i--) {
       const body = ragdolls[i]; body.step(dt);
-      body.glow.position.set(body.root.position.x,ground + .045,body.root.position.z);
+      body.glow.position.set(body.root.position.x,surface(body.root.position.x,body.root.position.z,body.root.position.y) + .045,body.root.position.z);
       if (body.age > 45) { retireBody(body); ragdolls.splice(i,1); }
     }
     if (stars >= 4) makeHeli(); else removeHeli();
@@ -715,14 +863,15 @@ export function makeAction(scene, world, g) {
       // Searchlight visits the last reported neighborhood, not an omniscient player lock.
       if (seen || heli.age < 3) heli.target.position.copy(g.pos);
       const center = heli.target.position;
-      const desired = new THREE.Vector3(center.x + Math.sin(clock * .17) * 18, 27, center.z + Math.cos(clock * .17) * 18);
+      const altitude = surface(center.x,center.z) + 27;
+      const desired = new THREE.Vector3(center.x + Math.sin(clock * .17) * 18, altitude, center.z + Math.cos(clock * .17) * 18);
       heli.root.position.lerp(desired, 1 - Math.exp(-dt * .65));
-      heli.root.lookAt(center.x, 27, center.z); heli.cone.visible = true;
+      heli.root.lookAt(center.x, altitude, center.z); heli.cone.visible = true;
       const helicopterEye = heli.root.position.clone();
       // Narrow moving searchlight and buildings permit fair hiding, even at five stars.
       const spot = flat(center.x + Math.sin(clock * .65) * 9, center.z + Math.cos(clock * .49) * 9);
       if (dist(g.pos, spot) < 9 && lineOfSight(helicopterEye, playerEye)) seen = true;
-      heli.target.position.y = 0;
+      heli.target.position.y = surface(center.x,center.z);
     }
     if (stars > 0) {
       hidden = seen ? 0 : hidden + dt;
@@ -738,9 +887,11 @@ export function makeAction(scene, world, g) {
       }
     } else { seen = false; hidden = 0; }
     for (let i = cash.length - 1; i >= 0; i--) {
-      const c = cash[i]; c.life -= dt; c.root.rotation.y += dt * 1.6; c.root.position.y = .6 + Math.sin(clock * 3 + i) * .13;
+      const c = cash[i]; c.life -= dt; c.root.rotation.y += dt * 1.6;
       if (c.body) { c.pos.x = c.body.root.position.x; c.pos.z = c.body.root.position.z; }
-      const landed = !c.body || c.body.sleeping || (c.body.age > .7 && c.body.root.position.y < .4);
+      const floor = surface(c.pos.x,c.pos.z,c.body?.root.position.y ?? c.pos.y);
+      c.root.position.y = floor + .6 + Math.sin(clock * 3 + i) * .13;
+      const landed = !c.body || c.body.sleeping || (c.body.age > .7 && c.body.root.position.y < floor + .4);
       c.root.visible = landed;
       if (landed && dist(c.pos, g.pos) < 2.3 && g.hp > 0 && Math.abs(g.pos.y-c.pos.y) < 3) {
         dispose(c.root); cash.splice(i, 1); dirty(); g.addCash?.(c.amount); sound('cash');
@@ -774,11 +925,11 @@ export function makeAction(scene, world, g) {
     }
   }
   function diagnostics() {
-    return { people: [...people,...units].filter(e=>!e.dead).map(e=>({id:e.id,kind:e.kind,x:e.pos.x,y:e.pos.y,z:e.pos.z,hp:e.hp,capsule:{...e.capsule}})),
+    return { population: populationInfo(), people: [...people,...units].filter(e=>!e.dead).map(e=>({id:e.id,kind:e.kind,x:e.pos.x,y:e.pos.y,z:e.pos.z,hp:e.hp,capsule:{...e.capsule}})),
       ragdolls: ragdolls.map(b=>({id:b.id,kind:b.kind,x:b.root.position.x,y:b.root.position.y,z:b.root.position.z,sleeping:b.sleeping,age:b.age,
         joints:b.nodes.map(n=>({x:n.p.x,y:n.p.y,z:n.p.z})),constraints:b.constraints.length})),
       cash: cash.map(c=>({id:c.id,amount:c.amount,x:c.pos.x,y:c.pos.y,z:c.pos.z,available:c.root.visible})),
       cars: cars.map(c=>({id:c.id,type:c.type,x:c.pos.x,y:c.pos.y,z:c.pos.z,vel:c.vel.toArray(),hull:c.hull,wreck:c.wreck,crashLock:c.crashLock})), effects:effects.length };
   }
-  return { update, fire, interact, radar, state, restore, resetOnDown, vehicleSweep, blastAt, collisionCars:()=>cars, diagnostics };
+  return { update, fire, interact, radar, state, restore, resetOnDown, vehicleSweep, blastAt, collisionCars:()=>cars, diagnostics, populationInfo, populateAt };
 }
