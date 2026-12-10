@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { createStreetPhysics } from './street-physics.js';
 import { makeStreamWorld, inLegacy } from './stream-world.js';
 import { groundAt, surfaceAt, isWater, regionAt } from './atlas.js';
+import * as atlas from './atlas.js';
 import { makeLandmarks } from './landmarks.js';
 
 /** Procedural Pacific-city scenery. All positions use Y-up, and ground is Y=0.
@@ -504,6 +505,11 @@ function makeCoreWorld(scene) {
   update(0,0,24);
   return {
     solids, update, roads, markers, street, bounds: 360,
+    dispose(){
+      street.dispose();const gs=new Set(Object.values(geometries)),ms=new Set(Object.values(materials));
+      root.traverse(o=>{if(o.isMesh){gs.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material])ms.add(m);if(o.isInstancedMesh)o.dispose();}});
+      for(const g of gs)g.dispose();for(const m of ms)m.dispose();scene.remove(root);
+    },
     onWater: (x,z) => x < -184,
     region: (x,z) => x < -184 ? 'PACIFIC OCEAN' : x < -128 ? 'COVE BEACH' : x > 125 && z < -65 ? 'PACIFIC AIRPORT' : z < -235 ? 'SUNCREST HILLS' : z > 192 ? 'COAST HIGHWAY' : 'PALM COAST'
   };
@@ -513,7 +519,7 @@ function makeCoreWorld(scene) {
 export function makeWorld(scene) {
   const core=makeCoreWorld(scene),stream=makeStreamWorld(scene,core);
   let landmarks=null,time=0;
-  const world={...core,bounds:7500,groundAt,onWater:isWater,
+  const world={...core,bounds:atlas.HALF_BOUND||25000,groundAt,onWater:isWater,
     surfaceAt(x,z,yHint=Infinity) {
       const base=surfaceAt(x,z,yHint),extra=landmarks?.surfaceAt?.(x,z,yHint);
       return Number.isFinite(extra)&&extra<=yHint+.3?Math.max(base,extra):base;
@@ -521,8 +527,10 @@ export function makeWorld(scene) {
     region:(x,z)=>inLegacy(x,z)?core.region(x,z):(regionAt(x,z)?.name||'洛聖都郊區'),
     querySolids:stream.querySolids,streamInfo:stream.streamInfo,street:stream.street,
     ensureAt(x,z){stream.ensureAt(x,z);},
+    setLoadRadius(r){return stream.setRadius(r);},
+    pumpStreaming(ms=4,maxJobs=2){return stream.pumpStreaming(ms,maxJobs);},
     update(t,x,z,camera,quality){time=Number.isFinite(t)?t:time;core.update(t,x,z);stream.update(t,x,z,camera,quality);landmarks?.update(time,x,z);},
-    dispose(){stream.dispose();landmarks?.dispose?.();}
+    dispose(){stream.dispose();landmarks?.dispose?.();core.dispose();}
   };
   landmarks=makeLandmarks(scene,world);
   stream.setLandmarkSolids(()=>landmarks?.solids||[]);

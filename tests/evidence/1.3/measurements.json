@@ -1,0 +1,3788 @@
+{
+  "version": "1.3.0",
+  "htmlSHA256": "66801368a4ff11071bf99ad3c25a796efe51667a2fa2a290aabffe3dea18d7e9",
+  "bytes": 1042002,
+  "node": {
+    "passed": 101,
+    "skipped": 0
+  },
+  "graphics": {
+    "checks": 108,
+    "errorLog": [],
+    "samples": {
+      "paused-radius1": {
+        "build": "1.3.0",
+        "frames": 4,
+        "simTime": 0.31666666666666665,
+        "streaming": {
+          "radius": 1,
+          "loadedCount": 9,
+          "pending": 0,
+          "center": {
+            "x": 25,
+            "z": 25
+          },
+          "builds": 13,
+          "evictions": 4
+        },
+        "options": {
+          "preset": "low",
+          "radius": 1,
+          "shadow": 0,
+          "bloom": false,
+          "bloomStrength": 0.25,
+          "aa": "off",
+          "pixelRatio": 0.75,
+          "reflections": false,
+          "water": false,
+          "monitor": false
+        },
+        "graphics": {
+          "quality": "low",
+          "shadowResolution": 0,
+          "dynamicShadows": false,
+          "bloom": false,
+          "bloomStrength": 0,
+          "aa": "off",
+          "fxaa": false,
+          "smaa": false,
+          "aaAfterOutput": false,
+          "renderPath": "direct renderer",
+          "reflections": "none",
+          "water": false,
+          "waterRefraction": "off",
+          "drawingBuffer": {
+            "width": 630,
+            "height": 465
+          },
+          "pixelRatio": 0.75,
+          "composerResolution": null,
+          "fallback": null
+        }
+      },
+      "paused-radius5": {
+        "build": "1.3.0",
+        "frames": 4,
+        "simTime": 0.31666666666666665,
+        "streaming": {
+          "radius": 5,
+          "loadedCount": 121,
+          "pending": 0,
+          "center": {
+            "x": 25,
+            "z": 25
+          },
+          "builds": 125,
+          "evictions": 4
+        },
+        "options": {
+          "preset": "low",
+          "radius": 5,
+          "shadow": 0,
+          "bloom": false,
+          "bloomStrength": 0.25,
+          "aa": "off",
+          "pixelRatio": 0.75,
+          "reflections": false,
+          "water": false,
+          "monitor": false
+        },
+        "graphics": {
+          "quality": "low",
+          "shadowResolution": 0,
+          "dynamicShadows": false,
+          "bloom": false,
+          "bloomStrength": 0,
+          "aa": "off",
+          "fxaa": false,
+          "smaa": false,
+          "aaAfterOutput": false,
+          "renderPath": "direct renderer",
+          "reflections": "none",
+          "water": false,
+          "waterRefraction": "off",
+          "drawingBuffer": {
+            "width": 630,
+            "height": 465
+          },
+          "pixelRatio": 0.75,
+          "composerResolution": null,
+          "fallback": null
+        }
+      },
+      "paused-radius1-return": {
+        "build": "1.3.0",
+        "frames": 4,
+        "simTime": 0.31666666666666665,
+        "streaming": {
+          "radius": 1,
+          "loadedCount": 9,
+          "pending": 0,
+          "center": {
+            "x": 25,
+            "z": 25
+          },
+          "builds": 125,
+          "evictions": 116
+        },
+        "options": {
+          "preset": "low",
+          "radius": 1,
+          "shadow": 0,
+          "bloom": false,
+          "bloomStrength": 0.25,
+          "aa": "off",
+          "pixelRatio": 0.75,
+          "reflections": false,
+          "water": false,
+          "monitor": false
+        },
+        "graphics": {
+          "quality": "low",
+          "shadowResolution": 0,
+          "dynamicShadows": false,
+          "bloom": false,
+          "bloomStrength": 0,
+          "aa": "off",
+          "fxaa": false,
+          "smaa": false,
+          "aaAfterOutput": false,
+          "renderPath": "direct renderer",
+          "reflections": "none",
+          "water": false,
+          "waterRefraction": "off",
+          "drawingBuffer": {
+            "width": 630,
+            "height": 465
+          },
+          "pixelRatio": 0.75,
+          "composerResolution": null,
+          "fallback": null
+        }
+      },
+      "preset-low": {
+        "build": "1.3.0",
+        "frames": 8,
+        "simTime": 0.733333333333334,
+        "streaming": {
+          "radius": 1,
+          "loadedCount": 9,
+          "pending": 0,
+          "center": {
+            "x": 25,
+            "z": 25
+          },
+          "builds": 125,
+          "evictions": 116
+        },
+        "options": {
+          "preset": "low",
+          "radius": 1,
+          "shadow": 0,
+          "bloom": false,
+          "bloomStrength": 0.25,
+          "aa": "off",
+          "pixelRatio": 0.75,
+          "reflections": false,
+          "water": false,
+          "monitor": false
+        },
+        "graphics": {
+          "quality": "low",
+          "shadowResolution": 0,
+          "dynamicShadows": false,
+          "bloom": false,
+          "bloomStrength": 0,
+          "aa": "off",
+          "fxaa": false,
+          "smaa": false,
+          "aaAfterOutput": false,
+          "renderPath": "direct renderer",
+          "reflections": "none",
+          "water": false,
+          "waterRefraction": "off",
+          "drawingBuffer": {
+            "width": 630,
+            "height": 465
+          },
+          "pixelRatio": 0.75,
+          "composerResolution": null,
+          "fallback": null
+        }
+      },
+      "preset-medium": {
+        "build": "1.3.0",
+        "frames": 12,
+        "simTime": 1.1500000000000008,
+        "streaming": {
+          "radius": 2,
+          "loadedCount": 12,
+          "pending": 13,
+          "center": {
+            "x": 25,
+            "z": 25
+          },
+          "builds": 128,
+          "evictions": 116
+        },
+        "options": {
+          "preset": "medium",
+          "radius": 2,
+          "shadow": 512,
+          "bloom": false,
+          "bloomStrength": 0.25,
+          "aa": "fxaa",
+          "pixelRatio": 0.75,
+          "reflections": true,
+          "water": true,
+          "monitor": false
+        },
+        "graphics": {
+          "quality": "medium",
+          "shadowResolution": 512,
+          "dynamicShadows": true,
+          "bloom": false,
+          "bloomStrength": 0,
+          "aa": "fxaa",
+          "fxaa": true,
+          "smaa": false,
+          "aaAfterOutput": true,
+          "renderPath": "HDR composer: RenderPass → OutputPass → FXAA",
+          "reflections": "procedural PMREM",
+          "water": true,
+          "waterRefraction": "analytic ripple normals + view-dependent tint approximation",
+          "drawingBuffer": {
+            "width": 630,
+            "height": 465
+          },
+          "pixelRatio": 0.75,
+          "composerResolution": {
+            "width": 630,
+            "height": 465
+          },
+          "fallback": null
+        }
+      },
+      "preset-high": {
+        "build": "1.3.0",
+        "frames": 18,
+        "simTime": 1.6833333333333322,
+        "streaming": {
+          "radius": 3,
+          "loadedCount": 21,
+          "pending": 28,
+          "center": {
+            "x": 25,
+            "z": 25
+          },
+          "builds": 137,
+          "evictions": 116
+        },
+        "options": {
+          "preset": "high",
+          "radius": 3,
+          "shadow": 1024,
+          "bloom": true,
+          "bloomStrength": 0.25,
+          "aa": "fxaa",
+          "pixelRatio": 1,
+          "reflections": true,
+          "water": true,
+          "monitor": false
+        },
+        "graphics": {
+          "quality": "high",
+          "shadowResolution": 1024,
+          "dynamicShadows": true,
+          "bloom": true,
+          "bloomStrength": 0.25,
+          "aa": "fxaa",
+          "fxaa": true,
+          "smaa": false,
+          "aaAfterOutput": true,
+          "renderPath": "HDR composer: RenderPass → bloom → OutputPass → FXAA",
+          "reflections": "procedural PMREM",
+          "water": true,
+          "waterRefraction": "analytic ripple normals + view-dependent tint approximation",
+          "drawingBuffer": {
+            "width": 840,
+            "height": 620
+          },
+          "pixelRatio": 1,
+          "composerResolution": {
+            "width": 840,
+            "height": 620
+          },
+          "fallback": null
+        }
+      },
+      "preset-ultra": {
+        "build": "1.3.0",
+        "frames": 23,
+        "simTime": 2.166666666666664,
+        "streaming": {
+          "radius": 5,
+          "loadedCount": 31,
+          "pending": 90,
+          "center": {
+            "x": 25,
+            "z": 25
+          },
+          "builds": 147,
+          "evictions": 116
+        },
+        "options": {
+          "preset": "ultra",
+          "radius": 5,
+          "shadow": 4096,
+          "bloom": true,
+          "bloomStrength": 0.35,
+          "aa": "smaa",
+          "pixelRatio": 1.5,
+          "reflections": true,
+          "water": true,
+          "monitor": false
+        },
+        "graphics": {
+          "quality": "ultra",
+          "shadowResolution": 4096,
+          "dynamicShadows": true,
+          "bloom": true,
+          "bloomStrength": 0.35,
+          "aa": "smaa",
+          "fxaa": false,
+          "smaa": true,
+          "aaAfterOutput": true,
+          "renderPath": "HDR composer: RenderPass → bloom → OutputPass → SMAA",
+          "reflections": "procedural PMREM",
+          "water": true,
+          "waterRefraction": "analytic ripple normals + view-dependent tint approximation",
+          "drawingBuffer": {
+            "width": 720,
+            "height": 540
+          },
+          "pixelRatio": 1.5,
+          "composerResolution": {
+            "width": 720,
+            "height": 540
+          },
+          "fallback": null
+        }
+      },
+      "custom-smaa4096": {
+        "build": "1.3.0",
+        "frames": 30,
+        "simTime": 2.883333333333328,
+        "streaming": {
+          "radius": 5,
+          "loadedCount": 63,
+          "pending": 58,
+          "center": {
+            "x": 25,
+            "z": 25
+          },
+          "builds": 179,
+          "evictions": 116
+        },
+        "options": {
+          "preset": "ultra",
+          "radius": 5,
+          "shadow": 4096,
+          "bloom": true,
+          "bloomStrength": 0.55,
+          "aa": "smaa",
+          "pixelRatio": 1,
+          "reflections": false,
+          "water": false,
+          "monitor": true
+        },
+        "graphics": {
+          "quality": "ultra",
+          "shadowResolution": 4096,
+          "dynamicShadows": true,
+          "bloom": true,
+          "bloomStrength": 0.55,
+          "aa": "smaa",
+          "fxaa": false,
+          "smaa": true,
+          "aaAfterOutput": true,
+          "renderPath": "HDR composer: RenderPass → bloom → OutputPass → SMAA",
+          "reflections": "none",
+          "water": false,
+          "waterRefraction": "off",
+          "drawingBuffer": {
+            "width": 480,
+            "height": 360
+          },
+          "pixelRatio": 1,
+          "composerResolution": {
+            "width": 480,
+            "height": 360
+          },
+          "fallback": null
+        }
+      },
+      "reloaded-custom": {
+        "build": "1.3.0",
+        "frames": 3,
+        "simTime": 0.21666666666666665,
+        "streaming": {
+          "radius": 5,
+          "loadedCount": 4,
+          "pending": 117,
+          "center": {
+            "x": 25,
+            "z": 25
+          },
+          "builds": 4,
+          "evictions": 0
+        },
+        "options": {
+          "preset": "ultra",
+          "radius": 5,
+          "shadow": 4096,
+          "bloom": true,
+          "bloomStrength": 0.55,
+          "aa": "smaa",
+          "pixelRatio": 1,
+          "reflections": false,
+          "water": false,
+          "monitor": true
+        },
+        "graphics": {
+          "quality": "ultra",
+          "shadowResolution": 4096,
+          "dynamicShadows": true,
+          "bloom": true,
+          "bloomStrength": 0.55,
+          "aa": "smaa",
+          "fxaa": false,
+          "smaa": true,
+          "aaAfterOutput": true,
+          "renderPath": "HDR composer: RenderPass → bloom → OutputPass → SMAA",
+          "reflections": "none",
+          "water": false,
+          "waterRefraction": "off",
+          "drawingBuffer": {
+            "width": 480,
+            "height": 360
+          },
+          "pixelRatio": 1,
+          "composerResolution": {
+            "width": 480,
+            "height": 360
+          },
+          "fallback": null
+        }
+      },
+      "low-after-custom": {
+        "build": "1.3.0",
+        "frames": 7,
+        "simTime": 0.5833333333333335,
+        "streaming": {
+          "radius": 1,
+          "loadedCount": 4,
+          "pending": 5,
+          "center": {
+            "x": 25,
+            "z": 25
+          },
+          "builds": 5,
+          "evictions": 1
+        },
+        "options": {
+          "preset": "low",
+          "radius": 1,
+          "shadow": 0,
+          "bloom": false,
+          "bloomStrength": 0.25,
+          "aa": "off",
+          "pixelRatio": 0.75,
+          "reflections": false,
+          "water": false,
+          "monitor": true
+        },
+        "graphics": {
+          "quality": "low",
+          "shadowResolution": 0,
+          "dynamicShadows": false,
+          "bloom": false,
+          "bloomStrength": 0,
+          "aa": "off",
+          "fxaa": false,
+          "smaa": false,
+          "aaAfterOutput": false,
+          "renderPath": "direct renderer",
+          "reflections": "none",
+          "water": false,
+          "waterRefraction": "off",
+          "drawingBuffer": {
+            "width": 360,
+            "height": 270
+          },
+          "pixelRatio": 0.75,
+          "composerResolution": null,
+          "fallback": null
+        }
+      },
+      "mobile-radius1": {
+        "build": "1.3.0",
+        "frames": 4,
+        "simTime": 0.31666666666666665,
+        "streaming": {
+          "radius": 1,
+          "loadedCount": 9,
+          "pending": 0,
+          "center": {
+            "x": 25,
+            "z": 25
+          },
+          "builds": 13,
+          "evictions": 4
+        },
+        "options": {
+          "preset": "low",
+          "radius": 1,
+          "shadow": 0,
+          "bloom": false,
+          "bloomStrength": 0.25,
+          "aa": "off",
+          "pixelRatio": 0.75,
+          "reflections": false,
+          "water": false,
+          "monitor": false
+        },
+        "graphics": {
+          "quality": "low",
+          "shadowResolution": 0,
+          "dynamicShadows": false,
+          "bloom": false,
+          "bloomStrength": 0,
+          "aa": "off",
+          "fxaa": false,
+          "smaa": false,
+          "aaAfterOutput": false,
+          "renderPath": "direct renderer",
+          "reflections": "none",
+          "water": false,
+          "waterRefraction": "off",
+          "drawingBuffer": {
+            "width": 585,
+            "height": 1266
+          },
+          "pixelRatio": 1.5,
+          "composerResolution": null,
+          "fallback": null
+        }
+      },
+      "mobile-radius5": {
+        "build": "1.3.0",
+        "frames": 4,
+        "simTime": 0.31666666666666665,
+        "streaming": {
+          "radius": 5,
+          "loadedCount": 121,
+          "pending": 0,
+          "center": {
+            "x": 25,
+            "z": 25
+          },
+          "builds": 125,
+          "evictions": 4
+        },
+        "options": {
+          "preset": "low",
+          "radius": 5,
+          "shadow": 0,
+          "bloom": false,
+          "bloomStrength": 0.25,
+          "aa": "off",
+          "pixelRatio": 0.75,
+          "reflections": false,
+          "water": false,
+          "monitor": false
+        },
+        "graphics": {
+          "quality": "low",
+          "shadowResolution": 0,
+          "dynamicShadows": false,
+          "bloom": false,
+          "bloomStrength": 0,
+          "aa": "off",
+          "fxaa": false,
+          "smaa": false,
+          "aaAfterOutput": false,
+          "renderPath": "direct renderer",
+          "reflections": "none",
+          "water": false,
+          "waterRefraction": "off",
+          "drawingBuffer": {
+            "width": 585,
+            "height": 1266
+          },
+          "pixelRatio": 1.5,
+          "composerResolution": null,
+          "fallback": null
+        }
+      },
+      "mobile-radius1-return": {
+        "build": "1.3.0",
+        "frames": 4,
+        "simTime": 0.31666666666666665,
+        "streaming": {
+          "radius": 1,
+          "loadedCount": 9,
+          "pending": 0,
+          "center": {
+            "x": 25,
+            "z": 25
+          },
+          "builds": 125,
+          "evictions": 116
+        },
+        "options": {
+          "preset": "low",
+          "radius": 1,
+          "shadow": 0,
+          "bloom": false,
+          "bloomStrength": 0.25,
+          "aa": "off",
+          "pixelRatio": 0.75,
+          "reflections": false,
+          "water": false,
+          "monitor": false
+        },
+        "graphics": {
+          "quality": "low",
+          "shadowResolution": 0,
+          "dynamicShadows": false,
+          "bloom": false,
+          "bloomStrength": 0,
+          "aa": "off",
+          "fxaa": false,
+          "smaa": false,
+          "aaAfterOutput": false,
+          "renderPath": "direct renderer",
+          "reflections": "none",
+          "water": false,
+          "waterRefraction": "off",
+          "drawingBuffer": {
+            "width": 585,
+            "height": 1266
+          },
+          "pixelRatio": 1.5,
+          "composerResolution": null,
+          "fallback": null
+        }
+      },
+      "mobile-low": {
+        "build": "1.3.0",
+        "frames": 6,
+        "simTime": 0.4666666666666666,
+        "streaming": {
+          "radius": 1,
+          "loadedCount": 9,
+          "pending": 0,
+          "center": {
+            "x": 25,
+            "z": 25
+          },
+          "builds": 125,
+          "evictions": 116
+        },
+        "options": {
+          "preset": "low",
+          "radius": 1,
+          "shadow": 0,
+          "bloom": false,
+          "bloomStrength": 0.25,
+          "aa": "off",
+          "pixelRatio": 0.75,
+          "reflections": false,
+          "water": false,
+          "monitor": false
+        },
+        "graphics": {
+          "quality": "low",
+          "shadowResolution": 0,
+          "dynamicShadows": false,
+          "bloom": false,
+          "bloomStrength": 0,
+          "aa": "off",
+          "fxaa": false,
+          "smaa": false,
+          "aaAfterOutput": false,
+          "renderPath": "direct renderer",
+          "reflections": "none",
+          "water": false,
+          "waterRefraction": "off",
+          "drawingBuffer": {
+            "width": 585,
+            "height": 1266
+          },
+          "pixelRatio": 1.5,
+          "composerResolution": null,
+          "fallback": null
+        }
+      }
+    },
+    "webgl": {
+      "allocations4096": 1,
+      "shaderCount": 156,
+      "smaaShaderCount": 6,
+      "draws": 8727
+    }
+  },
+  "bridge": {
+    "checks": {
+      "candidate BUILD 1.3": true,
+      "authentic v1.2 migration three wallets": true,
+      "authentic v1.2 migration hero": true,
+      "authentic v1.2 migration waypoint": true,
+      "authentic v1.2 migration heist mission": true,
+      "authentic v1.2 migration heist paid": true,
+      "authentic v1.2 migration heist hacks": true,
+      "authentic v1.2 migration heist guardLeft": true,
+      "authentic v1.2 migration heist hackTotal": true,
+      "authentic v1.2 old vehicle IDs preserved": true,
+      "authentic v1.2 old vehicle state preserved": true,
+      "authentic v1.2 persistent nonstreamed vehicle state preserved": true,
+      "bridge initial supported deck": true,
+      "bridge terrain below deck": true,
+      "map fit 50km bounds": true,
+      "arbitrary map GPS selected": true,
+      "bridge endpoint selected": true,
+      "GPS mesh on bridge deck": true,
+      "bridge continuous movement": true,
+      "bridge grid boundary": true,
+      "bridge physical stream transition": true,
+      "bridge retained sport": true,
+      "bridge intact hull": true,
+      "bridge bounded actors": true,
+      "bridge no holes or elevation snap": true,
+      "bridge water or seabed below": true,
+      "bridge near road life": true,
+      "GPS progress follows movement": true,
+      "ordinary save reload actual x beyond old boundary": true,
+      "outer continuous movement": true,
+      "outer grid boundary": true,
+      "outer physical stream transition": true,
+      "outer retained sport": true,
+      "outer intact hull": true,
+      "outer bounded actors": true,
+      "outer >20km persisted driving": true,
+      "no game page errors": true,
+      "no browser console errors": true
+    },
+    "physicalDrive": {
+      "distance": 218.43922112097607,
+      "simSeconds": 4.23333333333332,
+      "cells": [
+        [
+          13,
+          35
+        ],
+        [
+          14,
+          35
+        ]
+      ],
+      "streamCenters": [
+        "{\"x\": 13, \"z\": 35}",
+        "{\"x\": 14, \"z\": 35}"
+      ],
+      "hullStart": 100,
+      "hullEnd": 100,
+      "minimumY": 65,
+      "maximumYStep": 0,
+      "actorCounts": [
+        40,
+        42
+      ],
+      "maxVehicles": 44
+    },
+    "outerDrive": {
+      "distance": 212.7195894486715,
+      "simSeconds": 4.166666666666652,
+      "cells": [
+        [
+          46,
+          32
+        ],
+        [
+          46,
+          33
+        ]
+      ],
+      "streamCenters": [
+        "{\"x\": 46, \"z\": 32}",
+        "{\"x\": 46, \"z\": 33}"
+      ],
+      "hullStart": 100,
+      "hullEnd": 100,
+      "minimumY": 28.900423096738773,
+      "maximumYStep": 0.518347105821249,
+      "actorCounts": [
+        42,
+        42
+      ],
+      "maxVehicles": 50
+    },
+    "reload": {
+      "persistedPosition": [
+        -10770.670174319155,
+        65,
+        10501.3
+      ],
+      "before": {
+        "x": -10770.670174319155,
+        "y": 65,
+        "z": 10501.3
+      },
+      "after": {
+        "x": -10770.660509841271,
+        "y": 65,
+        "z": 10501.3
+      },
+      "persistedWaypoint": {
+        "x": -4800,
+        "z": 10500,
+        "y": 65
+      },
+      "afterNavigation": {
+        "routeLength": 5970.7,
+        "routePoints": 31,
+        "routePointCount": 31,
+        "meshVertexCount": 204,
+        "meshVertices": 204,
+        "closestElevation": 65,
+        "offCourseDistance": 1,
+        "zoom": 1,
+        "center": {
+          "x": 0,
+          "z": 0
+        },
+        "progress": 0.009664477884143707,
+        "remaining": 5970.660509841271,
+        "worldSize": 50000,
+        "grid": {
+          "cellMetres": 1000,
+          "count": 50,
+          "current": {
+            "x": 14,
+            "z": 35
+          },
+          "selected": {
+            "x": 20,
+            "z": 35
+          },
+          "cursor": null
+        },
+        "bounds": {
+          "minX": -25000,
+          "maxX": 25000,
+          "minZ": -25000,
+          "maxZ": 25000
+        },
+        "selected": {
+          "id": "sea-bridge-east",
+          "name": "跨海大橋大陸端",
+          "x": -4800,
+          "z": 10500
+        },
+        "status": "GPS 導航已啟用",
+        "graph": {
+          "connected": true,
+          "approachConnected": true,
+          "segments": 3535,
+          "reroutes": 0
+        },
+        "radarFeedCount": 59
+      }
+    },
+    "outerReload": {
+      "persisted": [
+        21994,
+        32.660077920178296,
+        8280.244896099099
+      ],
+      "actual": {
+        "x": 21994,
+        "y": 32.66007955165175,
+        "z": 8280.246289334724
+      }
+    },
+    "baselineSHA": "42c51aa077e3725f26a17517214344094ae5c0b29dad0b613e94aa9e29701bf3",
+    "savedVehicles": 28
+  },
+  "sixDistricts": {
+    "checks": [
+      {
+        "name": "BUILD 1.3 label",
+        "pass": true,
+        "evidence": null
+      },
+      {
+        "name": "Actual 50000m diagnostics",
+        "pass": true,
+        "evidence": null
+      },
+      {
+        "name": "All six destination UI buttons",
+        "pass": true,
+        "evidence": null
+      },
+      {
+        "name": "Real wheel zoom changes map scale",
+        "pass": true,
+        "evidence": {
+          "before": 1,
+          "after": 1.3498588075760032
+        }
+      },
+      {
+        "name": "Drag does not create waypoint",
+        "pass": true,
+        "evidence": {
+          "before": null,
+          "after": null
+        }
+      },
+      {
+        "name": "Real drag pans center",
+        "pass": true,
+        "evidence": {
+          "before": {
+            "x": -1042.0320074930933,
+            "z": -331.5556387478025
+          },
+          "after": {
+            "x": -8488.121579403632,
+            "z": -4393.059041608099
+          }
+        }
+      },
+      {
+        "name": "Arbitrary real canvas click creates road graph route",
+        "pass": true,
+        "evidence": {
+          "routeLength": 524,
+          "routePoints": 8,
+          "routePointCount": 8,
+          "meshVertexCount": 222,
+          "meshVertices": 222,
+          "closestElevation": 0.18,
+          "offCourseDistance": 0,
+          "zoom": 18,
+          "center": {
+            "x": 0,
+            "z": 24
+          },
+          "progress": 0,
+          "remaining": 524,
+          "worldSize": 50000,
+          "grid": {
+            "cellMetres": 1000,
+            "count": 50,
+            "current": {
+              "x": 25,
+              "z": 25
+            },
+            "selected": {
+              "x": 25,
+              "z": 24
+            },
+            "cursor": {
+              "x": 25,
+              "z": 24
+            }
+          },
+          "bounds": {
+            "minX": -25000,
+            "maxX": 25000,
+            "minZ": -25000,
+            "maxZ": 25000
+          },
+          "selected": {
+            "id": null,
+            "name": "自訂導航點",
+            "x": 243.66471734892787,
+            "z": -706.9941520467836
+          },
+          "status": "道路導航 · 步行路段未連通",
+          "graph": {
+            "connected": true,
+            "approachConnected": false,
+            "segments": 3535,
+            "reroutes": 0
+          },
+          "radarFeedCount": 28
+        }
+      },
+      {
+        "name": "GPS surface mesh persists after map closes",
+        "pass": true,
+        "evidence": {
+          "routeLength": 524,
+          "routePoints": 8,
+          "routePointCount": 8,
+          "meshVertexCount": 222,
+          "meshVertices": 222,
+          "closestElevation": 0.18,
+          "offCourseDistance": 0,
+          "zoom": 18,
+          "center": {
+            "x": 0,
+            "z": 24
+          },
+          "progress": 0,
+          "remaining": 524,
+          "worldSize": 50000,
+          "grid": {
+            "cellMetres": 1000,
+            "count": 50,
+            "current": {
+              "x": 25,
+              "z": 25
+            },
+            "selected": {
+              "x": 25,
+              "z": 24
+            },
+            "cursor": null
+          },
+          "bounds": {
+            "minX": -25000,
+            "maxX": 25000,
+            "minZ": -25000,
+            "maxZ": 25000
+          },
+          "selected": {
+            "id": null,
+            "name": "自訂導航點",
+            "x": 243.66471734892787,
+            "z": -706.9941520467836
+          },
+          "status": "道路導航 · 步行路段未連通",
+          "graph": {
+            "connected": true,
+            "approachConnected": false,
+            "segments": 3535,
+            "reroutes": 0
+          },
+          "radarFeedCount": 28
+        }
+      },
+      {
+        "name": "Real WASD street movement",
+        "pass": true,
+        "evidence": {
+          "before": {
+            "x": 0,
+            "y": 0.18,
+            "z": 24
+          },
+          "after": {
+            "x": 0,
+            "y": 0.18,
+            "z": 14.501079815460288
+          }
+        }
+      },
+      {
+        "name": "GPS route progress updates after real movement",
+        "pass": true,
+        "evidence": {
+          "before": {
+            "routeLength": 524,
+            "routePoints": 8,
+            "routePointCount": 8,
+            "meshVertexCount": 222,
+            "meshVertices": 222,
+            "closestElevation": 0.18,
+            "offCourseDistance": 0,
+            "zoom": 18,
+            "center": {
+              "x": 0,
+              "z": 24
+            },
+            "progress": 0,
+            "remaining": 524,
+            "worldSize": 50000,
+            "grid": {
+              "cellMetres": 1000,
+              "count": 50,
+              "current": {
+                "x": 25,
+                "z": 25
+              },
+              "selected": {
+                "x": 25,
+                "z": 24
+              },
+              "cursor": null
+            },
+            "bounds": {
+              "minX": -25000,
+              "maxX": 25000,
+              "minZ": -25000,
+              "maxZ": 25000
+            },
+            "selected": {
+              "id": null,
+              "name": "自訂導航點",
+              "x": 243.66471734892787,
+              "z": -706.9941520467836
+            },
+            "status": "道路導航 · 步行路段未連通",
+            "graph": {
+              "connected": true,
+              "approachConnected": false,
+              "segments": 3535,
+              "reroutes": 0
+            },
+            "radarFeedCount": 28
+          },
+          "after": {
+            "routeLength": 524,
+            "routePoints": 8,
+            "routePointCount": 8,
+            "meshVertexCount": 222,
+            "meshVertices": 222,
+            "closestElevation": 0.18,
+            "offCourseDistance": 0,
+            "zoom": 18,
+            "center": {
+              "x": 0,
+              "z": 24
+            },
+            "progress": 9.498920184539704,
+            "remaining": 514.5010798154603,
+            "worldSize": 50000,
+            "grid": {
+              "cellMetres": 1000,
+              "count": 50,
+              "current": {
+                "x": 25,
+                "z": 25
+              },
+              "selected": {
+                "x": 25,
+                "z": 24
+              },
+              "cursor": null
+            },
+            "bounds": {
+              "minX": -25000,
+              "maxX": 25000,
+              "minZ": -25000,
+              "maxZ": 25000
+            },
+            "selected": {
+              "id": null,
+              "name": "自訂導航點",
+              "x": 243.66471734892787,
+              "z": -706.9941520467836
+            },
+            "status": "道路導航 · 步行路段未連通",
+            "graph": {
+              "connected": true,
+              "approachConnected": false,
+              "segments": 3535,
+              "reroutes": 0
+            },
+            "radarFeedCount": 28
+          }
+        }
+      },
+      {
+        "name": "observatory POI selects destination",
+        "pass": true,
+        "evidence": {
+          "routeLength": 3078.7,
+          "routePoints": 29,
+          "routePointCount": 29,
+          "meshVertexCount": 222,
+          "meshVertices": 222,
+          "closestElevation": 0.18,
+          "offCourseDistance": 0,
+          "zoom": 3,
+          "center": {
+            "x": -1650,
+            "z": -2450
+          },
+          "progress": 0,
+          "remaining": 3078.681787104642,
+          "worldSize": 50000,
+          "grid": {
+            "cellMetres": 1000,
+            "count": 50,
+            "current": {
+              "x": 25,
+              "z": 25
+            },
+            "selected": {
+              "x": 23,
+              "z": 22
+            },
+            "cursor": null
+          },
+          "bounds": {
+            "minX": -25000,
+            "maxX": 25000,
+            "minZ": -25000,
+            "maxZ": 25000
+          },
+          "selected": {
+            "id": "observatory",
+            "name": "格里菲斯天文台",
+            "x": -1650,
+            "z": -2450
+          },
+          "status": "GPS 導航已啟用",
+          "graph": {
+            "connected": true,
+            "approachConnected": true,
+            "segments": 3535,
+            "reroutes": 0
+          },
+          "radarFeedCount": 28
+        }
+      },
+      {
+        "name": "observatory actual UI arrival and region",
+        "pass": true,
+        "evidence": {
+          "zone": "hills",
+          "position": {
+            "x": -1650,
+            "y": 145.18,
+            "z": -2450
+          }
+        }
+      },
+      {
+        "name": "observatory usable local people",
+        "pass": true,
+        "evidence": {
+          "count": 42,
+          "near": 42,
+          "nearCount": 42,
+          "anchor": {
+            "x": -1650,
+            "z": -2450,
+            "zone": "hills"
+          },
+          "zone": "hills",
+          "currentZone": "hills",
+          "streamed": true
+        }
+      },
+      {
+        "name": "observatory usable local vehicles",
+        "pass": true,
+        "evidence": {
+          "localTraffic": 16,
+          "stationFleet": 7,
+          "streamedTraffic": 20,
+          "ownedVehicles": 0,
+          "bounds": 25000,
+          "flightCeiling": 1800,
+          "expedition": true
+        }
+      },
+      {
+        "name": "observatory chunks respect cap",
+        "pass": true,
+        "evidence": {
+          "radius": 1,
+          "chunkSize": 1000,
+          "gridCount": 50,
+          "maxGrid": 49,
+          "capacity": 121,
+          "target": 9,
+          "detailPending": 0,
+          "detailed": 0,
+          "bounds": {
+            "minX": -25000,
+            "maxX": 25000,
+            "minZ": -25000,
+            "maxZ": 25000
+          },
+          "lastJobMs": 4,
+          "maxJobMs": 9.5,
+          "loaded": 1,
+          "loadedCount": 1,
+          "keys": [
+            "23,22"
+          ],
+          "max": 121,
+          "center": {
+            "x": 23,
+            "z": 22
+          },
+          "focus": {
+            "x": -1650,
+            "z": -2450
+          },
+          "builds": 14,
+          "evictions": 13,
+          "localFixtures": 0,
+          "cachedChunks": 0,
+          "activeFixtureChunks": 0,
+          "pending": 8,
+          "building": {
+            "key": "23,22",
+            "detail": true
+          },
+          "terrainVertices": 384,
+          "roadSegments": 179,
+          "life": {
+            "chunks": 1,
+            "keys": [
+              "23,22"
+            ],
+            "instances": 4,
+            "walkers": 1,
+            "cars": 1,
+            "lamps": 2,
+            "maxInstances": 726,
+            "drawCalls": 3,
+            "updateHz": 8,
+            "updates": 39,
+            "hiddenNear": 2,
+            "lastUpdateMs": 0.09999999962747097
+          },
+          "lod": {
+            "tiles": 400,
+            "meshes": 578,
+            "step": 312.5,
+            "extent": 25000
+          },
+          "bridge": {
+            "route": "pacific-sea-bridge",
+            "length": 12000,
+            "sections": 12
+          },
+          "sharedFixtureGeometries": 4
+        }
+      },
+      {
+        "name": "observatory real local WASD",
+        "pass": true,
+        "evidence": {
+          "before": {
+            "x": -1650,
+            "y": 145.18,
+            "z": -2450
+          },
+          "after": {
+            "x": -1646.5505752879415,
+            "y": 145.0468214201739,
+            "z": -2450
+          }
+        }
+      },
+      {
+        "name": "pier POI selects destination",
+        "pass": true,
+        "evidence": {
+          "routeLength": 9261.4,
+          "routePoints": 81,
+          "routePointCount": 81,
+          "meshVertexCount": 228,
+          "meshVertices": 228,
+          "closestElevation": 145.18,
+          "offCourseDistance": 0,
+          "zoom": 3,
+          "center": {
+            "x": -5210,
+            "z": 1200
+          },
+          "progress": 0,
+          "remaining": 9261.445398168235,
+          "worldSize": 50000,
+          "grid": {
+            "cellMetres": 1000,
+            "count": 50,
+            "current": {
+              "x": 23,
+              "z": 22
+            },
+            "selected": {
+              "x": 19,
+              "z": 26
+            },
+            "cursor": null
+          },
+          "bounds": {
+            "minX": -25000,
+            "maxX": 25000,
+            "minZ": -25000,
+            "maxZ": 25000
+          },
+          "selected": {
+            "id": "pier",
+            "name": "聖莫尼卡碼頭",
+            "x": -5210,
+            "z": 1200
+          },
+          "status": "GPS 導航已啟用",
+          "graph": {
+            "connected": true,
+            "approachConnected": true,
+            "segments": 3535,
+            "reroutes": 0
+          },
+          "radarFeedCount": 44
+        }
+      },
+      {
+        "name": "pier actual UI arrival and region",
+        "pass": true,
+        "evidence": {
+          "zone": "beach",
+          "position": {
+            "x": -5210,
+            "y": 4.18,
+            "z": 1200
+          }
+        }
+      },
+      {
+        "name": "pier usable local people",
+        "pass": true,
+        "evidence": {
+          "count": 36,
+          "near": 36,
+          "nearCount": 36,
+          "anchor": {
+            "x": -5210,
+            "z": 1200,
+            "zone": "beach"
+          },
+          "zone": "beach",
+          "currentZone": "beach",
+          "streamed": true
+        }
+      },
+      {
+        "name": "pier usable local vehicles",
+        "pass": true,
+        "evidence": {
+          "localTraffic": 16,
+          "stationFleet": 7,
+          "streamedTraffic": 36,
+          "ownedVehicles": 0,
+          "bounds": 25000,
+          "flightCeiling": 1800,
+          "expedition": true
+        }
+      },
+      {
+        "name": "pier chunks respect cap",
+        "pass": true,
+        "evidence": {
+          "radius": 1,
+          "chunkSize": 1000,
+          "gridCount": 50,
+          "maxGrid": 49,
+          "capacity": 121,
+          "target": 9,
+          "detailPending": 0,
+          "detailed": 1,
+          "bounds": {
+            "minX": -25000,
+            "maxX": 25000,
+            "minZ": -25000,
+            "maxZ": 25000
+          },
+          "lastJobMs": 0.30000000074505806,
+          "maxJobMs": 9.5,
+          "loaded": 3,
+          "loadedCount": 3,
+          "keys": [
+            "19,26",
+            "18,26",
+            "19,25"
+          ],
+          "max": 121,
+          "center": {
+            "x": 19,
+            "z": 26
+          },
+          "focus": {
+            "x": -5210,
+            "z": 1200
+          },
+          "builds": 22,
+          "evictions": 19,
+          "localFixtures": 23,
+          "cachedChunks": 0,
+          "activeFixtureChunks": 0,
+          "pending": 6,
+          "building": {
+            "key": "19,25",
+            "detail": true
+          },
+          "terrainVertices": 6282,
+          "roadSegments": 79,
+          "life": {
+            "chunks": 3,
+            "keys": [
+              "19,26",
+              "18,26",
+              "19,25"
+            ],
+            "instances": 3,
+            "walkers": 2,
+            "cars": 1,
+            "lamps": 0,
+            "maxInstances": 726,
+            "drawCalls": 3,
+            "updateHz": 8,
+            "updates": 59,
+            "hiddenNear": 2,
+            "lastUpdateMs": 0
+          },
+          "lod": {
+            "tiles": 400,
+            "meshes": 578,
+            "step": 312.5,
+            "extent": 25000
+          },
+          "bridge": {
+            "route": "pacific-sea-bridge",
+            "length": 12000,
+            "sections": 12
+          },
+          "sharedFixtureGeometries": 4
+        }
+      },
+      {
+        "name": "pier real local WASD",
+        "pass": true,
+        "evidence": {
+          "before": {
+            "x": -5210,
+            "y": 4.18,
+            "z": 1200
+          },
+          "after": {
+            "x": -5203.790005783411,
+            "y": 4.18,
+            "z": 1200
+          }
+        }
+      },
+      {
+        "name": "lsia POI selects destination",
+        "pass": true,
+        "evidence": {
+          "routeLength": 4933.7,
+          "routePoints": 46,
+          "routePointCount": 46,
+          "meshVertexCount": 84,
+          "meshVertices": 84,
+          "closestElevation": 4.18,
+          "offCourseDistance": 0,
+          "zoom": 3,
+          "center": {
+            "x": -2450,
+            "z": 4300
+          },
+          "progress": 0,
+          "remaining": 4933.71853490598,
+          "worldSize": 50000,
+          "grid": {
+            "cellMetres": 1000,
+            "count": 50,
+            "current": {
+              "x": 19,
+              "z": 26
+            },
+            "selected": {
+              "x": 22,
+              "z": 29
+            },
+            "cursor": null
+          },
+          "bounds": {
+            "minX": -25000,
+            "maxX": 25000,
+            "minZ": -25000,
+            "maxZ": 25000
+          },
+          "selected": {
+            "id": "lsia",
+            "name": "洛聖都國際機場",
+            "x": -2450,
+            "z": 4300
+          },
+          "status": "GPS 導航已啟用",
+          "graph": {
+            "connected": true,
+            "approachConnected": true,
+            "segments": 3535,
+            "reroutes": 0
+          },
+          "radarFeedCount": 61
+        }
+      },
+      {
+        "name": "lsia actual UI arrival and region",
+        "pass": true,
+        "evidence": {
+          "zone": "airport",
+          "position": {
+            "x": -2450,
+            "y": 8.209999999999999,
+            "z": 4300
+          }
+        }
+      },
+      {
+        "name": "lsia usable local people",
+        "pass": true,
+        "evidence": {
+          "count": 42,
+          "near": 42,
+          "nearCount": 42,
+          "anchor": {
+            "x": -2450,
+            "z": 4300,
+            "zone": "airport"
+          },
+          "zone": "airport",
+          "currentZone": "airport",
+          "streamed": true
+        }
+      },
+      {
+        "name": "lsia usable local vehicles",
+        "pass": true,
+        "evidence": {
+          "localTraffic": 15,
+          "stationFleet": 7,
+          "streamedTraffic": 53,
+          "ownedVehicles": 0,
+          "bounds": 25000,
+          "flightCeiling": 1800,
+          "expedition": true
+        }
+      },
+      {
+        "name": "lsia chunks respect cap",
+        "pass": true,
+        "evidence": {
+          "radius": 1,
+          "chunkSize": 1000,
+          "gridCount": 50,
+          "maxGrid": 49,
+          "capacity": 121,
+          "target": 9,
+          "detailPending": 0,
+          "detailed": 0,
+          "bounds": {
+            "minX": -25000,
+            "maxX": 25000,
+            "minZ": -25000,
+            "maxZ": 25000
+          },
+          "lastJobMs": 0.09999999962747097,
+          "maxJobMs": 9.5,
+          "loaded": 1,
+          "loadedCount": 1,
+          "keys": [
+            "22,29"
+          ],
+          "max": 121,
+          "center": {
+            "x": 22,
+            "z": 29
+          },
+          "focus": {
+            "x": -2450,
+            "z": 4300
+          },
+          "builds": 30,
+          "evictions": 29,
+          "localFixtures": 0,
+          "cachedChunks": 0,
+          "activeFixtureChunks": 0,
+          "pending": 8,
+          "building": {
+            "key": "22,29",
+            "detail": true
+          },
+          "terrainVertices": 384,
+          "roadSegments": 63,
+          "life": {
+            "chunks": 1,
+            "keys": [
+              "22,29"
+            ],
+            "instances": 4,
+            "walkers": 1,
+            "cars": 1,
+            "lamps": 2,
+            "maxInstances": 726,
+            "drawCalls": 3,
+            "updateHz": 8,
+            "updates": 85,
+            "hiddenNear": 2,
+            "lastUpdateMs": 0
+          },
+          "lod": {
+            "tiles": 400,
+            "meshes": 578,
+            "step": 312.5,
+            "extent": 25000
+          },
+          "bridge": {
+            "route": "pacific-sea-bridge",
+            "length": 12000,
+            "sections": 12
+          },
+          "sharedFixtureGeometries": 4
+        }
+      },
+      {
+        "name": "lsia real local WASD",
+        "pass": true,
+        "evidence": {
+          "before": {
+            "x": -2450,
+            "y": 8.209999999999999,
+            "z": 4300
+          },
+          "after": {
+            "x": -2445.0185769213213,
+            "y": 8.209999999999999,
+            "z": 4300
+          }
+        }
+      },
+      {
+        "name": "base POI selects destination",
+        "pass": true,
+        "evidence": {
+          "routeLength": 7732.1,
+          "routePoints": 62,
+          "routePointCount": 62,
+          "meshVertexCount": 0,
+          "meshVertices": 0,
+          "closestElevation": 8.18,
+          "offCourseDistance": 5,
+          "zoom": 3,
+          "center": {
+            "x": 4300,
+            "z": 3300
+          },
+          "progress": 0,
+          "remaining": 7732.11121119745,
+          "worldSize": 50000,
+          "grid": {
+            "cellMetres": 1000,
+            "count": 50,
+            "current": {
+              "x": 22,
+              "z": 29
+            },
+            "selected": {
+              "x": 29,
+              "z": 28
+            },
+            "cursor": null
+          },
+          "bounds": {
+            "minX": -25000,
+            "maxX": 25000,
+            "minZ": -25000,
+            "maxZ": 25000
+          },
+          "selected": {
+            "id": "base",
+            "name": "桑庫多軍事基地",
+            "x": 4300,
+            "z": 3300
+          },
+          "status": "GPS 導航已啟用",
+          "graph": {
+            "connected": true,
+            "approachConnected": true,
+            "segments": 3535,
+            "reroutes": 0
+          },
+          "radarFeedCount": 78
+        }
+      },
+      {
+        "name": "base actual UI arrival and region",
+        "pass": true,
+        "evidence": {
+          "zone": "desert",
+          "position": {
+            "x": 4304,
+            "y": 22.18,
+            "z": 3300
+          }
+        }
+      },
+      {
+        "name": "base usable local people",
+        "pass": true,
+        "evidence": {
+          "count": 42,
+          "near": 42,
+          "nearCount": 42,
+          "anchor": {
+            "x": 4304,
+            "z": 3300,
+            "zone": "desert"
+          },
+          "zone": "desert",
+          "currentZone": "desert",
+          "streamed": true
+        }
+      },
+      {
+        "name": "base usable local vehicles",
+        "pass": true,
+        "evidence": {
+          "localTraffic": 16,
+          "stationFleet": 7,
+          "streamedTraffic": 54,
+          "ownedVehicles": 0,
+          "bounds": 25000,
+          "flightCeiling": 1800,
+          "expedition": true
+        }
+      },
+      {
+        "name": "base chunks respect cap",
+        "pass": true,
+        "evidence": {
+          "radius": 1,
+          "chunkSize": 1000,
+          "gridCount": 50,
+          "maxGrid": 49,
+          "capacity": 121,
+          "target": 9,
+          "detailPending": 0,
+          "detailed": 1,
+          "bounds": {
+            "minX": -25000,
+            "maxX": 25000,
+            "minZ": -25000,
+            "maxZ": 25000
+          },
+          "lastJobMs": 7.400000000372529,
+          "maxJobMs": 9.5,
+          "loaded": 2,
+          "loadedCount": 2,
+          "keys": [
+            "29,28",
+            "28,28"
+          ],
+          "max": 121,
+          "center": {
+            "x": 29,
+            "z": 28
+          },
+          "focus": {
+            "x": 4304,
+            "z": 3300
+          },
+          "builds": 37,
+          "evictions": 35,
+          "localFixtures": 96,
+          "cachedChunks": 1,
+          "activeFixtureChunks": 0,
+          "pending": 7,
+          "building": {
+            "key": "28,28",
+            "detail": true
+          },
+          "terrainVertices": 2784,
+          "roadSegments": 132,
+          "life": {
+            "chunks": 2,
+            "keys": [
+              "29,28",
+              "28,28"
+            ],
+            "instances": 7,
+            "walkers": 3,
+            "cars": 2,
+            "lamps": 2,
+            "maxInstances": 726,
+            "drawCalls": 3,
+            "updateHz": 8,
+            "updates": 101,
+            "hiddenNear": 3,
+            "lastUpdateMs": 0.09999999962747097
+          },
+          "lod": {
+            "tiles": 400,
+            "meshes": 578,
+            "step": 312.5,
+            "extent": 25000
+          },
+          "bridge": {
+            "route": "pacific-sea-bridge",
+            "length": 12000,
+            "sections": 12
+          },
+          "sharedFixtureGeometries": 4
+        }
+      },
+      {
+        "name": "base real local WASD",
+        "pass": true,
+        "evidence": {
+          "before": {
+            "x": 4304,
+            "y": 22.18,
+            "z": 3300
+          },
+          "after": {
+            "x": 4307.8331216802135,
+            "y": 22.18,
+            "z": 3300
+          }
+        }
+      },
+      {
+        "name": "summit POI selects destination",
+        "pass": true,
+        "evidence": {
+          "routeLength": 30328,
+          "routePoints": 400,
+          "routePointCount": 400,
+          "meshVertexCount": 228,
+          "meshVertices": 228,
+          "closestElevation": 22.18,
+          "offCourseDistance": 0,
+          "zoom": 3,
+          "center": {
+            "x": 2400,
+            "z": -4950
+          },
+          "progress": 0,
+          "remaining": 30328.019445824688,
+          "worldSize": 50000,
+          "grid": {
+            "cellMetres": 1000,
+            "count": 50,
+            "current": {
+              "x": 29,
+              "z": 28
+            },
+            "selected": {
+              "x": 27,
+              "z": 20
+            },
+            "cursor": null
+          },
+          "bounds": {
+            "minX": -25000,
+            "maxX": 25000,
+            "minZ": -25000,
+            "maxZ": 25000
+          },
+          "selected": {
+            "id": "summit",
+            "name": "乞力耶德山頂跳台",
+            "x": 2400,
+            "z": -4950
+          },
+          "status": "GPS 導航已啟用",
+          "graph": {
+            "connected": true,
+            "approachConnected": true,
+            "segments": 3535,
+            "reroutes": 0
+          },
+          "radarFeedCount": 80
+        }
+      },
+      {
+        "name": "summit actual UI arrival and region",
+        "pass": true,
+        "evidence": {
+          "zone": "chiliad",
+          "position": {
+            "x": 2400,
+            "y": 1200,
+            "z": -4950
+          }
+        }
+      },
+      {
+        "name": "summit usable local people",
+        "pass": true,
+        "evidence": {
+          "count": 42,
+          "near": 42,
+          "nearCount": 42,
+          "anchor": {
+            "x": 2400,
+            "z": -4950,
+            "zone": "chiliad"
+          },
+          "zone": "chiliad",
+          "currentZone": "chiliad",
+          "streamed": true
+        }
+      },
+      {
+        "name": "summit usable local vehicles",
+        "pass": true,
+        "evidence": {
+          "localTraffic": 10,
+          "stationFleet": 7,
+          "streamedTraffic": 54,
+          "ownedVehicles": 0,
+          "bounds": 25000,
+          "flightCeiling": 1800,
+          "expedition": true
+        }
+      },
+      {
+        "name": "summit chunks respect cap",
+        "pass": true,
+        "evidence": {
+          "radius": 1,
+          "chunkSize": 1000,
+          "gridCount": 50,
+          "maxGrid": 49,
+          "capacity": 121,
+          "target": 9,
+          "detailPending": 0,
+          "detailed": 1,
+          "bounds": {
+            "minX": -25000,
+            "maxX": 25000,
+            "minZ": -25000,
+            "maxZ": 25000
+          },
+          "lastJobMs": 0.09999999962747097,
+          "maxJobMs": 9.5,
+          "loaded": 2,
+          "loadedCount": 2,
+          "keys": [
+            "27,19",
+            "27,20"
+          ],
+          "max": 121,
+          "center": {
+            "x": 27,
+            "z": 20
+          },
+          "focus": {
+            "x": 2400,
+            "z": -4950
+          },
+          "builds": 50,
+          "evictions": 48,
+          "localFixtures": 98,
+          "cachedChunks": 1,
+          "activeFixtureChunks": 0,
+          "pending": 7,
+          "building": {
+            "key": "27,19",
+            "detail": true
+          },
+          "terrainVertices": 2784,
+          "roadSegments": 171,
+          "life": {
+            "chunks": 2,
+            "keys": [
+              "27,19",
+              "27,20"
+            ],
+            "instances": 10,
+            "walkers": 4,
+            "cars": 4,
+            "lamps": 2,
+            "maxInstances": 726,
+            "drawCalls": 3,
+            "updateHz": 8,
+            "updates": 122,
+            "hiddenNear": 0,
+            "lastUpdateMs": 0
+          },
+          "lod": {
+            "tiles": 400,
+            "meshes": 578,
+            "step": 312.5,
+            "extent": 25000
+          },
+          "bridge": {
+            "route": "pacific-sea-bridge",
+            "length": 12000,
+            "sections": 12
+          },
+          "sharedFixtureGeometries": 4
+        }
+      },
+      {
+        "name": "Summit terrain and player both at 1200m",
+        "pass": true,
+        "evidence": {
+          "ground": 1200,
+          "position": {
+            "x": 2400,
+            "y": 1200,
+            "z": -4950
+          },
+          "surface": 1200
+        }
+      },
+      {
+        "name": "summit real local WASD",
+        "pass": true,
+        "evidence": {
+          "before": {
+            "x": 2400,
+            "y": 1200,
+            "z": -4950
+          },
+          "after": {
+            "x": 2404.676571560952,
+            "y": 1200,
+            "z": -4950
+          }
+        }
+      },
+      {
+        "name": "Initial downtown plus five UI taxi regions covers all six zones",
+        "pass": true,
+        "evidence": [
+          "downtown",
+          "hills",
+          "beach",
+          "airport",
+          "desert",
+          "chiliad"
+        ]
+      },
+      {
+        "name": "Stream chunks evicted during remote tour",
+        "pass": true,
+        "evidence": {
+          "radius": 1,
+          "chunkSize": 1000,
+          "gridCount": 50,
+          "maxGrid": 49,
+          "capacity": 121,
+          "target": 9,
+          "detailPending": 0,
+          "detailed": 4,
+          "bounds": {
+            "minX": -25000,
+            "maxX": 25000,
+            "minZ": -25000,
+            "maxZ": 25000
+          },
+          "lastJobMs": 0.40000000037252903,
+          "maxJobMs": 12.900000000372529,
+          "loaded": 9,
+          "loadedCount": 9,
+          "keys": [
+            "27,20",
+            "27,19",
+            "26,20",
+            "27,21",
+            "28,20",
+            "26,19",
+            "26,21",
+            "28,19",
+            "28,21"
+          ],
+          "max": 121,
+          "center": {
+            "x": 27,
+            "z": 20
+          },
+          "focus": {
+            "x": 2404.676666666666,
+            "z": -4950
+          },
+          "builds": 60,
+          "evictions": 51,
+          "localFixtures": 366,
+          "cachedChunks": 1,
+          "activeFixtureChunks": 0,
+          "pending": 0,
+          "building": null,
+          "terrainVertices": 11520,
+          "roadSegments": 506,
+          "life": {
+            "chunks": 9,
+            "keys": [
+              "27,20",
+              "27,19",
+              "26,20",
+              "27,21",
+              "28,20",
+              "26,19",
+              "26,21",
+              "28,19",
+              "28,21"
+            ],
+            "instances": 46,
+            "walkers": 18,
+            "cars": 18,
+            "lamps": 10,
+            "maxInstances": 726,
+            "drawCalls": 3,
+            "updateHz": 8,
+            "updates": 160,
+            "hiddenNear": 0,
+            "lastUpdateMs": 0
+          },
+          "lod": {
+            "tiles": 400,
+            "meshes": 578,
+            "step": 312.5,
+            "extent": 25000
+          },
+          "bridge": {
+            "route": "pacific-sea-bridge",
+            "length": 12000,
+            "sections": 12
+          },
+          "sharedFixtureGeometries": 4
+        }
+      },
+      {
+        "name": "Tab loops through all three heroes",
+        "pass": true,
+        "evidence": [
+          {
+            "hero": 0,
+            "position": {
+              "x": 2404.676666666666,
+              "y": 1200,
+              "z": -4950
+            },
+            "hp": 100,
+            "streaming": {
+              "radius": 1,
+              "chunkSize": 1000,
+              "gridCount": 50,
+              "maxGrid": 49,
+              "capacity": 121,
+              "target": 9,
+              "detailPending": 0,
+              "detailed": 4,
+              "bounds": {
+                "minX": -25000,
+                "maxX": 25000,
+                "minZ": -25000,
+                "maxZ": 25000
+              },
+              "lastJobMs": 0.40000000037252903,
+              "maxJobMs": 12.900000000372529,
+              "loaded": 9,
+              "loadedCount": 9,
+              "keys": [
+                "27,20",
+                "27,19",
+                "26,20",
+                "27,21",
+                "28,20",
+                "26,19",
+                "26,21",
+                "28,19",
+                "28,21"
+              ],
+              "max": 121,
+              "center": {
+                "x": 27,
+                "z": 20
+              },
+              "focus": {
+                "x": 2404.676666666666,
+                "z": -4950
+              },
+              "builds": 60,
+              "evictions": 51,
+              "localFixtures": 366,
+              "cachedChunks": 1,
+              "activeFixtureChunks": 0,
+              "pending": 0,
+              "building": null,
+              "terrainVertices": 11520,
+              "roadSegments": 506,
+              "life": {
+                "chunks": 9,
+                "keys": [
+                  "27,20",
+                  "27,19",
+                  "26,20",
+                  "27,21",
+                  "28,20",
+                  "26,19",
+                  "26,21",
+                  "28,19",
+                  "28,21"
+                ],
+                "instances": 46,
+                "walkers": 18,
+                "cars": 18,
+                "lamps": 10,
+                "maxInstances": 726,
+                "drawCalls": 3,
+                "updateHz": 8,
+                "updates": 160,
+                "hiddenNear": 0,
+                "lastUpdateMs": 0
+              },
+              "lod": {
+                "tiles": 400,
+                "meshes": 578,
+                "step": 312.5,
+                "extent": 25000
+              },
+              "bridge": {
+                "route": "pacific-sea-bridge",
+                "length": 12000,
+                "sections": 12
+              },
+              "sharedFixtureGeometries": 4
+            }
+          },
+          {
+            "hero": 1,
+            "position": {
+              "x": 54,
+              "y": 0.18,
+              "z": 70
+            },
+            "hp": 100,
+            "streaming": {
+              "radius": 1,
+              "chunkSize": 1000,
+              "gridCount": 50,
+              "maxGrid": 49,
+              "capacity": 121,
+              "target": 9,
+              "detailPending": 2,
+              "detailed": 1,
+              "bounds": {
+                "minX": -25000,
+                "maxX": 25000,
+                "minZ": -25000,
+                "maxZ": 25000
+              },
+              "lastJobMs": 0.09999999962747097,
+              "maxJobMs": 12.900000000372529,
+              "loaded": 4,
+              "loadedCount": 4,
+              "keys": [
+                "24,24",
+                "24,25",
+                "25,24",
+                "25,25"
+              ],
+              "max": 121,
+              "center": {
+                "x": 25,
+                "z": 25
+              },
+              "focus": {
+                "x": 54,
+                "z": 70
+              },
+              "builds": 65,
+              "evictions": 61,
+              "localFixtures": 0,
+              "cachedChunks": 1,
+              "activeFixtureChunks": 0,
+              "pending": 5,
+              "building": {
+                "key": "24,25",
+                "detail": true
+              },
+              "terrainVertices": 2802,
+              "roadSegments": 38,
+              "life": {
+                "chunks": 4,
+                "keys": [
+                  "24,24",
+                  "24,25",
+                  "25,24",
+                  "25,25"
+                ],
+                "instances": 16,
+                "walkers": 5,
+                "cars": 5,
+                "lamps": 6,
+                "maxInstances": 726,
+                "drawCalls": 3,
+                "updateHz": 8,
+                "updates": 172,
+                "hiddenNear": 6,
+                "lastUpdateMs": 0
+              },
+              "lod": {
+                "tiles": 400,
+                "meshes": 578,
+                "step": 312.5,
+                "extent": 25000
+              },
+              "bridge": {
+                "route": "pacific-sea-bridge",
+                "length": 12000,
+                "sections": 12
+              },
+              "sharedFixtureGeometries": 4
+            }
+          },
+          {
+            "hero": 2,
+            "position": {
+              "x": 197,
+              "y": 0.18,
+              "z": -150
+            },
+            "hp": 100,
+            "streaming": {
+              "radius": 1,
+              "chunkSize": 1000,
+              "gridCount": 50,
+              "maxGrid": 49,
+              "capacity": 121,
+              "target": 9,
+              "detailPending": 1,
+              "detailed": 2,
+              "bounds": {
+                "minX": -25000,
+                "maxX": 25000,
+                "minZ": -25000,
+                "maxZ": 25000
+              },
+              "lastJobMs": 1.599999999627471,
+              "maxJobMs": 12.900000000372529,
+              "loaded": 4,
+              "loadedCount": 4,
+              "keys": [
+                "24,24",
+                "25,24",
+                "25,25",
+                "24,25"
+              ],
+              "max": 121,
+              "center": {
+                "x": 25,
+                "z": 24
+              },
+              "focus": {
+                "x": 197,
+                "z": -150
+              },
+              "builds": 66,
+              "evictions": 62,
+              "localFixtures": 44,
+              "cachedChunks": 1,
+              "activeFixtureChunks": 0,
+              "pending": 5,
+              "building": {
+                "key": "25,24",
+                "detail": true
+              },
+              "terrainVertices": 4728,
+              "roadSegments": 86,
+              "life": {
+                "chunks": 4,
+                "keys": [
+                  "24,24",
+                  "25,24",
+                  "25,25",
+                  "24,25"
+                ],
+                "instances": 18,
+                "walkers": 7,
+                "cars": 7,
+                "lamps": 4,
+                "maxInstances": 726,
+                "drawCalls": 3,
+                "updateHz": 8,
+                "updates": 177,
+                "hiddenNear": 2,
+                "lastUpdateMs": 0.09999999962747097
+              },
+              "lod": {
+                "tiles": 400,
+                "meshes": 578,
+                "step": 312.5,
+                "extent": 25000
+              },
+              "bridge": {
+                "route": "pacific-sea-bridge",
+                "length": 12000,
+                "sections": 12
+              },
+              "sharedFixtureGeometries": 4
+            }
+          },
+          {
+            "hero": 0,
+            "position": {
+              "x": 2404.676666666666,
+              "y": 1200,
+              "z": -4950
+            },
+            "hp": 100,
+            "streaming": {
+              "radius": 1,
+              "chunkSize": 1000,
+              "gridCount": 50,
+              "maxGrid": 49,
+              "capacity": 121,
+              "target": 9,
+              "detailPending": 0,
+              "detailed": 1,
+              "bounds": {
+                "minX": -25000,
+                "maxX": 25000,
+                "minZ": -25000,
+                "maxZ": 25000
+              },
+              "lastJobMs": 0.2999999988824129,
+              "maxJobMs": 12.900000000372529,
+              "loaded": 2,
+              "loadedCount": 2,
+              "keys": [
+                "27,19",
+                "27,20"
+              ],
+              "max": 121,
+              "center": {
+                "x": 27,
+                "z": 20
+              },
+              "focus": {
+                "x": 2404.676666666666,
+                "z": -4950
+              },
+              "builds": 70,
+              "evictions": 68,
+              "localFixtures": 98,
+              "cachedChunks": 1,
+              "activeFixtureChunks": 0,
+              "pending": 7,
+              "building": {
+                "key": "27,19",
+                "detail": true
+              },
+              "terrainVertices": 2784,
+              "roadSegments": 171,
+              "life": {
+                "chunks": 2,
+                "keys": [
+                  "27,19",
+                  "27,20"
+                ],
+                "instances": 10,
+                "walkers": 4,
+                "cars": 4,
+                "lamps": 2,
+                "maxInstances": 726,
+                "drawCalls": 3,
+                "updateHz": 8,
+                "updates": 184,
+                "hiddenNear": 0,
+                "lastUpdateMs": 0.10000000149011612
+              },
+              "lod": {
+                "tiles": 400,
+                "meshes": 578,
+                "step": 312.5,
+                "extent": 25000
+              },
+              "bridge": {
+                "route": "pacific-sea-bridge",
+                "length": 12000,
+                "sections": 12
+              },
+              "sharedFixtureGeometries": 4
+            }
+          }
+        ]
+      },
+      {
+        "name": "Far hero position and HP preserved by Tab loop",
+        "pass": true,
+        "evidence": [
+          {
+            "hero": 0,
+            "position": {
+              "x": 2404.676666666666,
+              "y": 1200,
+              "z": -4950
+            },
+            "hp": 100,
+            "streaming": {
+              "radius": 1,
+              "chunkSize": 1000,
+              "gridCount": 50,
+              "maxGrid": 49,
+              "capacity": 121,
+              "target": 9,
+              "detailPending": 0,
+              "detailed": 4,
+              "bounds": {
+                "minX": -25000,
+                "maxX": 25000,
+                "minZ": -25000,
+                "maxZ": 25000
+              },
+              "lastJobMs": 0.40000000037252903,
+              "maxJobMs": 12.900000000372529,
+              "loaded": 9,
+              "loadedCount": 9,
+              "keys": [
+                "27,20",
+                "27,19",
+                "26,20",
+                "27,21",
+                "28,20",
+                "26,19",
+                "26,21",
+                "28,19",
+                "28,21"
+              ],
+              "max": 121,
+              "center": {
+                "x": 27,
+                "z": 20
+              },
+              "focus": {
+                "x": 2404.676666666666,
+                "z": -4950
+              },
+              "builds": 60,
+              "evictions": 51,
+              "localFixtures": 366,
+              "cachedChunks": 1,
+              "activeFixtureChunks": 0,
+              "pending": 0,
+              "building": null,
+              "terrainVertices": 11520,
+              "roadSegments": 506,
+              "life": {
+                "chunks": 9,
+                "keys": [
+                  "27,20",
+                  "27,19",
+                  "26,20",
+                  "27,21",
+                  "28,20",
+                  "26,19",
+                  "26,21",
+                  "28,19",
+                  "28,21"
+                ],
+                "instances": 46,
+                "walkers": 18,
+                "cars": 18,
+                "lamps": 10,
+                "maxInstances": 726,
+                "drawCalls": 3,
+                "updateHz": 8,
+                "updates": 160,
+                "hiddenNear": 0,
+                "lastUpdateMs": 0
+              },
+              "lod": {
+                "tiles": 400,
+                "meshes": 578,
+                "step": 312.5,
+                "extent": 25000
+              },
+              "bridge": {
+                "route": "pacific-sea-bridge",
+                "length": 12000,
+                "sections": 12
+              },
+              "sharedFixtureGeometries": 4
+            }
+          },
+          {
+            "hero": 1,
+            "position": {
+              "x": 54,
+              "y": 0.18,
+              "z": 70
+            },
+            "hp": 100,
+            "streaming": {
+              "radius": 1,
+              "chunkSize": 1000,
+              "gridCount": 50,
+              "maxGrid": 49,
+              "capacity": 121,
+              "target": 9,
+              "detailPending": 2,
+              "detailed": 1,
+              "bounds": {
+                "minX": -25000,
+                "maxX": 25000,
+                "minZ": -25000,
+                "maxZ": 25000
+              },
+              "lastJobMs": 0.09999999962747097,
+              "maxJobMs": 12.900000000372529,
+              "loaded": 4,
+              "loadedCount": 4,
+              "keys": [
+                "24,24",
+                "24,25",
+                "25,24",
+                "25,25"
+              ],
+              "max": 121,
+              "center": {
+                "x": 25,
+                "z": 25
+              },
+              "focus": {
+                "x": 54,
+                "z": 70
+              },
+              "builds": 65,
+              "evictions": 61,
+              "localFixtures": 0,
+              "cachedChunks": 1,
+              "activeFixtureChunks": 0,
+              "pending": 5,
+              "building": {
+                "key": "24,25",
+                "detail": true
+              },
+              "terrainVertices": 2802,
+              "roadSegments": 38,
+              "life": {
+                "chunks": 4,
+                "keys": [
+                  "24,24",
+                  "24,25",
+                  "25,24",
+                  "25,25"
+                ],
+                "instances": 16,
+                "walkers": 5,
+                "cars": 5,
+                "lamps": 6,
+                "maxInstances": 726,
+                "drawCalls": 3,
+                "updateHz": 8,
+                "updates": 172,
+                "hiddenNear": 6,
+                "lastUpdateMs": 0
+              },
+              "lod": {
+                "tiles": 400,
+                "meshes": 578,
+                "step": 312.5,
+                "extent": 25000
+              },
+              "bridge": {
+                "route": "pacific-sea-bridge",
+                "length": 12000,
+                "sections": 12
+              },
+              "sharedFixtureGeometries": 4
+            }
+          },
+          {
+            "hero": 2,
+            "position": {
+              "x": 197,
+              "y": 0.18,
+              "z": -150
+            },
+            "hp": 100,
+            "streaming": {
+              "radius": 1,
+              "chunkSize": 1000,
+              "gridCount": 50,
+              "maxGrid": 49,
+              "capacity": 121,
+              "target": 9,
+              "detailPending": 1,
+              "detailed": 2,
+              "bounds": {
+                "minX": -25000,
+                "maxX": 25000,
+                "minZ": -25000,
+                "maxZ": 25000
+              },
+              "lastJobMs": 1.599999999627471,
+              "maxJobMs": 12.900000000372529,
+              "loaded": 4,
+              "loadedCount": 4,
+              "keys": [
+                "24,24",
+                "25,24",
+                "25,25",
+                "24,25"
+              ],
+              "max": 121,
+              "center": {
+                "x": 25,
+                "z": 24
+              },
+              "focus": {
+                "x": 197,
+                "z": -150
+              },
+              "builds": 66,
+              "evictions": 62,
+              "localFixtures": 44,
+              "cachedChunks": 1,
+              "activeFixtureChunks": 0,
+              "pending": 5,
+              "building": {
+                "key": "25,24",
+                "detail": true
+              },
+              "terrainVertices": 4728,
+              "roadSegments": 86,
+              "life": {
+                "chunks": 4,
+                "keys": [
+                  "24,24",
+                  "25,24",
+                  "25,25",
+                  "24,25"
+                ],
+                "instances": 18,
+                "walkers": 7,
+                "cars": 7,
+                "lamps": 4,
+                "maxInstances": 726,
+                "drawCalls": 3,
+                "updateHz": 8,
+                "updates": 177,
+                "hiddenNear": 2,
+                "lastUpdateMs": 0.09999999962747097
+              },
+              "lod": {
+                "tiles": 400,
+                "meshes": 578,
+                "step": 312.5,
+                "extent": 25000
+              },
+              "bridge": {
+                "route": "pacific-sea-bridge",
+                "length": 12000,
+                "sections": 12
+              },
+              "sharedFixtureGeometries": 4
+            }
+          },
+          {
+            "hero": 0,
+            "position": {
+              "x": 2404.676666666666,
+              "y": 1200,
+              "z": -4950
+            },
+            "hp": 100,
+            "streaming": {
+              "radius": 1,
+              "chunkSize": 1000,
+              "gridCount": 50,
+              "maxGrid": 49,
+              "capacity": 121,
+              "target": 9,
+              "detailPending": 0,
+              "detailed": 1,
+              "bounds": {
+                "minX": -25000,
+                "maxX": 25000,
+                "minZ": -25000,
+                "maxZ": 25000
+              },
+              "lastJobMs": 0.2999999988824129,
+              "maxJobMs": 12.900000000372529,
+              "loaded": 2,
+              "loadedCount": 2,
+              "keys": [
+                "27,19",
+                "27,20"
+              ],
+              "max": 121,
+              "center": {
+                "x": 27,
+                "z": 20
+              },
+              "focus": {
+                "x": 2404.676666666666,
+                "z": -4950
+              },
+              "builds": 70,
+              "evictions": 68,
+              "localFixtures": 98,
+              "cachedChunks": 1,
+              "activeFixtureChunks": 0,
+              "pending": 7,
+              "building": {
+                "key": "27,19",
+                "detail": true
+              },
+              "terrainVertices": 2784,
+              "roadSegments": 171,
+              "life": {
+                "chunks": 2,
+                "keys": [
+                  "27,19",
+                  "27,20"
+                ],
+                "instances": 10,
+                "walkers": 4,
+                "cars": 4,
+                "lamps": 2,
+                "maxInstances": 726,
+                "drawCalls": 3,
+                "updateHz": 8,
+                "updates": 184,
+                "hiddenNear": 0,
+                "lastUpdateMs": 0.10000000149011612
+              },
+              "lod": {
+                "tiles": 400,
+                "meshes": 578,
+                "step": 312.5,
+                "extent": 25000
+              },
+              "bridge": {
+                "route": "pacific-sea-bridge",
+                "length": 12000,
+                "sections": 12
+              },
+              "sharedFixtureGeometries": 4
+            }
+          }
+        ]
+      },
+      {
+        "name": "Far save selected hero retained on home",
+        "pass": true,
+        "evidence": null
+      },
+      {
+        "name": "Far save reload preserves summit position hero HP",
+        "pass": true,
+        "evidence": {
+          "build": "1.3.0",
+          "worldSize": 50000,
+          "grid": {
+            "x": 27,
+            "z": 20
+          },
+          "gridCount": 50,
+          "chunkSize": 1000,
+          "options": {
+            "preset": "low",
+            "radius": 1,
+            "shadow": 0,
+            "bloom": false,
+            "bloomStrength": 0.25,
+            "aa": "off",
+            "pixelRatio": 0.75,
+            "reflections": false,
+            "water": false,
+            "monitor": false
+          },
+          "fogDensity": 0.00015172413793103449,
+          "liveFPS": 9,
+          "zone": "chiliad",
+          "region": "乞力耶德山",
+          "zoneCount": 6,
+          "poiCount": 29,
+          "ringLength": 34242.55246832399,
+          "ringSpeed": 86,
+          "position": {
+            "x": 2404.676666666666,
+            "y": 1200,
+            "z": -4950
+          },
+          "ground": 1200,
+          "surface": 1200,
+          "hero": 0,
+          "hp": 100,
+          "frames": 12,
+          "simTime": 1.0000000000000013,
+          "streaming": {
+            "radius": 1,
+            "chunkSize": 1000,
+            "gridCount": 50,
+            "maxGrid": 49,
+            "capacity": 121,
+            "target": 9,
+            "detailPending": 0,
+            "detailed": 1,
+            "bounds": {
+              "minX": -25000,
+              "maxX": 25000,
+              "minZ": -25000,
+              "maxZ": 25000
+            },
+            "lastJobMs": 0,
+            "maxJobMs": 1.8999999985098839,
+            "loaded": 2,
+            "loadedCount": 2,
+            "keys": [
+              "27,19",
+              "27,20"
+            ],
+            "max": 121,
+            "center": {
+              "x": 27,
+              "z": 20
+            },
+            "focus": {
+              "x": 2404.676666666666,
+              "z": -4950
+            },
+            "builds": 7,
+            "evictions": 5,
+            "localFixtures": 98,
+            "cachedChunks": 0,
+            "activeFixtureChunks": 0,
+            "pending": 7,
+            "building": {
+              "key": "27,19",
+              "detail": true
+            },
+            "terrainVertices": 2784,
+            "roadSegments": 171,
+            "life": {
+              "chunks": 2,
+              "keys": [
+                "27,19",
+                "27,20"
+              ],
+              "instances": 10,
+              "walkers": 4,
+              "cars": 4,
+              "lamps": 2,
+              "maxInstances": 726,
+              "drawCalls": 3,
+              "updateHz": 8,
+              "updates": 7,
+              "hiddenNear": 0,
+              "lastUpdateMs": 0.09999999962747097
+            },
+            "lod": {
+              "tiles": 400,
+              "meshes": 578,
+              "step": 312.5,
+              "extent": 25000
+            },
+            "bridge": {
+              "route": "pacific-sea-bridge",
+              "length": 12000,
+              "sections": 12
+            },
+            "sharedFixtureGeometries": 4
+          },
+          "navigation": {
+            "routeLength": 0,
+            "routePoints": 0,
+            "routePointCount": 0,
+            "meshVertexCount": 0,
+            "meshVertices": 0,
+            "closestElevation": 0,
+            "offCourseDistance": null,
+            "zoom": 1,
+            "center": {
+              "x": 0,
+              "z": 0
+            },
+            "progress": 0,
+            "remaining": 0,
+            "worldSize": 50000,
+            "grid": {
+              "cellMetres": 1000,
+              "count": 50,
+              "current": {
+                "x": 27,
+                "z": 20
+              },
+              "selected": null,
+              "cursor": null
+            },
+            "bounds": {
+              "minX": -25000,
+              "maxX": 25000,
+              "minZ": -25000,
+              "maxZ": 25000
+            },
+            "selected": null,
+            "status": "選擇目的地",
+            "graph": {
+              "connected": false,
+              "approachConnected": false,
+              "segments": 3535,
+              "reroutes": 0
+            },
+            "radarFeedCount": 80
+          },
+          "population": {
+            "count": 42,
+            "near": 42,
+            "nearCount": 42,
+            "anchor": {
+              "x": 2404.676666666666,
+              "z": -4950,
+              "zone": "chiliad"
+            },
+            "zone": "chiliad",
+            "currentZone": "chiliad",
+            "streamed": true
+          },
+          "transit": {
+            "localTraffic": 16,
+            "stationFleet": 6,
+            "streamedTraffic": 54,
+            "ownedVehicles": 0,
+            "bounds": 25000,
+            "flightCeiling": 1800,
+            "expedition": true
+          },
+          "perf": {
+            "samples": 11,
+            "medianFrameMs": 99.89999999999964,
+            "p95FrameMs": 1866.6,
+            "medianWorkMs": 65.09999999962747,
+            "calls": 271,
+            "triangles": 210764,
+            "geometries": 199,
+            "textures": 2
+          }
+        }
+      },
+      {
+        "name": "high independently applied through UI",
+        "pass": true,
+        "evidence": {
+          "quality": "high",
+          "graphics": {
+            "quality": "high",
+            "activeQuality": "high",
+            "requestedQuality": "high",
+            "options": {
+              "preset": "high",
+              "radius": 3,
+              "shadow": 1024,
+              "bloom": true,
+              "bloomStrength": 0.25,
+              "aa": "fxaa",
+              "pixelRatio": 1,
+              "reflections": true,
+              "water": true,
+              "monitor": false
+            },
+            "effective": {
+              "preset": "high",
+              "radius": 3,
+              "shadow": 1024,
+              "bloom": true,
+              "bloomStrength": 0.25,
+              "aa": "fxaa",
+              "pixelRatio": 1,
+              "reflections": true,
+              "water": true,
+              "monitor": false
+            },
+            "shadowResolution": 1024,
+            "shadowType": "PCFSoftShadowMap",
+            "dynamicShadows": true,
+            "bloom": true,
+            "bloomStrength": 0.25,
+            "bloomThreshold": 1.35,
+            "aa": "fxaa",
+            "fxaa": true,
+            "smaa": false,
+            "fxaaAfterOutput": true,
+            "aaAfterOutput": true,
+            "toneMapping": "ACESFilmicToneMapping",
+            "renderPath": "HDR composer: RenderPass → bloom → OutputPass → FXAA",
+            "pbr": true,
+            "pbrTextures": {
+              "asphalt": 1024,
+              "paint": 512,
+              "water": 512
+            },
+            "reflections": "procedural PMREM",
+            "water": true,
+            "waterRefraction": "analytic ripple normals + view-dependent tint approximation",
+            "wetAsphalt": 0,
+            "phase": {
+              "name": "dusk",
+              "timeOfDay": 0.5,
+              "blend": 0,
+              "night": 0,
+              "top": 6854842,
+              "base": 16765869,
+              "low": 15443607,
+              "wetness": 0
+            },
+            "lights": {
+              "sun": 2.5,
+              "hemisphere": 1.95,
+              "key": 0,
+              "fill": 0,
+              "rim": 0,
+              "shadowCasters": 1
+            },
+            "webgl2": true,
+            "floatColorBuffer": true,
+            "hdrSupported": true,
+            "hdr": true,
+            "drawingBuffer": {
+              "width": 800,
+              "height": 450
+            },
+            "pixelRatio": 1,
+            "pixelRatioMultiplier": 1,
+            "resolutionCap": {
+              "pixelRatio": 1,
+              "requestedDPR": 1,
+              "nativeDPR": 1,
+              "multiplier": 1,
+              "width": 800,
+              "height": 450,
+              "capped": false,
+              "limits": {
+                "maxDPR": 2,
+                "maxPixels": 8294400,
+                "maxDimension": 4096
+              }
+            },
+            "composerResolution": {
+              "width": 800,
+              "height": 450
+            },
+            "fallback": null,
+            "rayTracing": false,
+            "hardwareRTX": false,
+            "disposed": false
+          }
+        }
+      },
+      {
+        "name": "ultra independently applied through UI",
+        "pass": true,
+        "evidence": {
+          "quality": "ultra",
+          "graphics": {
+            "quality": "ultra",
+            "activeQuality": "ultra",
+            "requestedQuality": "ultra",
+            "options": {
+              "preset": "ultra",
+              "radius": 5,
+              "shadow": 4096,
+              "bloom": true,
+              "bloomStrength": 0.35,
+              "aa": "smaa",
+              "pixelRatio": 1.5,
+              "reflections": true,
+              "water": true,
+              "monitor": false
+            },
+            "effective": {
+              "preset": "ultra",
+              "radius": 5,
+              "shadow": 4096,
+              "bloom": true,
+              "bloomStrength": 0.35,
+              "aa": "smaa",
+              "pixelRatio": 1.5,
+              "reflections": true,
+              "water": true,
+              "monitor": false
+            },
+            "shadowResolution": 4096,
+            "shadowType": "PCFSoftShadowMap",
+            "dynamicShadows": true,
+            "bloom": true,
+            "bloomStrength": 0.35,
+            "bloomThreshold": 1.35,
+            "aa": "smaa",
+            "fxaa": false,
+            "smaa": true,
+            "fxaaAfterOutput": false,
+            "aaAfterOutput": true,
+            "toneMapping": "ACESFilmicToneMapping",
+            "renderPath": "HDR composer: RenderPass → bloom → OutputPass → SMAA",
+            "pbr": true,
+            "pbrTextures": {
+              "asphalt": 1024,
+              "paint": 512,
+              "water": 512
+            },
+            "reflections": "procedural PMREM",
+            "water": true,
+            "waterRefraction": "analytic ripple normals + view-dependent tint approximation",
+            "wetAsphalt": 1.3278141370668647e-06,
+            "phase": {
+              "name": "dusk",
+              "timeOfDay": 0.5007570833333358,
+              "blend": 0.5968715365651801,
+              "night": 2.7456863838020974e-05,
+              "top": 6854842,
+              "base": 16765869,
+              "low": 15443607,
+              "wetness": 1.3278141370668647e-06
+            },
+            "lights": {
+              "sun": 2.499962307092831,
+              "hemisphere": 1.9499798424887749,
+              "key": 0.29844150415976795,
+              "fill": 0.1671312410552741,
+              "rim": 0.32828835863212863,
+              "shadowCasters": 1
+            },
+            "webgl2": true,
+            "floatColorBuffer": true,
+            "hdrSupported": true,
+            "hdr": true,
+            "drawingBuffer": {
+              "width": 1200,
+              "height": 675
+            },
+            "pixelRatio": 1.5,
+            "pixelRatioMultiplier": 1.5,
+            "resolutionCap": {
+              "pixelRatio": 1.5,
+              "requestedDPR": 1.5,
+              "nativeDPR": 1,
+              "multiplier": 1.5,
+              "width": 1200,
+              "height": 675,
+              "capped": false,
+              "limits": {
+                "maxDPR": 2,
+                "maxPixels": 8294400,
+                "maxDimension": 4096
+              }
+            },
+            "composerResolution": {
+              "width": 1200,
+              "height": 675
+            },
+            "fallback": null,
+            "rayTracing": false,
+            "hardwareRTX": false,
+            "disposed": false
+          }
+        }
+      },
+      {
+        "name": "low independently applied through UI",
+        "pass": true,
+        "evidence": {
+          "quality": "low",
+          "graphics": {
+            "quality": "low",
+            "activeQuality": "low",
+            "requestedQuality": "low",
+            "options": {
+              "preset": "low",
+              "radius": 1,
+              "shadow": 0,
+              "bloom": false,
+              "bloomStrength": 0.25,
+              "aa": "off",
+              "pixelRatio": 0.75,
+              "reflections": false,
+              "water": false,
+              "monitor": false
+            },
+            "effective": {
+              "preset": "low",
+              "radius": 1,
+              "shadow": 0,
+              "bloom": false,
+              "bloomStrength": 0,
+              "aa": "off",
+              "pixelRatio": 0.75,
+              "reflections": false,
+              "water": false,
+              "monitor": false
+            },
+            "shadowResolution": 0,
+            "shadowType": "none",
+            "dynamicShadows": false,
+            "bloom": false,
+            "bloomStrength": 0,
+            "bloomThreshold": 0,
+            "aa": "off",
+            "fxaa": false,
+            "smaa": false,
+            "fxaaAfterOutput": false,
+            "aaAfterOutput": false,
+            "toneMapping": "ACESFilmicToneMapping",
+            "renderPath": "direct renderer",
+            "pbr": true,
+            "pbrTextures": {
+              "asphalt": 1024,
+              "paint": 512,
+              "water": 0
+            },
+            "reflections": "none",
+            "water": false,
+            "waterRefraction": "off",
+            "wetAsphalt": 5.198146943557423e-05,
+            "phase": {
+              "name": "dusk",
+              "timeOfDay": 0.5022154166666694,
+              "blend": 0.225512898233942,
+              "night": 0.00023419561027822442,
+              "top": 6854842,
+              "base": 16765869,
+              "low": 15443607,
+              "wetness": 5.198146943557423e-05
+            },
+            "lights": {
+              "sun": 2.4998785274990967,
+              "hemisphere": 1.949935038619082,
+              "key": 0.11277493406276061,
+              "fill": 0.06316684972306787,
+              "rim": 0.12406114180062323,
+              "shadowCasters": 0
+            },
+            "webgl2": true,
+            "floatColorBuffer": true,
+            "hdrSupported": true,
+            "hdr": false,
+            "drawingBuffer": {
+              "width": 600,
+              "height": 337
+            },
+            "pixelRatio": 0.75,
+            "pixelRatioMultiplier": 0.75,
+            "resolutionCap": {
+              "pixelRatio": 0.75,
+              "requestedDPR": 0.75,
+              "nativeDPR": 1,
+              "multiplier": 0.75,
+              "width": 600,
+              "height": 337,
+              "capped": false,
+              "limits": {
+                "maxDPR": 2,
+                "maxPixels": 8294400,
+                "maxDimension": 4096
+              }
+            },
+            "composerResolution": null,
+            "fallback": null,
+            "rayTracing": false,
+            "hardwareRTX": false,
+            "disposed": false
+          }
+        }
+      },
+      {
+        "name": "bank POI selects destination",
+        "pass": true,
+        "evidence": {
+          "routeLength": 29362.6,
+          "routePoints": 396,
+          "routePointCount": 396,
+          "meshVertexCount": 228,
+          "meshVertices": 228,
+          "closestElevation": 1200,
+          "offCourseDistance": 0,
+          "zoom": 3,
+          "center": {
+            "x": 9,
+            "z": -22
+          },
+          "progress": 0,
+          "remaining": 29362.552568795152,
+          "worldSize": 50000,
+          "grid": {
+            "cellMetres": 1000,
+            "count": 50,
+            "current": {
+              "x": 27,
+              "z": 20
+            },
+            "selected": {
+              "x": 25,
+              "z": 24
+            },
+            "cursor": null
+          },
+          "bounds": {
+            "minX": -25000,
+            "maxX": 25000,
+            "minZ": -25000,
+            "maxZ": 25000
+          },
+          "selected": {
+            "id": "bank",
+            "name": "太平洋銀行",
+            "x": 9,
+            "z": -22
+          },
+          "status": "GPS 導航已啟用",
+          "graph": {
+            "connected": true,
+            "approachConnected": true,
+            "segments": 3535,
+            "reroutes": 0
+          },
+          "radarFeedCount": 80
+        }
+      },
+      {
+        "name": "bank actual UI arrival and downtown region",
+        "pass": true,
+        "evidence": {
+          "x": 9,
+          "y": 0.18,
+          "z": -22
+        }
+      },
+      {
+        "name": "bank usable local people",
+        "pass": true,
+        "evidence": {
+          "count": 62,
+          "near": 42,
+          "nearCount": 42,
+          "anchor": {
+            "x": 9,
+            "z": -22,
+            "zone": "downtown"
+          },
+          "zone": "downtown",
+          "currentZone": "downtown",
+          "streamed": true
+        }
+      },
+      {
+        "name": "bank usable local vehicles",
+        "pass": true,
+        "evidence": {
+          "localTraffic": 16,
+          "stationFleet": 6,
+          "streamedTraffic": 54,
+          "ownedVehicles": 0,
+          "bounds": 25000,
+          "flightCeiling": 1800,
+          "expedition": true
+        }
+      },
+      {
+        "name": "No browser JavaScript/console errors",
+        "pass": true,
+        "evidence": []
+      }
+    ],
+    "errors": []
+  },
+  "highway": {
+    "flight": {
+      "aircraft": "station-lsia-airliner",
+      "type": "airliner",
+      "distance": 3978.83577702539,
+      "altitudeGain": 797.0146991309648
+    },
+    "drive": {
+      "chunkSize": 1000,
+      "geometricChunkCells": [
+        [
+          5,
+          -1
+        ],
+        [
+          5,
+          0
+        ]
+      ],
+      "distance": 286.90006413222716,
+      "simSeconds": 18.500000000000224,
+      "frameDelta": 186,
+      "hullStart": 100,
+      "hullEnd": 100,
+      "minimumY": 40
+    },
+    "straight-flyover": {
+      "distance": 763.2812250682086,
+      "startY": 38,
+      "endY": 38,
+      "hullEnd": 100,
+      "minTerrainClearance": 1.5798524838182857,
+      "streamCenters": [
+        "{'x': 26, 'z': 23}",
+        "{'x': 26, 'z': 24}"
+      ]
+    },
+    "interchange-ramp": {
+      "distance": 432.07756979664816,
+      "startY": 18,
+      "endY": 34,
+      "hullEnd": 100,
+      "minTerrainClearance": 0,
+      "streamCenters": [
+        "{'x': 26, 'z': 24}"
+      ]
+    },
+    "summit-jump": {
+      "jumpRise": -4.601045852710968,
+      "distance": 33.71374758066201,
+      "parachuteObserved": true
+    }
+  },
+  "collisions": {
+    "fixture": {
+      "status": "passed",
+      "event": {
+        "seq": 6,
+        "type": "fixtureBreak",
+        "data": {
+          "id": "street-317",
+          "kind": "streetlight",
+          "speed": 10.866706881127115,
+          "origin": {
+            "x": 7.3,
+            "y": 0,
+            "z": 10
+          },
+          "velocity": {
+            "x": 0,
+            "y": 1.1,
+            "z": -4.020681546016998
+          }
+        }
+      },
+      "errors": []
+    },
+    "person": {
+      "status": "passed",
+      "event": {
+        "seq": 2,
+        "type": "personImpact",
+        "data": {
+          "id": 8,
+          "kind": "npc",
+          "source": "vehicle",
+          "speed": 6.413758362452882,
+          "amount": 177,
+          "x": 90.03827391642531,
+          "z": 9.53540554130683,
+          "velocity": {
+            "x": -4.489630853717017,
+            "y": 2.1620637543679324,
+            "z": 0
+          }
+        }
+      },
+      "errors": []
+    },
+    "vehicle": {
+      "status": "passed",
+      "event": {
+        "seq": 2,
+        "type": "vehicleContact",
+        "data": {
+          "a": "v0",
+          "b": "v6",
+          "relative": 15.396616181942917,
+          "normal": {
+            "x": 0,
+            "z": -1
+          },
+          "beforeA": {
+            "x": 0,
+            "z": -15.396616181942917
+          },
+          "beforeB": {
+            "x": 0,
+            "z": 0
+          },
+          "afterA": {
+            "x": 0,
+            "z": -5.339326540238062
+          },
+          "afterB": {
+            "x": 0,
+            "z": -8.110717452987787
+          }
+        }
+      },
+      "errors": []
+    },
+    "controls": {
+      "status": "passed",
+      "event": null,
+      "errors": []
+    }
+  },
+  "offline": {
+    "sha256": "66801368a4ff11071bf99ad3c25a796efe51667a2fa2a290aabffe3dea18d7e9",
+    "worldSize": 50000,
+    "districts": 6,
+    "mapOpened": true,
+    "errors": [],
+    "networkRequests": [],
+    "renderer": "Chromium ANGLE SwiftShader (software)",
+    "quality": "low",
+    "resolution": [
+      640,
+      360
+    ],
+    "situation": "stationary at initial downtown spawn; 30 consecutive animation-frame intervals, no HTTP access",
+    "intervalsMs": [
+      449.9,
+      616.7,
+      400,
+      350,
+      433.3,
+      450,
+      483.3,
+      416.6,
+      850,
+      433.4,
+      466.6,
+      433.3,
+      516.7,
+      566.5,
+      833.4,
+      100,
+      516.6,
+      500,
+      2416.6,
+      466.7,
+      133.3,
+      400,
+      349.9,
+      683.3,
+      383.4,
+      633.2,
+      300,
+      300.1,
+      299.9,
+      283.3
+    ],
+    "medianMs": 441.65,
+    "p95Ms": 850,
+    "populationNear": 44
+  },
+  "previousRoadTestCollision": {
+    "observation": "Traffic collision during an earlier drive caused damage and hospital respawn, not a seam failure. A controlled inner-lane drive is reported separately."
+  }
+}

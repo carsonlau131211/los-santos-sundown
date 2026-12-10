@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Real Chromium physical highway/flight tests of BUILD 1.2.
+"""Real Chromium physical highway/flight tests of BUILD 1.3.
 
 Run ONLY after the integrator confirms the candidate is ready:
   python3 tests/browser-highway.py --candidate-ready
@@ -147,7 +147,7 @@ class Run:
 
     def home(self):
         self.page.goto(self.args.url, wait_until='load')
-        require('BUILD 1.2' in self.page.content(), 'Actual built document does not contain BUILD 1.2')
+        require('BUILD 1.3' in self.page.content(), 'Actual built document does not contain BUILD 1.3')
         self.page.evaluate('() => {localStorage.clear(); sessionStorage.clear(); localStorage.setItem("ls-sundown:settings",JSON.stringify({quality:"low",muted:true}));}')
         self.page.reload(wait_until='load')
         d = self.start()
@@ -258,7 +258,7 @@ def drive(run, base, a, chunk):
         'minimumY': min(p[1] for p in coords)}
     ring_errors=[]
     for ok,why in [(len(cells)>=2,'W drive did not cross a chunk boundary'),
-        (math.dist(coords[0],coords[-1])>chunk*.6,'Insufficient physical freeway displacement'),
+        (math.dist(coords[0],coords[-1])>min(chunk*.6,seg['physicalRunLength']*.9),'Insufficient physical freeway displacement'),
         (all(s['vehicle'] and s['vehicle']['id']=='v0' for s in samples),'Legacy v0 occupancy lost'),
         (min(p[1] for p in coords)>2,'Car left elevated highway'),
         (bool(samples[-1]['vehicle']) and samples[-1]['vehicle']['hull']>=95,'Highway drive damaged the vehicle')]:
@@ -320,7 +320,7 @@ def summit(run,base,a):
     # The separate RC3 report preserves the blocked southern staircase.
     code=f"import {{groundAt}} from './src/atlas.js'; console.log(groundAt({s['x']},{s['z']+107}));"
     y=float(subprocess.check_output(['node','--input-type=module','-e',code],cwd=ROOT,text=True))
-    run.load(fixture(base,[s['x'],800,s['z']-30],0))
+    run.load(fixture(base,[s['x'],1200,s['z']-30],0))
     run.snapshot('summit-grounded-approach')
     run.held('summit-walk-to-ledge',['w','Shift'],35,
              lambda d,samples:xyz(d['expedition']['position'])[2]<s['z']-83)
@@ -333,9 +333,10 @@ def summit(run,base,a):
         'distance':math.dist(coords[0],coords[-1]),
         'parachuteObserved':any(any(h.get('parachute') for h in x.get('heroes') or []) for x in samples)}
     ledge_chute=run.report['summit-jump']['summary']['parachuteObserved']
-    # The real cable-house viewing terrace is ~11m above mountain terrain.
+    # The relocated cable-house terrace uses its actual walkable deck height.
     # Stage a grounded save on that supported deck, jump off through keyboard.
-    terrace=[s['x']+41,811.05,s['z']+30]
+    deck=before['expedition']['landmarks']['terrace']
+    terrace=[deck['x'],deck['y'],deck['z']]
     run.load(fixture(base,terrace,0))
     d=run.snapshot('summit-terrace-supported-start')
     require(abs(xyz(d['expedition']['position'])[1]-d['expedition']['surface'])<.5,'Terrace fixture not supported on actual surface')
@@ -369,7 +370,7 @@ def main():
     parser.add_argument('--output', default='/tmp/ls12/evidence/highway.json')
     parser.add_argument('--images', default='/tmp/ls12/evidence/highway-drive')
     parser.add_argument('--screenshots',action='store_true',help='Best-effort only; screenshot failures never fail physics')
-    parser.add_argument('--chunk-size', type=float, default=256)
+    parser.add_argument('--chunk-size', type=float, default=1000)
     parser.add_argument('--drive-seconds', type=float, default=55)
     parser.add_argument('--flight-seconds', type=float, default=25)
     parser.add_argument('--case', choices=['all','drive','flight','summit','lower-lane'], default='all')
@@ -378,7 +379,7 @@ def main():
         print(json.dumps(atlas(), indent=2)); return 0
     require(args.candidate_ready, 'Browser run refused: pass --candidate-ready only after parent confirmation')
     html = urllib.request.urlopen(args.url).read()
-    require(b'BUILD 1.2' in html, 'Browser run refused: served build is not BUILD 1.2')
+    require(b'BUILD 1.3' in html, 'Browser run refused: served build is not BUILD 1.3')
     a = atlas()
     report = {'method': 'Real Chromium keyboard + original v1 save/reload; read-only diagnostics; no runtime relocation or altered clock',
               'status': 'running', 'failures': [], 'atlas': {k:({'count':len(v),'sample':v[:3]} if k=='ROADS' else v) for k,v in a.items()},

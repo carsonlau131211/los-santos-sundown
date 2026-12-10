@@ -1,9 +1,17 @@
 import * as THREE from 'three';
 import { groundAt, surfaceAt, isWater, regionAt, roadsIn, POIS, ZONES } from './atlas.js';
+import * as atlas from './atlas.js';
 import { createStreetPhysics } from './street-physics.js';
+import { makeStreamLife, planChunkLife } from './stream-life.js';
 
-export const CHUNK_SIZE = 256;
-export const STREAM_MAX = 25;
+export const CHUNK_SIZE = atlas.CHUNK_METRES || 1000;
+export const STREAM_MAX = 121;
+const GRID_COUNT = atlas.GRID_COUNT || 50;
+const HALF_BOUND = atlas.HALF_BOUND || 25000;
+const gridAt = v => Math.max(0,Math.min(GRID_COUNT-1,Math.floor((v+HALF_BOUND)/CHUNK_SIZE)));
+const origin = i => i*CHUNK_SIZE-HALF_BOUND;
+const now = () => globalThis.performance?.now?.() ?? Date.now();
+const SOLID_CELL = 128;
 // Preserve every original land slab, bay facet, promenade, airport and scenic ridge.
 export const inLegacy = (x,z) => x >= -540 && x <= 360 && z >= -540 && z <= 540;
 const fixtureLegacy = (x,z) => Math.abs(x) < 720 && Math.abs(z) < 720;
@@ -33,6 +41,7 @@ const summitCorridor = (x,z,pad=0) => Math.abs(x-2400)<12+pad && z>-5200-pad && 
 
 export function makeStreamWorld(scene, core) {
   const root=new THREE.Group();root.name='Atlas / bounded chunk streaming';scene.add(root);
+  const life=makeStreamLife(root);
   const chunks=new Map(),saved=new Map(),batchCache=new Map(),activeChunks=new Set();
   const geometries={box:new THREE.BoxGeometry(1,1,1),cylinder:new THREE.CylinderGeometry(1,1,1,6),cone:new THREE.ConeGeometry(1,1,7)};
   const materials={};
@@ -43,15 +52,25 @@ export function makeStreamWorld(scene, core) {
   materials.terrain=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.96,flatShading:true});
   materials.water=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.48,metalness:.12,flatShading:true});
   const dummy=new THREE.Object3D(),q=new THREE.Quaternion(),mat=new THREE.Matrix4();
-  let clock=0,builds=0,evictions=0,center={x:0,z:0},focus={x:0,z:24},lastTime=0,disposed=false,pending=[],lastQuality='high';
+  let clock=0,builds=0,evictions=0,center={x:0,z:0},focus={x:0,z:24},lastTime=0,disposed=false,pending=[],lastQuality='high',radius=1,target=[],detailPending=[],lastJobMs=0,maxJobMs=0,currentJob=null;
   let landmarkSolids=()=>[];
   const stats={terrainVertices:0,roadSegments:0,localFixtures:0,ownedGeometries:0};
+  // Two-level broad phase: grid chunks first, then only intersecting 128m buckets.
   function querySolids(x,z,r=0) {
-    const result=[];
-    for(let ix=Math.floor((x-r-32)/CHUNK_SIZE);ix<=Math.floor((x+r+32)/CHUNK_SIZE);ix++)for(let iz=Math.floor((z-r-32)/CHUNK_SIZE);iz<=Math.floor((z+r+32)/CHUNK_SIZE);iz++) {
+    const result=[],seen=new Set();
+    for(let ix=gridAt(x-r-32);ix<=gridAt(x+r+32);ix++)for(let iz=gridAt(z-r-32);iz<=gridAt(z+r+32);iz++) {
       const chunk=chunks.get(keyOf(ix,iz));if(!chunk)continue;
-      for(const s of chunk.solids)if(Math.abs(s.x-x)<=s.w/2+r&&Math.abs(s.z-z)<=s.d/2+r)result.push(s);
+      for(let bx=Math.floor((x-r)/SOLID_CELL);bx<=Math.floor((x+r)/SOLID_CELL);bx++)
+        for(let bz=Math.floor((z-r)/SOLID_CELL);bz<=Math.floor((z+r)/SOLID_CELL);bz++)
+          for(const s of chunk.solidGrid.get(keyOf(bx,bz))||[]) {
+            if(seen.has(s))continue;seen.add(s);
+            if(Math.abs(s.x-x)<=s.w/2+r&&Math.abs(s.z-z)<=s.d/2+r)result.push(s);
+          }
     }
+    for(let bx=Math.floor((x-r)/SOLID_CELL);bx<=Math.floor((x+r)/SOLID_CELL);bx++)for(let bz=Math.floor((z-r)/SOLID_CELL);bz<=Math.floor((z+r)/SOLID_CELL);bz++)
+      for(const s of bridgeGrid.get(keyOf(bx,bz))||[]){if(seen.has(s))continue;seen.add(s);
+        if(Math.abs(s.x-x)<=s.w/2+r&&Math.abs(s.z-z)<=s.d/2+r)result.push(s);}
+
     for(const s of landmarkSolids()||[]) if(Math.abs(s.x-x)<=s.w/2+r&&Math.abs(s.z-z)<=s.d/2+r) result.push(s);
     return result;
   }
@@ -59,22 +78,16 @@ export function makeStreamWorld(scene, core) {
     if(water) return new THREE.Color().setRGB(.035+.018*hash(x,z),.26+.045*hash(z,x),.29+.035*hash(x,z,3));
     const region=regionAt(x,z),id=region?.id||'';
     let c=new THREE.Color(/desert/.test(id)?'#b4a079':/chiliad|mount/.test(id)?(y>620?'#9b9c91':'#747f69'):/beach/.test(id)?'#d7bf8e':/hills/.test(id)?'#859776':'#a8aa85');
-    if(Math.abs(groundAt(x,z))<1.2&&!isWater(x,z))c.set('#d8c094');
+    if(Math.abs(y)<1.2&&!isWater(x,z))c.set('#d8c094');
     return c.multiplyScalar(.91+hash(Math.floor(x/12),Math.floor(z/12))*.16);
   }
-  function terrain(group,x0,z0,size,step,far=false) {
-    const land=[],landC=[],water=[],waterC=[],rs=far?[]:roadsIn(x0-50,z0-50,x0+size+50,z0+size+50);
-    const height=(x,z)=>{
-      let y=groundAt(x,z);
-      if(!far) for(const r of rs) {if(tunnelKind(r))continue;const p=projection(r,x,z),w=(r.width||12)/2;
-        if(r.route==='summit-platform')continue; // The launch escarpment stays below its actual deck.
-        // Actual cuts and level shoulders, never a raised asphalt mat over a hill.
-        if(p.d<w+8&&!deckKind(r)) {const a=clamp((p.d-w)/8,0,1);y=p.y-.055+(y-p.y+.055)*a;}
-      }
-      return y-(far?1.4:0);
-    };
+  function* terrainJob(group,x0,z0,size,step,far=false) {
+    const land=[],landC=[],water=[],waterC=[];
+    const heights=new Map();
+    const height=(x,z)=>{const key=keyOf(x,z);if(!heights.has(key))heights.set(key,groundAt(x,z)-(far?1.4:0));return heights.get(key);};
     const push=(arr,colors,points,isSea)=>{for(const p of points){arr.push(...p);const c=colorAt(p[0],p[2],p[1],isSea);colors.push(c.r,c.g,c.b);}};
     for(let x=x0;x<x0+size-.01;x+=step)for(let z=z0;z<z0+size-.01;z+=step) {
+      yield;
       const x1=Math.min(x+step,x0+size),z1=Math.min(z+step,z0+size);
       // Whole cells crossing the original slab are omitted, including distant LOD.
       if(x<360&&x1>-540&&z<540&&z1>-540)continue;
@@ -93,15 +106,54 @@ export function makeStreamWorld(scene, core) {
     }
     return vertices;
   }
+  function terrain(...args){const it=terrainJob(...args);let r;do{r=it.next();}while(!r.done);return r.value;}
   // Fixed coarse terrain tiles cover the whole world from summit/aircraft, not a flat horizon plane.
-  const farRoot=new THREE.Group();farRoot.name='Atlas / 15km terrain vista';root.add(farRoot);
-  for(let x=-8192;x<8192;x+=1024)for(let z=-8192;z<8192;z+=1024) {
-    const g=new THREE.Group();g.name=`vista/${x},${z}`;g.userData.cx=x+512;g.userData.cz=z+512;terrain(g,x,z,1024,128,true);farRoot.add(g);
+  const farRoot=new THREE.Group();farRoot.name='Atlas / 50km terrain vista';root.add(farRoot);
+  for(let x=-HALF_BOUND;x<HALF_BOUND;x+=2500)for(let z=-HALF_BOUND;z<HALF_BOUND;z+=2500) {
+    const g=new THREE.Group();g.name=`vista/${x},${z}`;g.userData.cx=x+1250;g.userData.cz=z+1250;terrain(g,x,z,2500,312.5,true);farRoot.add(g);
   }
   const farMeshes=farRoot.children.reduce((n,g)=>n+g.children.length,0);
+  // The bridge silhouette is permanent, not contingent on the player's
+  // streaming square. Split into 1km frustum-cullable shared-mesh sections.
+  const bridgeRoute=atlas.SEA_BRIDGE_ROUTE||'pacific-sea-bridge';
+  const bridgeRoot=new THREE.Group();bridgeRoot.name='Pacific / 12km suspension sea bridge';root.add(bridgeRoot);
+  const bridgeX0=-16800,bridgeX1=-4800,bridgeZ=10500,bridgeY=atlas.SEA_BRIDGE_HEIGHT||65,bridgeWidth=atlas.SEA_BRIDGE_WIDTH||32;
+  const bridgeSolids=[];
+  for(let x0=bridgeX0;x0<bridgeX1;x0+=1000){
+    const group=new THREE.Group();group.name=`Sea bridge / ${x0}`;bridgeRoot.add(group);const batches=new Map();
+    const part=(material,x,y,z,w,h,d,rotation=null)=>{dummy.position.set(x,y,z);dummy.quaternion.copy(rotation||new THREE.Quaternion());dummy.scale.set(w,h,d);dummy.updateMatrix();
+      if(!batches.has(material))batches.set(material,[]);batches.get(material).push(dummy.matrix.clone());};
+    part('asphalt',x0+500,bridgeY-.45,bridgeZ,1000,.9,bridgeWidth);
+    for(const side of [-1,1]){part('concrete',x0+500,bridgeY+1,bridgeZ+side*(bridgeWidth/2-.3),1000,2,.6);
+      bridgeSolids.push({x:x0+500,z:bridgeZ+side*(bridgeWidth/2-.3),w:1000,d:.6,y:bridgeY,h:2});
+      part('white',x0+500,bridgeY+.035,bridgeZ+side*(bridgeWidth/2-1.2),1000,.06,.2);}
+    for(let x=Math.ceil(x0/240)*240;x<x0+1000;x+=240){
+      for(const side of [-1,1]){const z=bridgeZ+side*10,base=groundAt(x,z),h=bridgeY-base-.9;
+        part('concrete',x,base+h/2,z,4,h,4);bridgeSolids.push({x,z,w:4,d:4,y:base,h});}
+      part('concrete',x,bridgeY-3,bridgeZ,6,4,bridgeWidth-4);
+    }
+    const cable=(a,b,r=.8)=>{const direction=new THREE.Vector3().subVectors(b,a),rotation=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),direction.clone().normalize());
+      const mid=a.clone().add(b).multiplyScalar(.5);part('red',mid.x,mid.y,mid.z,r,direction.length(),r,rotation);};
+    for(let x=x0;x<x0+1000;x+=100){const span=Math.floor((x-bridgeX0)/3000),u=(x-bridgeX0-span*3000)/3000,
+      u1=u+100/3000,cy=bridgeY+24+136*(2*u-1)**2,cy1=bridgeY+24+136*(2*u1-1)**2;
+      for(const side of [-1,1]){const z=bridgeZ+side*(bridgeWidth/2-1);cable(new THREE.Vector3(x,cy,z),new THREE.Vector3(x+100,cy1,z),1.2);
+        part('metal',x,(cy+bridgeY)/2,z,.3,cy-bridgeY,.3);}
+    }
+    for(const x of [bridgeX0,bridgeX0+3000,bridgeX0+6000,bridgeX0+9000,bridgeX1])if(x>=x0&&x<x0+1000||x===bridgeX1&&x0===bridgeX1-1000){
+      for(const side of [-1,1]){const z=bridgeZ+side*(bridgeWidth/2-1);part('red',x,bridgeY+80,z,7,160,7);bridgeSolids.push({x,z,w:7,d:7,y:bridgeY,h:160});}
+      for(const y of [bridgeY+55,bridgeY+150])part('red',x,y,bridgeZ,7,6,bridgeWidth);
+    }
+    for(const [material,matrices]of batches){const mesh=new THREE.InstancedMesh(geometries.box,materials[material],matrices.length);
+      matrices.forEach((m,i)=>mesh.setMatrixAt(i,m));mesh.computeBoundingSphere();mesh.frustumCulled=true;mesh.castShadow=false;mesh.name=`Bridge ${material}`;group.add(mesh);}
+  }
+  const bridgeGrid=new Map();
+  for(const s of bridgeSolids)for(let bx=Math.floor((s.x-s.w/2)/SOLID_CELL);bx<=Math.floor((s.x+s.w/2)/SOLID_CELL);bx++)
+    for(let bz=Math.floor((s.z-s.d/2)/SOLID_CELL);bz<=Math.floor((s.z+s.d/2)/SOLID_CELL);bz++){
+      const k=keyOf(bx,bz);if(!bridgeGrid.has(k))bridgeGrid.set(k,[]);bridgeGrid.get(k).push(s);
+    }
   const skylines=[];
   for(const zone of ZONES) {
-    if(!['downtown','hills','beach','airport'].includes(zone.id))continue;
+    if(/desert|chiliad|mount/.test(zone.id))continue;
     const group=new THREE.Group();group.name=`Distant skyline / ${zone.id}`;root.add(group);
     const mesh=new THREE.InstancedMesh(geometries.box,materials.roof,20);
     for(let i=0;i<20;i++) {
@@ -118,27 +170,31 @@ export function makeStreamWorld(scene, core) {
     return result;
   }
   const designs={streetlight:parts('streetlight'),hydrant:parts('hydrant')};
-  function build(ix,iz) {
-    const key=keyOf(ix,iz),x0=ix*CHUNK_SIZE,z0=iz*CHUNK_SIZE;
+  function* buildJob(ix,iz,detailed=false) {
+    const key=keyOf(ix,iz),x0=origin(ix),z0=origin(iz);
     const group=new THREE.Group();group.name=`chunk/${key}`;root.add(group);
     const solids=[],batches=new Map(),rs=roadsIn(x0-30,z0-30,x0+CHUNK_SIZE+30,z0+CHUNK_SIZE+30);
     const street=createStreetPhysics(group,solids,{geometries,materials,idPrefix:`chunk/${key}`,batchCache,frustumCulled:true,unseenReset:true,
       groundFn:(x,z,y)=>surfaceAt(x,z,y+.3),querySolids:(x,z,r)=>querySolids(x,z,r).concat(core.solids.filter(s=>Math.abs(s.x-x)<s.w/2+r&&Math.abs(s.z-z)<s.d/2+r))});
+    group.visible=false;yield {group,street};
     const add=(kind,material,x,y,z,w,h,d,rotation=null)=>{
       dummy.position.set(x,y,z);dummy.quaternion.copy(rotation||new THREE.Quaternion());dummy.scale.set(w,h,d);dummy.updateMatrix();
       const k=`${kind}/${material}`;if(!batches.has(k))batches.set(k,{kind,material,matrices:[]});batches.get(k).matrices.push(dummy.matrix.clone());
     };
     const box=(material,x,y,z,w,h,d,rotation)=>add('box',material,x,y,z,w,h,d,rotation);
     const addSolid=(x,z,w,d,y,h)=>solids.push({x,z,w,d,y,h});
-    const vertices=terrain(group,x0,z0,CHUNK_SIZE,16);
+    const vertices=yield* terrainJob(group,x0,z0,CHUNK_SIZE,detailed?50:125);
+    const realLamps=new Set();
     let roadSegments=0,fixtureCount=0;
     for(const r of rs) {
+      yield;
+      if(r.route===bridgeRoute)continue;
       if(!Number.isFinite(r.ay)||!Number.isFinite(r.by))continue;
       const interval=clip(r,x0,z0,x0+CHUNK_SIZE,z0+CHUNK_SIZE);if(!interval)continue;
       const dx=r.bx-r.ax,dz=r.bz-r.az,dy=r.by-r.ay,len=Math.hypot(dx,dz),width=r.width||12;if(len<.01)continue;
       const direction=new THREE.Vector3(dx,dy,dz).normalize(),right=new THREE.Vector3(dz,0,-dx).normalize(),up=new THREE.Vector3().crossVectors(direction,right).normalize();
       q.setFromRotationMatrix(mat.makeBasis(right,up,direction));
-      const count=Math.max(1,Math.ceil((interval[1]-interval[0])*len/24));
+      const count=Math.max(1,Math.ceil((interval[1]-interval[0])*len/(detailed?32:160)));
       for(let i=0;i<count;i++) {
         const t0=interval[0]+(interval[1]-interval[0])*i/count,t1=interval[0]+(interval[1]-interval[0])*(i+1)/count,t=(t0+t1)/2;
         const x=r.ax+dx*t,z=r.az+dz*t,y=r.ay+dy*t;
@@ -160,17 +216,18 @@ export function makeStreamWorld(scene, core) {
         const t=n*12/len;if(t<0||t>=1)continue;
         const x=r.ax+dx*t,z=r.az+dz*t,y=r.ay+dy*t;
         if(inLegacy(x,z))continue;
-        box('yellow',x,y+.04,z,.18,.035,5,q);
+        if(detailed||n%3===0)box('yellow',x,y+.04,z,.18,.035,5,q);
         if(deckKind(r)&&n%7===0&&y-groundAt(x,z)>3&&!tunnelKind(r)) {
           const gy=groundAt(x,z),h=y-gy-.5;box('concrete',x,gy+h/2,z,2.2,h,2.2);addSolid(x,z,2.2,2.2,gy,h);
         }
-        if(n%3!==0||tunnelKind(r)||/pier|runway/.test(r.kind||''))continue;
+        if(!detailed||n%3!==0||tunnelKind(r)||/pier|runway/.test(r.kind||''))continue;
         const side=n%6===0?1:-1,fx=x+right.x*side*(width/2+1.7),fz=z+right.z*side*(width/2+1.7);
         if(fx<x0||fx>=x0+CHUNK_SIZE||fz<z0||fz>=z0+CHUNK_SIZE||fixtureLegacy(fx,fz)||fixtureCount>=96)continue;
         if(summitCorridor(fx,fz,3))continue;
         const gy=deckKind(r)?y:surfaceAt(fx,fz,y+1);
         if(isWater(fx,fz)&&!deckKind(r))continue;
         street.register('atlas/streetlight','streetlight',fx,gy,fz,designs.streetlight);fixtureCount++;
+        realLamps.add(`${fx.toFixed(4)},${fz.toFixed(4)}`);
         if(n%6===0&&!deckKind(r)&&fixtureCount<96) {
           const hx=fx-right.x*side*.4,hz=fz-right.z*side*.4;
           street.register('atlas/hydrant','hydrant',hx,gy,hz,designs.hydrant);fixtureCount++;
@@ -179,8 +236,9 @@ export function makeStreamWorld(scene, core) {
     }
     // Sparse collision-backed district lots; clear all road corridors and landmark approaches.
     const pois=Array.isArray(POIS)?POIS:Object.values(POIS||{});
-    for(let gx=Math.floor(x0/48);gx<Math.ceil((x0+CHUNK_SIZE)/48);gx++)for(let gz=Math.floor(z0/48);gz<Math.ceil((z0+CHUNK_SIZE)/48);gz++) {
-      const x=gx*48+12+hash(gx,gz)*22,z=gz*48+12+hash(gx,gz,1)*22;
+    for(let gx=Math.floor(x0/160);gx<Math.ceil((x0+CHUNK_SIZE)/160);gx++)for(let gz=Math.floor(z0/160);gz<Math.ceil((z0+CHUNK_SIZE)/160);gz++) {
+      yield;
+      const x=gx*160+36+hash(gx,gz)*70,z=gz*160+36+hash(gx,gz,1)*70;
       if(x<x0||x>=x0+CHUNK_SIZE||z<z0||z>=z0+CHUNK_SIZE||fixtureLegacy(x,z)||isWater(x,z))continue;
       if((landmarkSolids()||[]).some(s=>Math.abs(x-s.x)<s.w/2+26&&Math.abs(z-s.z)<s.d/2+26))continue;
       if(summitCorridor(x,z,16))continue;
@@ -198,41 +256,105 @@ export function makeStreamWorld(scene, core) {
         add('cone',/chiliad|hills/.test(id)?'pine':'leaf',x,y+h*.75,z,h*.27,h*.85,h*.27);addSolid(x,z,.6,.6,y,h*.7);
       }
     }
-    street.finalize();
-    const remembered=saved.get(key);if(remembered){street.restoreState(remembered.state,clock-remembered.time);saved.delete(key);}
-    for(const [name,b]of batches) {
-      const mesh=new THREE.InstancedMesh(geometries[b.kind],materials[b.material],b.matrices.length);mesh.name=`chunk/${key}/${name}`;
-      b.matrices.forEach((m,i)=>mesh.setMatrixAt(i,m));mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();mesh.frustumCulled=true;mesh.castShadow=!['white','yellow','glass'].includes(b.material);mesh.receiveShadow=true;group.add(mesh);
+    const lifePlan=planChunkLife({key,ix,iz,x0,z0,size:CHUNK_SIZE,roads:rs,solids});
+    if(detailed)for(const lamp of lifePlan.lamps)if(!realLamps.has(`${lamp.x.toFixed(4)},${lamp.z.toFixed(4)}`)){
+      street.register('atlas/streetlight','streetlight',lamp.x,lamp.y,lamp.z,designs.streetlight);fixtureCount++;
     }
-    const chunk={key,ix,iz,group,solids,street,vertices,roadSegments,fixtureCount};chunks.set(key,chunk);builds++;
+    yield;street.finalize();
+    // Merge all static proxy parts into ONE colored draw per actual cell.
+    // Unit shapes/materials stay shared, only the cell's compact vertex buffer
+    // is owned. No 121 x district scene, no thousands of fixture draws.
+    const positions=[],normals=[],colors=[],v=new THREE.Vector3(),n=new THREE.Vector3(),normalMatrix=new THREE.Matrix3();
+    for(const b of batches.values()) {
+      const geometry=geometries[b.kind],p=geometry.attributes.position,nn=geometry.attributes.normal,index=geometry.index;
+      const color=materials[b.material].color;
+      for(const m of b.matrices){yield;normalMatrix.getNormalMatrix(m);
+        for(let i=0;i<(index?.count||p.count);i++) {
+          const j=index?index.getX(i):i;v.fromBufferAttribute(p,j).applyMatrix4(m);positions.push(v.x,v.y,v.z);
+          n.fromBufferAttribute(nn,j).applyMatrix3(normalMatrix).normalize();normals.push(n.x,n.y,n.z);colors.push(color.r,color.g,color.b);
+        }
+      }
+    }
+    if(positions.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+      g.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));g.computeBoundingSphere();
+      const mesh=new THREE.Mesh(g,materials.terrain);mesh.name=`chunk/${key}/merged roads and props`;mesh.userData.streamOwnedGeometry=true;
+      mesh.frustumCulled=true;mesh.castShadow=detailed;mesh.receiveShadow=detailed;group.add(mesh);
+    }
+    const solidGrid=new Map();
+    for(const s of solids)for(let bx=Math.floor((s.x-s.w/2)/SOLID_CELL);bx<=Math.floor((s.x+s.w/2)/SOLID_CELL);bx++)
+      for(let bz=Math.floor((s.z-s.d/2)/SOLID_CELL);bz<=Math.floor((s.z+s.d/2)/SOLID_CELL);bz++) {
+        const k=keyOf(bx,bz);if(!solidGrid.has(k))solidGrid.set(k,[]);solidGrid.get(k).push(s);
+      }
+    // Atomic publication: queries keep the old proxy until every new render
+    // part and fixture is ready. Snapshot only now, not when a job starts.
+    if(chunks.has(key))unload(key);
+    const snapshot=saved.get(key);if(snapshot&&detailed){street.restoreState(snapshot.state,clock-snapshot.time);saved.delete(key);}
+    group.visible=true;
+    const chunk={key,ix,iz,group,solids,solidGrid,street,vertices,roadSegments,fixtureCount,detailed};chunks.set(key,chunk);builds++;
+    life.add(lifePlan,detailed);
     if(street.hasActive())activeChunks.add(chunk);
     stats.terrainVertices+=vertices;stats.roadSegments+=roadSegments;stats.localFixtures+=fixtureCount;
     return chunk;
   }
+  function build(ix,iz,detailed=false){const it=buildJob(ix,iz,detailed);let r;do{r=it.next();}while(!r.done);return r.value;}
+  function cancelJob(){
+    if(!currentJob)return;
+    currentJob.iterator.return();const {group,street}=currentJob;
+    street?.dispose();group?.traverse(o=>{if(o.userData.streamOwnedGeometry)o.geometry.dispose();});if(group)root.remove(group);currentJob=null;
+  }
   function unload(key) {
     const c=chunks.get(key);if(!c)return;
+    life.remove(key);
     const state=c.street.captureState();if(state.length)saved.set(key,{state,time:clock});
     c.street.dispose();
     c.group.traverse(o=>{if(o.isMesh){if(o.userData.streamOwnedGeometry)o.geometry.dispose();if(o.isInstancedMesh)o.dispose();}});
     root.remove(c.group);chunks.delete(key);activeChunks.delete(c);evictions++;
     stats.terrainVertices-=c.vertices;stats.roadSegments-=c.roadSegments;stats.localFixtures-=c.fixtureCount;
   }
-  function desired(radius) {
-    const out=[];for(let dx=-radius;dx<=radius;dx++)for(let dz=-radius;dz<=radius;dz++) {
-      const ix=center.x+dx,iz=center.z+dz;if(ix*CHUNK_SIZE>7500||(ix+1)*CHUNK_SIZE< -7500||iz*CHUNK_SIZE>7500||(iz+1)*CHUNK_SIZE< -7500)continue;
+  function desired(r=radius) {
+    const out=[];for(let dx=-r;dx<=r;dx++)for(let dz=-r;dz<=r;dz++) {
+      const ix=center.x+dx,iz=center.z+dz;if(ix<0||iz<0||ix>=GRID_COUNT||iz>=GRID_COUNT)continue;
       out.push({ix,iz,key:keyOf(ix,iz),distance:dx*dx+dz*dz});
     }
     return out.sort((a,b)=>a.distance-b.distance||a.ix-b.ix||a.iz-b.iz);
   }
+  function retarget() {
+    target=desired();const allowed=new Set(target.map(c=>c.key));
+    if(currentJob&&!allowed.has(currentJob.key))cancelJob();
+    for(const key of chunks.keys())if(!allowed.has(key))unload(key);
+    pending=target.filter(c=>!chunks.has(c.key)&&c.key!==currentJob?.key);
+    detailPending=[];
+  }
+  function setRadius(r) {
+    radius=clamp(Math.round(Number(r)||1),1,5);retarget();return radius;
+  }
   function ensureAt(x,z) {
     if(disposed)return;
-    x=clamp(Number.isFinite(x)?x:0,-7500,7500);z=clamp(Number.isFinite(z)?z:0,-7500,7500);focus={x,z};
-    const next={x:Math.floor(x/CHUNK_SIZE),z:Math.floor(z/CHUNK_SIZE)};
-    if(chunks.size&&next.x===center.x&&next.z===center.z)return;
-    center=next;
-    const allowed=new Set(desired(2).map(c=>c.key));for(const key of chunks.keys())if(!allowed.has(key))unload(key);
-    for(const c of desired(1))if(!chunks.has(c.key))build(c.ix,c.iz);
-    pending=desired(lastQuality==='low'?1:2).filter(c=>!chunks.has(c.key));
+    x=clamp(Number.isFinite(x)?x:0,-HALF_BOUND,HALF_BOUND);z=clamp(Number.isFinite(z)?z:0,-HALF_BOUND,HALF_BOUND);focus={x,z};
+    const next={x:gridAt(x),z:gridAt(z)},changed=next.x!==center.x||next.z!==center.z;
+    if(changed||!target.length){center=next;retarget();}
+    // Only the arrival and seam-adjacent collision cells are synchronous. The
+    // visual square is never built in one teleport or settings event.
+    for(let ix=gridAt(x-100);ix<=gridAt(x+100);ix++)for(let iz=gridAt(z-100);iz<=gridAt(z+100);iz++) {
+      const key=keyOf(ix,iz),c=chunks.get(key);
+      if(!c){if(currentJob?.key===key)cancelJob();build(ix,iz,false);}
+    }
+    pending=pending.filter(c=>!chunks.has(c.key));
+  }
+  function pumpStreaming(ms=4,maxJobs=2) {
+    if(disposed)return 0;
+    const start=now();let jobs=0;
+    while(jobs<maxJobs&&now()-start<ms&&(currentJob||pending.length||detailPending.length)) {
+      if(!currentJob){
+        const job=detailPending.length?detailPending.shift():pending.shift();
+        const c=chunks.get(job.key);if(c&&(!job.detail&&!job.downgrade||job.detail&&c.detailed||job.downgrade&&!c.detailed))continue;
+        currentJob={...job,iterator:buildJob(job.ix,job.iz,!!job.detail)};
+      }
+      const t=now(),result=currentJob.iterator.next();lastJobMs=now()-t;maxJobMs=Math.max(maxJobMs,lastJobMs);
+      if(result.value?.group)Object.assign(currentJob,result.value);
+      if(result.done){currentJob=null;jobs++;}
+    }
+    return jobs;
   }
   function step(dt,camera,player) {
     if(!(dt>0))return;clock+=dt;
@@ -246,8 +368,8 @@ export function makeStreamWorld(scene, core) {
   }
   function fixtureChunks(a,b=a,r=1) {
     const out=new Set();for(const c of activeChunks)if(c.street.activeNear(a,b,r))out.add(c);
-    for(let ix=Math.floor((Math.min(a.x,b.x)-r-12)/CHUNK_SIZE);ix<=Math.floor((Math.max(a.x,b.x)+r+12)/CHUNK_SIZE);ix++)
-      for(let iz=Math.floor((Math.min(a.z,b.z)-r-12)/CHUNK_SIZE);iz<=Math.floor((Math.max(a.z,b.z)+r+12)/CHUNK_SIZE);iz++) {
+    for(let ix=gridAt(Math.min(a.x,b.x)-r-12);ix<=gridAt(Math.max(a.x,b.x)+r+12);ix++)
+      for(let iz=gridAt(Math.min(a.z,b.z)-r-12);iz<=gridAt(Math.max(a.z,b.z)+r+12);iz++) {
         const c=chunks.get(keyOf(ix,iz));if(c?.fixtureCount)out.add(c);
       }
     return out;
@@ -271,28 +393,36 @@ export function makeStreamWorld(scene, core) {
   };
   function update(t,x,z,camera,quality='high') {
     ensureAt(x,z);
-    if(quality!==lastQuality) {
-      lastQuality=quality;const wanted=desired(quality==='low'?1:2),allowed=new Set(wanted.map(c=>c.key));
-      for(const key of chunks.keys())if(!allowed.has(key))unload(key);
-      pending=wanted.filter(c=>!chunks.has(c.key));
-    }
-    let budget=quality==='low'?1:2;
-    while(pending.length&&budget-->0){const c=pending.shift();if(!chunks.has(c.key))build(c.ix,c.iz);}
-    // Native mesh frustum culling is supplemented by group distance culling for distant fixtures.
-    for(const c of chunks.values())c.group.visible=Math.hypot((c.ix+.5)*CHUNK_SIZE-x,(c.iz+.5)*CHUNK_SIZE-z)<1300;
-    const altitude=Math.max(groundAt(x,z),camera?.position?.y||0),vista=altitude>300?22000:altitude>80?9000:quality==='low'?2300:3600;
-    for(const tile of farRoot.children)tile.visible=Math.hypot(tile.userData.cx-x,tile.userData.cz-z)<vista+724;
+    lastQuality=quality;
+    if(currentJob?.detail&&Math.hypot(origin(currentJob.ix)+500-x,origin(currentJob.iz)+500-z)>1800)cancelJob();
+    detailPending=target.filter(c=>chunks.has(c.key)&&!chunks.get(c.key).detailed&&
+      c.key!==currentJob?.key&&Math.hypot(origin(c.ix)+500-x,origin(c.iz)+500-z)<1150).map(c=>({...c,detail:true}));
+    // Do not turn a 121-cell render square into 121 retained detail scenes
+    // while driving. Downgrades retain detached physical snapshots only.
+    const downgrades=target.filter(c=>chunks.get(c.key)?.detailed&&c.key!==currentJob?.key&&
+      Math.hypot(origin(c.ix)+500-x,origin(c.iz)+500-z)>1800).map(c=>({...c,downgrade:true}));
+    detailPending=[...downgrades,...detailPending];
+    pumpStreaming(quality==='low'?2.5:4,quality==='low'?1:2);
+    const altitude=Math.max(groundAt(x,z),camera?.position?.y||0),vista=altitude>300?71000:altitude>80?26000:quality==='low'?6000:14000;
+    for(const c of chunks.values())c.group.visible=Math.hypot(origin(c.ix)+500-x,origin(c.iz)+500-z)<Math.max(vista,radius*CHUNK_SIZE+710);
+    // Native frustum culling clips terrain meshes. Lowered coarse exterior
+    // tiles remain beneath local terrain, never a horizon plane or fake count.
+    for(const tile of farRoot.children)tile.visible=Math.hypot(tile.userData.cx-x,tile.userData.cz-z)<vista+1768;
     for(const s of skylines) {const distance=Math.hypot(x-s.x,z-s.z);s.group.visible=distance>1700&&distance<vista;}
     lastTime=Number.isFinite(t)?t:lastTime;
+    life.update(lastTime,focus);
   }
-  function streamInfo() {return {loaded:chunks.size,loadedCount:chunks.size,keys:[...chunks.keys()],max:STREAM_MAX,center:{...center},focus:{...focus},builds,evictions,
-    localFixtures:stats.localFixtures,cachedChunks:saved.size,activeFixtureChunks:activeChunks.size,pending:pending.length,terrainVertices:stats.terrainVertices,roadSegments:stats.roadSegments,
-    lod:{tiles:farRoot.children.length,meshes:farMeshes,step:128,extent:8192},sharedFixtureGeometries:batchCache.size};}
+  function streamInfo() {return {radius,chunkSize:CHUNK_SIZE,gridCount:GRID_COUNT,maxGrid:GRID_COUNT-1,capacity:STREAM_MAX,
+    target:target.length,detailPending:detailPending.length,detailed:[...chunks.values()].filter(c=>c.detailed).length,
+    bounds:{minX:-HALF_BOUND,maxX:HALF_BOUND,minZ:-HALF_BOUND,maxZ:HALF_BOUND},lastJobMs,maxJobMs,loaded:chunks.size,loadedCount:chunks.size,keys:[...chunks.keys()],max:STREAM_MAX,center:{...center},focus:{...focus},builds,evictions,
+    localFixtures:stats.localFixtures,cachedChunks:saved.size,activeFixtureChunks:activeChunks.size,pending:pending.length+(currentJob&&!chunks.has(currentJob.key)?1:0),building:currentJob?{key:currentJob.key,detail:!!currentJob.detail}:null,terrainVertices:stats.terrainVertices,roadSegments:stats.roadSegments,
+    life:life.info(),lod:{tiles:farRoot.children.length,meshes:farMeshes,step:312.5,extent:HALF_BOUND},bridge:{route:bridgeRoute,length:12000,sections:bridgeRoot.children.length},sharedFixtureGeometries:batchCache.size};}
   function dispose() {
-    if(disposed)return;disposed=true;for(const key of [...chunks.keys()])unload(key);
-    farRoot.traverse(o=>{if(o.isMesh)o.geometry.dispose();});for(const s of skylines)s.group.traverse(o=>{if(o.isInstancedMesh)o.dispose();});
+    if(disposed)return;disposed=true;cancelJob();for(const key of [...chunks.keys()])unload(key);
+    life.dispose();
+    farRoot.traverse(o=>{if(o.isMesh)o.geometry.dispose();});bridgeRoot.traverse(o=>{if(o.isInstancedMesh)o.dispose();});for(const s of skylines)s.group.traverse(o=>{if(o.isInstancedMesh)o.dispose();});
     for(const g of batchCache.values())g.dispose();for(const g of Object.values(geometries))g.dispose();for(const m of Object.values(materials))m.dispose();scene.remove(root);saved.clear();
   }
   update(0,0,24);
-  return {street:wrapper,ensureAt,update,streamInfo,querySolids,dispose,setLandmarkSolids:fn=>{landmarkSolids=fn;},root};
+  return {street:wrapper,ensureAt,setRadius,pumpStreaming,update,streamInfo,querySolids,dispose,setLandmarkSolids:fn=>{landmarkSolids=fn;},root};
 }

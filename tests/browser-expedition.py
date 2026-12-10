@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Real UI-only 15 km expedition; never teleports or mutates game diagnostics.
+"""Real UI-only 50 km expedition; never teleports or mutates game diagnostics.
 Run: python3 tests/browser-expedition.py
 Only initial quality/mute preferences are seeded. Fresh-context region visits use taxi UI.
 """
@@ -29,15 +29,15 @@ def wait_for_build():
         try:
             raw = urllib.request.urlopen(URL, timeout=10).read()
             text = raw.decode()
-            if 'BUILD 1.2' in text and 'lsExpedition' in text:
+            if 'BUILD 1.3' in text and 'lsExpedition' in text:
                 report['buildSHA256']=hashlib.sha256(raw).hexdigest()
-                print('BUILD 1.2 '+report['buildSHA256'][:12]+' and expedition export present; opening browser', flush=True)
+                print('BUILD 1.3 '+report['buildSHA256'][:12]+' and expedition export present; opening browser', flush=True)
                 return
         except Exception as e:
             print('Build wait:', str(e)[:120], flush=True)
-        print('Waiting for BUILD 1.2; old build is not launched', flush=True)
+        print('Waiting for BUILD 1.3; old build is not launched', flush=True)
         time.sleep(10)
-    raise RuntimeError('BUILD 1.2 with expedition diagnostics not ready before deadline')
+    raise RuntimeError('BUILD 1.3 with expedition diagnostics not ready before deadline')
 
 PERF_INIT = """(() => {
  const sample={raf:[],longTasks:[]}; window.__expeditionPerf=sample;
@@ -86,11 +86,11 @@ def main():
         pg.on('console',lambda m:report['errors'].append(m.text) if m.type=='error' else None)
         cdp=context.new_cdp_session(pg);cdp.send('Performance.enable')
         try:
-            pg.goto(URL,wait_until='load');check('BUILD 1.2 label', 'BUILD 1.2' in pg.locator('body').inner_text())
+            pg.goto(URL,wait_until='load');check('BUILD 1.3 label', 'BUILD 1.3' in pg.locator('body').inner_text())
             pg.evaluate("localStorage.setItem('ls-sundown:settings',JSON.stringify({quality:'low',muted:true,rendererVersion:2}))")
             pg.reload();pg.locator('#launch').click()
-            pg.wait_for_function('window.lsExpedition && lsExpedition().worldSize===15000 && lsExpedition().frames>=3',timeout=180000)
-            report['initial']=snapshot(pg);check('Actual 15000m diagnostics',report['initial']['worldSize']==15000)
+            pg.wait_for_function('window.lsExpedition && lsExpedition().worldSize===50000 && lsExpedition().frames>=3',timeout=180000)
+            report['initial']=snapshot(pg);check('Actual 50000m diagnostics',report['initial']['worldSize']==50000)
             report['renderer']=pg.evaluate("""() => {const c=document.querySelector('#game canvas'),gl=c.getContext('webgl2'),ext=gl.getExtension('WEBGL_debug_renderer_info');return {browser:navigator.userAgent,unmaskedRenderer:ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):null,unmaskedVendor:ext?gl.getParameter(ext.UNMASKED_VENDOR_WEBGL):null,renderer:gl.getParameter(gl.RENDERER),version:gl.getParameter(gl.VERSION),drawingBuffer:[gl.drawingBufferWidth,gl.drawingBufferHeight],hardwareClaim:'Measured browser WebGL implementation only; no physical RTX or frame-rate guarantee'}}""")
             next_frames(pg);screenshot(pg,'00-street-low');metric(pg,cdp,'low-start')
             run_expedition(pg,cdp)
@@ -172,10 +172,10 @@ def run_expedition(pg,cdp):
         report['visits'].append(visit)
         check(poi+' actual UI arrival and region',arrived['zone']==zone and math.hypot(arrived['position']['x']-px,arrived['position']['z']-pz)<65,{'zone':arrived['zone'],'position':arrived['position']})
         pop=arrived.get('population') or {};transit=arrived.get('transit') or {};stream=arrived.get('streaming') or {}
-        check(poi+' usable local people',pop.get('nearCount',pop.get('near',0))>=10,pop)
+        check(poi+' usable local people',pop.get('nearCount',pop.get('near',0))>=35,pop)
         check(poi+' usable local vehicles',transit.get('localTraffic',0)>=4,transit)
         check(poi+' chunks respect cap',0<stream.get('loaded',0)<=stream.get('max',0),stream)
-        if poi=='summit':check('Summit terrain at least 780m and grounded hero',arrived.get('ground',0)>=780 and arrived['position']['y']>=780,{'ground':arrived.get('ground'),'position':arrived['position'],'surface':arrived.get('surface')})
+        if poi=='summit':check('Summit terrain and player both at 1200m',abs(arrived.get('ground',0)-1200)<.1 and abs(arrived['position']['y']-1200)<.5,{'ground':arrived.get('ground'),'position':arrived['position'],'surface':arrived.get('surface')})
         screenshot(pg,f'{i+4:02d}-'+poi+'-street-low')
         b,a=walk(pg,'d',9)
         check(poi+' real local WASD',distance(b['position'],a['position'])>.2,{'before':b['position'],'after':a['position']})
@@ -195,7 +195,7 @@ def run_expedition(pg,cdp):
     report['farSave']={'hero':saved['hero'],'heroes':saved['motion'].get('heroes'),'version':saved['version']}
     report['reloadSHA256']=hashlib.sha256(urllib.request.urlopen(URL,timeout=10).read()).hexdigest()
     pg.reload();check('Far save selected hero retained on home',pg.locator('.card.selected').get_attribute('data-hero')==str(original['hero']))
-    pg.locator('#launch').click();pg.wait_for_function('window.lsExpedition && lsExpedition().worldSize===15000 && lsExpedition().frames>=4',timeout=180000)
+    pg.locator('#launch').click();pg.wait_for_function('window.lsExpedition && lsExpedition().worldSize===50000 && lsExpedition().frames>=4',timeout=180000)
     reloaded=next_frames(pg,6);report['farReload']=reloaded
     check('Far save reload preserves summit position hero HP',reloaded['zone']=='chiliad' and distance(original['position'],reloaded['position'])<2 and reloaded['hero']==original['hero'] and abs(original['hp']-reloaded['hp'])<.01,reloaded)
     screenshot(pg,'12-summit-reloaded-low')
@@ -210,7 +210,7 @@ def run_expedition(pg,cdp):
     pg.locator('[data-map-taxi]').click();pg.locator('#modal').wait_for(state='hidden',timeout=30000)
     bank=next_frames(pg,6);report['visits'].append({'poi':'bank','method':'map POI + taxi LAST, after remote save checks','snapshot':bank})
     check('bank actual UI arrival and downtown region',bank['zone']=='downtown' and distance(bank['position'],{'x':9,'z':-22})<65,bank['position'])
-    check('bank usable local people',bank['population']['nearCount']>=10,bank['population'])
+    check('bank usable local people',bank['population']['nearCount']>=35,bank['population'])
     check('bank usable local vehicles',bank['transit']['localTraffic']>=4,bank['transit'])
     screenshot(pg,'14-bank-last-street-low')
     report['final']=snapshot(pg)

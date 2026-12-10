@@ -159,6 +159,33 @@ try {
         assert.ok(edges.length>=25,`actual road-edge walkers ${edges.length} at ${x},${z}`);
       }
     }
+    for(const id of ['island-lighthouse','island-north','island-south','north-vista','redwood-overlook','desert-canyon','eastern-ridge','eastern-city','south-airfield','southern-harbor','sea-bridge-west','sea-bridge-east']) {
+      const poi=atlas.POIS.find(p=>p.id===id);assert.ok(poi,`exact atlas population destination ${id}`);
+      realG.pos.set(poi.x,atlas.surfaceAt(poi.x,poi.z,Infinity),poi.z);
+      realWorld.ensureAt(poi.x,poi.z);real.populateAt(poi.x,poi.z);
+      const info=real.populationInfo(),before=new Map(real.diagnostics().people.map(p=>[p.id,p]));
+      assert.ok(info.near>=35&&info.count<=42,`bounded 35+ real walkers at ${id}: ${info.near}/${info.count}`);
+      for(let i=0;i<30;i++)real.update(1/60,1/60);
+      const walkers=real.diagnostics().people.filter(p=>p.kind==='npc');
+      assert.ok(walkers.filter(p=>Math.hypot(p.x-before.get(p.id)?.x,p.z-before.get(p.id)?.z)>.1).length>=20,`20+ genuinely walking outer actors at ${id}`);
+      assert.ok(walkers.every(p=>Math.abs(realWorld.surfaceAt(p.x,p.z,p.y)-p.y)<1e-6),`individual dry support at ${id}`);
+      assert.ok(walkers.every(p=>!atlas.isWater(p.x,p.z)||p.y>atlas.WATER_LEVEL+.5),`no seafloor people at ${id}`);
+    }
+    realG.pos.set(-10800,65,10500);realWorld.ensureAt(-10800,10500);real.populateAt(-10800,10500);
+    assert.ok(atlas.isWater(-10800,10500),'real bridge midpoint stands above an ocean water mask');
+    assert.ok(real.populationInfo().near>=35&&real.populationInfo().count<=42,'bridge shoulder supports bounded walking population');
+    assert.ok(real.diagnostics().people.every(p=>Math.abs(p.y-65)<1e-6&&Math.abs(p.z-10500)<16),'bridge walkers use actual 32m deck, not ocean sidewalks');
+    // The same far x/z range contains unsupported sea, which remains empty.
+    for(const [x,z] of [[-24000,23000],[-10800,12000],[-24000,-23000]]) {
+      realG.pos.set(x,atlas.WATER_LEVEL,z);realWorld.ensureAt(x,z);real.populateAt(x,z);
+      assert.ok(atlas.isWater(x,z));assert.equal(real.populationInfo().near,0,'far open ocean does not spawn humans');
+    }
+    real.restore({mission:'ready',stars:3,policeCars:[{id:'pursuit-81',x:-10800,y:65,z:10500,fib:true,hull:71,vel:[0,0,0]}],wanted:[{x:-10790,y:65,z:10500,hp:110,fib:true}]});
+    assert.equal(real.diagnostics().cars.find(c=>c.id==='pursuit-81')?.y,65,'saved FIB car restores on bridge deck');
+    assert.ok(real.diagnostics().people.some(p=>p.kind==='cop'&&p.y===65),'saved FIB squad restores above ocean');
+    real.restore({mission:'ready',stars:3,policeCars:[{id:'pursuit-82',x:23000,y:atlas.surfaceAt(23000,-1800),z:-1800,fib:true,hull:71}],wanted:[{x:23010,z:-1800,hp:110,fib:true}]});
+    assert.ok(real.diagnostics().cars.some(c=>c.id==='pursuit-82'&&c.x>20000),'far >20km pursuit survives restore');
+    realWorld.dispose();
     // Use the real motion taxi API and the same ensure/populate sequence as
     // main.js taxiTrip, at the actual POI rather than the beach zone centroid.
     const taxiScene = new THREE.Scene(), taxiWorld = makeWorld(taxiScene);

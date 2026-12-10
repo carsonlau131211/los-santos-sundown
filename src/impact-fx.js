@@ -3,7 +3,7 @@ import * as THREE from 'three';
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 const rand = (lo, hi) => lo + Math.random() * (hi - lo);
 const UP = new THREE.Vector3(0, 1, 0);
-const KIND = { spark: 0, smoke: 1, fire: 2, flash: 3, nitro: 4 };
+const KIND = { spark: 0, smoke: 1, fire: 2, flash: 3, nitro: 4, tire: 5, nitroCore: 6, shock: 7 };
 
 /** Three r170; world-space emitters, no textures, timers, lights or per-emission meshes.
  * strength accepts normalized intensity or raw vehicle speed (m/s).
@@ -60,7 +60,9 @@ export function makeImpactFX(scene) {
   const sparks = makePool('metal-streaks', 448, new THREE.BoxGeometry(1, 1, 1));
   const glow = makePool('flame-flash-nitro', 192, new THREE.IcosahedronGeometry(1, 0));
   const smoke = makePool('rising-smoke', 128, new THREE.IcosahedronGeometry(1, 1), true);
-  const pools = [sparks, glow, smoke];
+  const shock = makePool('explosion-pressure-ring', 24, new THREE.TorusGeometry(1, .018, 4, 32));
+  shock.mesh.renderOrder = 3;
+  const pools = [sparks, glow, smoke, shock];
 
   function spawn(pool, kind, p, power, directed = false) {
     if (pool.freeCount === 0 || credits < 1) { dropped++; return null; }
@@ -77,10 +79,11 @@ export function makeImpactFX(scene) {
       s.life = rand(.24, .72); s.size = rand(.018, .034);
       s.vel.multiplyScalar(rand(3, 7) * (.7 + power * .22));
       if (directed) s.vel.addScaledVector(aim, rand(2, 5) * power);
-    } else if (kind === KIND.smoke) {
+    } else if (kind === KIND.smoke || kind === KIND.tire) {
       s.life = rand(1.5, 2.8); s.size = rand(.3, .6) * (.75 + power * .25);
       s.pos.x += rand(-.2, .2); s.pos.z += rand(-.2, .2);
       s.vel.set(rand(-.35, .35), rand(.65, 1.25), rand(-.35, .35));
+      if (kind === KIND.tire) { s.life = rand(.65, 1.35); s.size *= .55; s.vel.y *= .3; if (directed) s.vel.addScaledVector(aim, .8 * power); }
     } else if (kind === KIND.fire) {
       s.life = rand(.24, .65); s.size = rand(.13, .3) * (.8 + power * .2);
       s.vel.set(rand(-.55, .55), rand(1.1, 2.7), rand(-.55, .55));
@@ -88,6 +91,8 @@ export function makeImpactFX(scene) {
     } else if (kind === KIND.flash) {
       s.life = .115; s.size = .24 + power * .14;
       s.vel.set(0, 0, 0);
+    } else if (kind === KIND.shock) {
+      s.life = .42; s.size = .65 + power * .5; s.vel.set(0, 0, 0); s.pos.y += .08;
     } else {
       s.life = rand(.09, .19); s.size = rand(.065, .11) * (.8 + power * .15);
       s.vel.copy(aim).multiplyScalar(rand(7, 12) * (.8 + power * .12));
@@ -106,7 +111,7 @@ export function makeImpactFX(scene) {
 
   function emit(kind, position, strength = 1, direction) {
     if (disposed || !position || !Number.isFinite(position.x) || !Number.isFinite(position.z)) return;
-    if (!['sparks', 'crash', 'smoke', 'fire', 'boom', 'nitro'].includes(kind)) return;
+    if (!['sparks', 'crash', 'smoke', 'tireSmoke', 'tires', 'fire', 'boom', 'nitro'].includes(kind)) return;
     const raw = Number.isFinite(strength) ? Math.abs(strength) : 1;
     if (raw === 0) return;
     // Raw speeds must not create thousands of particles or unbounded HDR values.
@@ -127,17 +132,21 @@ export function makeImpactFX(scene) {
         burst(sparks, KIND.spark, Math.ceil(15 + power * 10));
         burst(smoke, KIND.smoke, Math.ceil(2 + power)); flash(position, power); break;
       case 'smoke': burst(smoke, KIND.smoke, Math.ceil(2 + power)); break;
+      case 'tireSmoke': case 'tires': burst(smoke, KIND.tire, Math.ceil(1 + power * 2)); break;
       case 'fire': burst(glow, KIND.fire, Math.ceil(2 + power * 2)); break;
       case 'boom':
         if (time - boomAt < .12) { dropped++; break; }
         boomAt = time;
         burst(sparks, KIND.spark, Math.ceil(28 + power * 12));
         burst(glow, KIND.fire, Math.ceil(7 + power * 3));
-        burst(smoke, KIND.smoke, Math.ceil(5 + power * 2)); flash(position, power); break;
-      case 'nitro': burst(glow, KIND.nitro, Math.ceil(4 + power * 2)); break;
+        burst(smoke, KIND.smoke, Math.ceil(5 + power * 2));
+        burst(shock, KIND.shock, 1); flash(position, power); break;
+      case 'nitro':
+        burst(glow, KIND.nitro, Math.ceil(4 + power * 2));
+        burst(glow, KIND.nitroCore, Math.ceil(1 + power)); break;
       default: break;
     }
-    peak = Math.max(peak, sparks.count + glow.count + smoke.count);
+    peak = Math.max(peak, pools.reduce((n, pool) => n + pool.count, 0));
   }
 
   function update(dt) {
@@ -159,7 +168,7 @@ export function makeImpactFX(scene) {
         if (s.kind === KIND.spark) {
           s.vel.y -= 12 * step;
           s.vel.multiplyScalar(Math.exp(-1.4 * step));
-        } else if (s.kind === KIND.smoke) {
+        } else if (s.kind === KIND.smoke || s.kind === KIND.tire) {
           s.vel.y += .3 * step;
           s.vel.x += Math.sin(time * 1.5 + s.phase) * .08 * step;
         }
@@ -178,13 +187,13 @@ export function makeImpactFX(scene) {
           dummy.scale.set(s.size, Math.max(s.size * 2, velocity * .025 * fade), s.size);
           color.setRGB(3.8 * fade + .7, 1.3 * fade + .22, .23 * fade + .06);
           opacity = Math.min(1, fade * 2);
-        } else if (s.kind === KIND.smoke) {
+        } else if (s.kind === KIND.smoke || s.kind === KIND.tire) {
           const size = s.size * (1 + u * 2.4);
           dummy.scale.set(size, size * (1.05 + u * .5), size);
           dummy.quaternion.setFromAxisAngle(UP, s.phase + s.age * .18);
-          const grey = .065 + u * .04;
+          const grey = s.kind === KIND.tire ? .32 + u * .12 : .065 + u * .04;
           color.setRGB(grey, grey * .95, grey * .92);
-          opacity = Math.min(1, u * 7) * fade * .28;
+          opacity = Math.min(1, u * 10) * fade * (s.kind === KIND.tire ? .2 : .32);
         } else if (s.kind === KIND.fire) {
           const flicker = .8 + .2 * Math.sin(s.age * 53 + s.phase);
           const size = s.size * (.6 + Math.sin(u * Math.PI) * .5);
@@ -196,13 +205,20 @@ export function makeImpactFX(scene) {
           dummy.scale.setScalar(s.size * (1 + u * 1.1));
           color.setRGB(3.8, 1.7, .3);
           opacity = fade * fade * .65;
+        } else if (s.kind === KIND.shock) {
+          dummy.rotation.x = -Math.PI / 2;
+          dummy.scale.setScalar(s.size * (1 + u * 8));
+          color.setRGB(1.4, .42 + fade * .35, .12);
+          opacity = fade * fade * .32;
         } else {
           axis.copy(s.vel).normalize();
           dummy.quaternion.setFromUnitVectors(UP, axis);
-          const width = s.size * (.4 + fade * .6);
+          const core = s.kind === KIND.nitroCore;
+          const width = s.size * (.4 + fade * .6) * (core ? .4 : 1);
           dummy.scale.set(width, (.18 + s.vel.length() * .017) * fade, width);
           // Azure outer jet, cyan core: HDR is localized and very short-lived.
-          color.setRGB(.06 + .13 * fade, .5 + 1.5 * fade, 2.6 + 1.6 * fade);
+          if (core) color.setRGB(1.4 + fade, 2.6 + fade, 3.8);
+          else color.setRGB(.06 + .13 * fade, .5 + 1.5 * fade, 2.6 + 1.6 * fade);
           opacity = fade * .8;
         }
         dummy.updateMatrix();
@@ -226,9 +242,11 @@ export function makeImpactFX(scene) {
 
   return {
     emit, update,
+    emitTireSmoke(position, strength = 1, direction) { emit('tireSmoke', position, strength, direction); },
+    emitSmoke(position, strength = 1, direction) { emit('smoke', position, strength, direction); },
     info() {
-      return { active: sparks.count + glow.count + smoke.count, capacity: 768,
-        sparks: sparks.count, glow: glow.count, smoke: smoke.count,
+      return { active: pools.reduce((n, p) => n + p.count, 0), capacity: pools.reduce((n, p) => n + p.capacity, 0),
+        sparks: sparks.count, glow: glow.count, smoke: smoke.count, shockwaves: shock.count,
         emitted, dropped, peak, drawCalls: pools.filter(p => p.mesh.visible && p.mesh.count > 0).length,
         disposed };
     },

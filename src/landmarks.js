@@ -145,6 +145,65 @@ export function makeLandmarks(scene, world = {}) {
   for(let i=0;i<7;i++){const x=440+i*27,z=-300,y=baseY(x,z);physical(i%2?'coral':'teal',x,y,z,22,9+(i%3)*3,19);sign(['ARCADE','HOTEL','CLUB','CAFE','VINYL','NIGHT','BAR'][i],x,y+6,z+9.85,19,3,i%2?'steel':'teal');box(i%2?'pinkGlow':'cyanGlow',x,y+9,z+10.25,23,.25,.3);lamp(x+12,z+17,y);}
   site('NEON ROW',521,-277); text('DOWNTOWN',maze.x,my+5,maze.z+40,4,'cyanGlow');
 
+  // Atlas FIB POI is the public southwest approach, not a sealed tower centre.
+  // Keep the lobby hollow and every upper volume above pedestrian headroom.
+  const fibPoi=poi(['fib','fibHQ','fib-hq'],{id:'fib',x:540,z:162});
+  const fib={x:fibPoi.x+25,z:fibPoi.z-32}, fy=baseY(fibPoi.x,fibPoi.z)+.06;
+  const fibSolid=(mat,x,y,z,w,h,d,walkway=false)=>{
+    physical(mat,x,y,z,w,h,d,walkway);solids[solids.length-1].landmark='fib';
+  };
+  floor('stone',fib.x,fy,fib.z,40,40,.12);
+  // Flush pedestrian apron leads directly to the published atlas access link.
+  floor('stone',fib.x-12.5,fy,fibPoi.z,37,12,.12);
+  floor('stone',fib.x,fy,fib.z+25,18,14,.12);
+  fibSolid('steel',fib.x-19,fy,fib.z,2,12,40);
+  fibSolid('steel',fib.x+19,fy,fib.z,2,12,40);
+  fibSolid('steel',fib.x,fy,fib.z-19,40,12,2);
+  for(const side of [-1,1])fibSolid('glass',fib.x+side*14,fy,fib.z+19,12,12,2);
+  fibSolid('steel',fib.x,fy+12,fib.z,40,228,40);
+  fibSolid('glass',fib.x,fy+240,fib.z,32,26,32);
+  // Interior reception leaves the central walking lane and entrance unobstructed.
+  fibSolid('stone',fib.x-11,fy,fib.z-9,8,1.2,5);
+  box('warmGlow',fib.x,fy+11.5,fib.z,36,.25,36);
+  text('FIB HQ',fib.x,fy+5,fib.z-17.8,4,'cyanGlow',false,.5);
+  text('FIB',fib.x,fy+9,fib.z+20.5,3,'warmGlow',false,.5);
+  site('FIB HQ LOBBY',fibPoi.x,fibPoi.z,fy,{poiId:fibPoi.id||'fib',accessible:true,headroom:12});
+  tier='skyline';
+  for(let y=20;y<240;y+=10){
+    box('glass',fib.x,fy+y,fib.z+20.15,37,4.8,.3);
+    box('glass',fib.x+20.15,fy+y,fib.z,.3,4.8,37);
+    box('glass',fib.x-20.15,fy+y,fib.z,.3,4.8,37);
+  }
+  // Four bright vertical fins and the illuminated diamond crown distinguish FIB
+  // from Maze's cylindrical crown; lettering is actual emissive stroke geometry.
+  for(const side of [-1,1])for(const dz of [-19.5,19.5])
+    box('cyanGlow',fib.x+side*19.5,fy+130,fib.z+dz,1,236,1);
+  box('steel',fib.x,fy+248,fib.z+16.6,31,19,1);
+  text('FIB',fib.x,fy+241,fib.z+17.3,12,'warmGlow',false,.7);
+  text('FIB',fib.x,fy+212,fib.z+20.5,13,'cyanGlow',false,.7);
+  for(const dz of [-16,16]){
+    beam('cyanGlow',[fib.x-16,fy+266,fib.z+dz],[fib.x,fy+284,fib.z+dz],.75);
+    beam('cyanGlow',[fib.x,fy+284,fib.z+dz],[fib.x+16,fy+266,fib.z+dz],.75);
+  }
+  beam('steel',[fib.x,fy+266,fib.z],[fib.x,fy+305,fib.z],.5);
+  box('warmGlow',fib.x,fy+306,fib.z,1.5,1.5,1.5);
+  site('FIB HEADQUARTERS',fib.x,fib.z,fy,{height:307,entrance:{x:fibPoi.x,z:fibPoi.z,y:fy},poiId:fibPoi.id||'fib'});
+  tier='detail';
+
+  // The mainland apron frames the stream world's 12km sea bridge. Its own
+  // district remains visible this far from downtown; no duplicate deck/span.
+  const seaBridge=atlas.SEA_BRIDGE||{east:{x:-4800,z:10500},west:{x:-16800,z:10500},height:65,length:12000};
+  const viewPoi=poi(['sea-bridge-view','bridge-view','bridgeView'],{x:seaBridge.east.x+80,z:seaBridge.east.z-70});
+  const viewLot=safeLot(viewPoi.x,viewPoi.z,36,28), viewY=baseY(viewLot.x,viewLot.z)+.08;
+  district('sea-bridge-view',viewLot.x,viewLot.z,2800);
+  floor('stone',viewLot.x,viewY,viewLot.z,34,24,.12);
+  for(const side of [-1,1]){
+    beam('steel',[viewLot.x+side*16,viewY,viewLot.z-11],[viewLot.x+side*16,viewY+1.2,viewLot.z-11],.15);
+    beam('steel',[viewLot.x+side*16,viewY+1.2,viewLot.z-11],[viewLot.x+side*16,viewY+1.2,viewLot.z+11],.15);
+  }
+  sign('SEA BRIDGE VIEW',viewLot.x,viewY+1.4,viewLot.z-10,29,3,'steel');
+  site('SEA BRIDGE VIEWPOINT',viewLot.x,viewLot.z,viewY,{accessible:true,bridgeTarget:{x:(seaBridge.west.x+seaBridge.east.x)/2,y:seaBridge.height,z:seaBridge.east.z},bridgeLength:seaBridge.length,duplicateDecks:0});
+
   district('hills',-1650,-2450,2400); tier='skyline';
   const vine=poi(['vinewood','vinewoodSign','sign'],{x:-1650,z:-2660});
   const vy=baseY(vine.x,vine.z)+3;
@@ -290,8 +349,8 @@ export function makeLandmarks(scene, world = {}) {
 
   district('chiliad',2400,-4950,2700);
   const summit=poi(['summit','chiliadSummit','jump'],{x:2400,z:-4950});
-  // Atlas summit should be near Y=800. Respect a higher surface if supplied.
-  const top=Math.max(800,baseY(summit.x,summit.z));
+  // The highest mountain and its real launch deck share the atlas 1200m datum.
+  const top=Math.max(1200,baseY(summit.x,summit.z));
   floor('concrete',summit.x,top,summit.z,42,46,1.2);
   floor('steel',summit.x,top,summit.z-55,16,65,.7);
   // No rail across the end: the north edge is the deliberate jump ledge.
@@ -300,7 +359,7 @@ export function makeLandmarks(scene, world = {}) {
     for(let dz=-86;dz<=-24;dz+=6)beam('steel',[summit.x+side*7.7,top,summit.z+dz],[summit.x+side*7.7,top+1.2,summit.z+dz],.13);
     beam('steel',[summit.x+side*20,top+1.2,summit.z-21],[summit.x+side*20,top+1.2,summit.z+21],.15);
   }
-  text('JUMP',summit.x,top+.05,summit.z-29,5,'yellow',true);sign('CHILIAD 800 M',summit.x+20,top+3,summit.z+12,30,4,'steel');
+  text('JUMP',summit.x,top+.05,summit.z-29,5,'yellow',true);sign('CHILIAD 1200 M',summit.x+20,top+3,summit.z+12,34,4,'steel');
   const approachZ=summit.z+100, start=Math.max(top-10,baseY(summit.x,approachZ)), rise=Math.max(0,top-start), steps=Math.min(128,Math.max(1,Math.ceil(rise/.08)));
   // Last 78m is an accessible fine staircase, numeric floor lookup follows each tread.
   // Motion's radius reaches slab sides before the centre reaches a new tread;
@@ -309,22 +368,27 @@ export function makeLandmarks(scene, world = {}) {
   floor('stone',summit.x,start,approachZ+7,22,14,.3);
   tier='skyline';
   for(const dx of [-17,17])for(const dz of [-17,17])beam('steel',[summit.x+dx,baseY(summit.x+dx,summit.z+dz)-2,summit.z+dz],[summit.x+dx,top-.7,summit.z+dz],.65);
-  // Cable-house silhouette stays away from the jump and approach centerline.
-  const hutX=summit.x+48,hy=baseY(hutX,summit.z+30);physical('stone',hutX,hy,summit.z+30,22,9,22);box('roof',hutX,hy+10,summit.z+30,26,2,26);
+  // Preserve the cable-house art, but place it on the natural southeast slope:
+  // a roof/mast on the 1200m crown would falsely exceed the highest summit.
+  const hutX=summit.x+240,hutZ=summit.z+220,hy=baseY(hutX,hutZ);physical('stone',hutX,hy,hutZ,22,9,22);box('roof',hutX,hy+10,hutZ,26,2,26);
   tier='detail';
-  const terraceY=hy+11.05,stairX=hutX-18,stairBase=baseY(stairX,summit.z+80),viewSteps=Math.ceil((terraceY-stairBase)/.24);
-  floor('stone',hutX-7,terraceY,summit.z+30,40,26,.25);
-  for(let i=0;i<viewSteps;i++)floor('stone',stairX,stairBase+(terraceY-stairBase)*(i+1)/viewSteps,summit.z+80-(i+.5)*50/viewSteps,8,50/viewSteps+.04,.25);
-  for(const side of [-1,1])beam('steel',[stairX+side*4,stairBase+1.1,summit.z+80],[stairX+side*4,terraceY+1.1,summit.z+30],.12);
-  site('CHILIAD VIEWING TERRACE',hutX,summit.z+30,terraceY,{stairs:viewSteps});
+  const terraceY=hy+11.05,stairX=hutX-18,stairZ=hutZ+50,stairBase=baseY(stairX,stairZ),viewSteps=Math.max(1,Math.ceil((terraceY-stairBase)/.08));
+  floor('stone',hutX-7,terraceY,hutZ,40,26,.25);
+  floor('stone',stairX,stairBase,stairZ+2,8,4,.25);
+  // Join the south platform edge (+13), not its centre: no overhead slab
+  // intersects a climber's head before the last tread reaches platform height.
+  for(let i=0;i<viewSteps;i++)floor('stone',stairX,stairBase+(terraceY-stairBase)*(i+1)/viewSteps,stairZ-(i+.5)*37/viewSteps,8,37/viewSteps+.04,.25);
+  for(const side of [-1,1])beam('steel',[stairX+side*4,stairBase+1.1,stairZ],[stairX+side*4,terraceY+1.1,hutZ+13],.12);
+  site('CHILIAD VIEWING TERRACE',hutX,hutZ,terraceY,{stairs:viewSteps});
   tier='skyline';
-  beam('steel',[hutX,hy+12,summit.z+30],[hutX,hy+33,summit.z+30],.35);box('warmGlow',hutX,hy+33,summit.z+30,1,1,1);
+  const mastTop=Math.min(hy+33,top-1.5);
+  beam('steel',[hutX,hy+12,hutZ],[hutX,mastTop,hutZ],.35);box('warmGlow',hutX,mastTop,hutZ,1,1,1);
   site('CHILIAD JUMP LEDGE',summit.x,summit.z-86,top,{jump:true,approach:{x:summit.x,z:approachZ+7,y:start}});
 
   // Reject collision volumes near reserved gameplay markers/spawns (floors remain traversable).
   const reservations=reserved();
   for(let i=solids.length-1;i>=0;i--) {
-    const b=solids[i];if(b.walkway)continue;
+    const b=solids[i];if(b.walkway||b.landmark==='fib')continue;
     if(reservations.some(p=>Math.abs(p.x-b.x)<b.w/2+8&&Math.abs(p.z-b.z)<b.d/2+8))solids.splice(i,1);
   }
   for(const b of batches.values()) {
@@ -355,6 +419,9 @@ export function makeLandmarks(scene, world = {}) {
     staticDrawCalls:batches.size,animatedDrawCalls:4,instances:[...batches.values()].reduce((n,b)=>n+b.matrices.length,0),
     solids:solids.length,walkwayFloors:floors.length,sites:sites.map(s=>({...s})),labels:labels.map(s=>({...s})),
     ferris:{x:wheelX,y:wheelY,z:wheelZ,radius:31,angle:wheel.rotation.z},summit:{x:summit.x,z:summit.z,y:top,approachY:start,steps},
+    fib:{poiId:fibPoi.id||'fib',x:fib.x,z:fib.z,y:fy,height:307,entrance:{x:fibPoi.x,z:fibPoi.z,y:fy},lobby:{x:fib.x,z:fib.z,y:fy,headroom:12},solids:solids.filter(s=>s.landmark==='fib').length,geometricSignage:true,emissive:true},
+    terrace:{x:hutX-7,z:hutZ,y:terraceY,mastTop:mastTop+.5,stairs:{x:stairX,z:stairZ+2,y:stairBase,steps:viewSteps}},
+    bridgeView:{x:viewLot.x,z:viewLot.z,y:viewY,duplicateDecks:0},
     integration:'Combine numeric surfaceAt(x,z,yHint) with atlas terrain; null means no landmark surface. y on solids is bottom.'
   });
   const dispose = () => {

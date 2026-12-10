@@ -79,14 +79,14 @@ with sync_playwright() as p:
  b=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
  for width,height in [(1100,800),(393,852),(800,450),(600,390)]:
   page=b.new_page(viewport={'width':width,'height':height});errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
-  page.set_content('<style>body{margin:0;background:#081b22;font-family:sans-serif;display:grid;place-items:center;min-height:100vh}.dialog{position:relative;width:min(450px,96vw);max-height:92dvh;overflow:auto;padding:27px 28px;border:1px solid #4b5a5c}.mapdlg{width:min(630px,94vw)}#bigmap{max-height:57dvh;max-width:100%;width:auto;aspect-ratio:1}.close{position:absolute;right:13px;top:13px}</style><section class="dialog mapdlg"><small id="dialogcap">SAN ANDREAS / 15km</small><h2 id="dialogtitle">洛聖都全境地圖</h2><button id="close" class="close">×</button><div id="dialogbody"></div></section>')
+  page.set_content('<style>body{margin:0;background:#081b22;font-family:sans-serif;display:grid;place-items:center;min-height:100vh}.dialog{position:relative;width:min(450px,96vw);max-height:92dvh;overflow:auto;padding:27px 28px;border:1px solid #4b5a5c}.mapdlg{width:min(630px,94vw)}#bigmap{max-height:57dvh;max-width:100%;width:auto;aspect-ratio:1}.close{position:absolute;right:13px;top:13px}</style><section class="dialog mapdlg"><small id="dialogcap">SAN ANDREAS / 50km</small><h2 id="dialogtitle">洛聖都全境地圖</h2><button id="close" class="close">×</button><div id="dialogbody"></div></section>')
   page.add_script_tag(content=bundle);page.wait_for_timeout(150)
   assert page.locator('[data-zone]').count()==6,'districts'
   assert page.locator('[data-poi]').count()>=11,'pois'
   canvas=page.locator('#bigmap');rect=canvas.bounding_box();assert rect['height']>=130 and rect['width']>150,('rect',rect)
   footer=page.locator('.nav-bottom').bounding_box();assert footer['y']+footer['height']<=height,('footer clipped',footer,height)
   assert page.locator('#dialogtitle').is_hidden(),'duplicate title'
-  assert page.evaluate('nav.info().bounds')=={'minX':-7500,'maxX':7500,'minZ':-7500,'maxZ':7500},'15km world bounds'
+  assert page.evaluate('nav.info().bounds')=={'minX':-25000,'maxX':25000,'minZ':-25000,'maxZ':25000},'50km world bounds'
   old=page.evaluate('nav.info().zoom');page.locator('[data-map-zoom=in]').click();page.wait_for_timeout(50);assert page.evaluate('nav.info().zoom')>old,'zoom button'
   page.locator('[data-poi=observatory]').click();assert page.evaluate('wp().x')==-1650,'observatory'
   page.locator('[data-map-taxi]').click();assert not page.evaluate('!!window.navClosed'),'blocked taxi closed';assert '無法' in page.locator('[data-map-status]').inner_text(),'taxi status'

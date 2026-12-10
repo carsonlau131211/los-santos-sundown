@@ -5,12 +5,12 @@ import {makeMotion} from '../src/motion.js';
 import {makeVehicle} from '../src/models.js';
 import {makeTrafficPhysics} from '../src/traffic-physics.js';
 import {makeWorld} from '../src/world.js';
-import {ROADS, groundAt, surfaceAt, isWater, RING_SPEED} from '../src/atlas.js';
+import {ROADS, POIS, groundAt, surfaceAt, isWater, RING_SPEED, HALF_BOUND, SUMMIT_HEIGHT} from '../src/atlas.js';
 
 function harness(extra={}) {
   const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(64,1,.12,5000);
   let loads=0,queries=0;
-  const world={bounds:7500,solids:[],groundAt,surfaceAt,onWater:isWater,
+  const world={bounds:HALF_BOUND,solids:[],groundAt,surfaceAt,onWater:isWater,
     ensureAt(){loads++;},querySolids(){queries++;return [];},...extra};
   const g={pos:new THREE.Vector3(),hero:0,hp:87,skill:4,money:1943,ammo:[3,4,5],vehicle:null,damage(){},notify(){},sfx(){}};
   const motion=makeMotion(scene,camera,world,g);
@@ -79,7 +79,7 @@ test('Taxi safely reaches loaded terrain and over-water piers without touching h
   assert.equal(JSON.stringify({hp:h.g.hp,skill:h.g.skill,money:h.g.money,ammo:h.g.ammo}),original);
   assert.ok(h.motion.taxiTo({x:-5210,z:1200}));assert.ok(isWater(h.g.pos.x,h.g.pos.z));assert.ok(h.g.pos.y>4);
   h.ticks(20);assert.ok(h.g.pos.y>4,'walking stays on pier rather than swimming');
-  const arrived=h.g.pos.clone();assert.equal(h.motion.taxiTo({x:9000,z:0}),false);assert.ok(h.g.pos.equals(arrived));
+  const arrived=h.g.pos.clone();assert.equal(h.motion.taxiTo({x:HALF_BOUND+100,z:0}),false);assert.ok(h.g.pos.equals(arrived));
   assert.ok(h.loads>0,'destination scenery is synchronously ensured');
 });
 
@@ -101,12 +101,12 @@ test('Underpasses and overpasses retain separate elevations through motion plus 
 });
 
 test('Summit walking, jumping and automatic parachute use mountain height, not the legacy street floor',()=>{
-  const h=harness();assert.ok(h.motion.taxiTo({x:2400,z:-4950}));assert.ok(h.g.pos.y>=800);
-  h.ticks(1,{jumpPressed:true});assert.ok(h.g.pos.y>800.15,'jump starts at true summit');
-  h.ticks(35);assert.ok(h.g.pos.y>=799.9);assert.equal(h.motion.state().heroes[0].parachute,true,'summit launch provides a playable parachute jump');
-  const state=h.motion.state();state.heroes[0].pos=[2400,850,-4950];state.heroes[0].vehicle=null;state.heroes[0].vel=[0,-10,0];
+  const h=harness();assert.ok(h.motion.taxiTo({x:2400,z:-4950}));assert.ok(h.g.pos.y>=SUMMIT_HEIGHT);
+  h.ticks(1,{jumpPressed:true});assert.ok(h.g.pos.y>SUMMIT_HEIGHT+.15,'jump starts at true summit');
+  h.ticks(35);assert.ok(h.g.pos.y>=SUMMIT_HEIGHT-.1);assert.equal(h.motion.state().heroes[0].parachute,true,'summit launch provides a playable parachute jump');
+  const state=h.motion.state();state.heroes[0].pos=[2400,SUMMIT_HEIGHT+50,-4950];state.heroes[0].vehicle=null;state.heroes[0].vel=[0,-10,0];
   h.motion.restore(state);h.ticks(20,{z:1});assert.equal(h.motion.state().heroes[0].parachute,true);
-  assert.ok(h.g.pos.y>800);assert.equal(h.motion.taxiTo({x:0,z:24}),false,'cannot transit during parachute flight');
+  assert.ok(h.g.pos.y>SUMMIT_HEIGHT);assert.equal(h.motion.taxiTo({x:0,z:24}),false,'cannot transit during parachute flight');
 });
 
 test('Passenger jet taxis, takes off only above speed threshold, and supports 1400m+ saved flight',()=>{
@@ -134,7 +134,7 @@ test('Highway has useful ring-lap target, and graph traffic streams densely afte
   car.yaw=Math.atan2(-dx,-dz);car.mesh.rotation.y=car.yaw;
   const state=h.motion.state();state.vehicles.find(v=>v.id===car.id).yaw=car.yaw;h.motion.restore(state);
   h.ticks(50,{z:1});assert.ok(h.motion.speed>50,'expressway accelerates beyond old city cap');
-  assert.ok(RING_SPEED>=80 && RING_SPEED<=100);assert.equal(h.motion.transitInfo().bounds,7500);
+  assert.ok(RING_SPEED>=80 && RING_SPEED<=100);assert.equal(h.motion.transitInfo().bounds,HALF_BOUND);
 });
 
 test('Stealing streamed cars never recycles owned or burning state on distant revisits',()=>{
@@ -204,4 +204,110 @@ test('Camera clips against live queried landmarks, and CCD query cost is per fra
   queries=0;h.physics.before();fast.pos.addScaledVector(fast.vel,.1);h.physics.step(.1,.1);
   assert.ok(h.physics.diagnostics().samples>10);
   assert.ok(queries<list.length*5+20,`dynamic solid lookup is bounded (${queries} queries, ${list.length} vehicles)`);
+});
+
+// These are exact v1.3 atlas endpoints, not scaled legacy district stand-ins.
+const outerIds=['island-lighthouse','island-north','island-south','north-vista','redwood-overlook','desert-canyon','eastern-ridge','eastern-city','south-airfield','southern-harbor','sea-bridge-west','sea-bridge-east'];
+
+test('All three heroes and full vehicle XYZ/home/flight states round-trip beyond the obsolete 20km vector limit',()=>{
+  const h=harness(),saved=h.motion.state();
+  const plane=saved.vehicles.find(v=>v.type==='airliner'),heli=saved.vehicles.find(v=>v.type==='heli'),car=saved.vehicles.find(v=>v.type==='sport');
+  const carY=surfaceAt(23000,-1800,Infinity);
+  for(const [v,pos,vel] of [[plane,[-24000,1450,22000],[15,4,-120]],[heli,[24000,1500,-24000],[-20,0,35]],[car,[23000,carY,-1800],[0,0,0]]]) {
+    Object.assign(v,{pos,home:pos.slice(),vel,ai:false,protected:true,paint:'#3478ab',hull:63,nitro:true});
+  }
+  for(const [i,v] of [plane,heli,car].entries()) Object.assign(saved.heroes[i],{vehicle:v.id,pos:v.pos.slice()});
+  assert.ok(h.motion.restore(JSON.parse(JSON.stringify(saved)),'1.3.0'));
+  const round=h.motion.state();
+  for(const v of [plane,heli,car]) {
+    const live=round.vehicles.find(o=>o.id===v.id);
+    assert.deepEqual(live.pos,v.pos);assert.deepEqual(live.home,v.home);assert.deepEqual(live.vel,v.vel);
+    assert.equal(live.paint,v.paint);assert.equal(live.hull,63);assert.equal(live.nitro,true);
+  }
+  assert.deepEqual(round.heroes.map(v=>v.vehicle),[plane.id,heli.id,car.id]);
+  assert.deepEqual(round.heroes.map(v=>v.pos),[plane.pos,heli.pos,car.pos]);
+  h.motion.switchTo(1);assert.equal(h.g.vehicle.id,heli.id);assert.deepEqual(h.g.pos.toArray(),heli.pos);
+  h.motion.switchTo(2);assert.equal(h.g.vehicle.id,car.id);assert.deepEqual(h.g.pos.toArray(),car.pos);
+  assert.equal(h.motion.transitInfo().bounds,25000);
+});
+
+test('Actual 1.2 ground summit saves migrate, but airborne, boat, road and tunnel XYZ remain untouched',()=>{
+  const h=harness(),saved=h.motion.state();delete saved.terrainVersion;
+  Object.assign(saved.heroes[0],{pos:[2400,800,-4950],vehicle:null,vel:[0,0,0],falling:0,parachute:false});
+  Object.assign(saved.heroes[1],{pos:[1500,18,-800],vehicle:null,vel:[0,0,0],falling:0,parachute:false});
+  Object.assign(saved.heroes[2],{pos:[2400,850,-4950],vehicle:null,vel:[0,-10,4],falling:1,parachute:true});
+  const car=saved.vehicles.find(v=>v.type==='sport'),plane=saved.vehicles.find(v=>v.type==='airliner'),boat=saved.vehicles.find(v=>v.type==='boat');
+  Object.assign(car,{pos:[2400,800,-4950],vel:[0,0,0],ai:false});
+  Object.assign(plane,{pos:[2400,900,-4950],vel:[0,-4,-100],speed:100,ai:false});
+  Object.assign(boat,{pos:[-21000,-.18,16000],vel:[0,0,0],ai:false});
+  const overpass=saved.vehicles.find(v=>v.type==='taxi');Object.assign(overpass,{pos:[1500,38,-800],vel:[0,0,0],ai:false});
+  assert.ok(h.motion.restore(JSON.parse(JSON.stringify(saved)),'1.2.0'));
+  const restored=h.motion.state();
+  assert.equal(restored.heroes[0].pos[1],1200);
+  assert.deepEqual(restored.heroes[1].pos,[1500,18,-800]);
+  assert.deepEqual(restored.heroes[2].pos,[2400,850,-4950]);
+  assert.equal(restored.heroes[2].parachute,true);assert.deepEqual(restored.heroes[2].vel,[0,-10,4]);
+  assert.equal(restored.vehicles.find(v=>v.id===car.id).pos[1],1200);
+  for(const v of [plane,boat,overpass])assert.deepEqual(restored.vehicles.find(o=>o.id===v.id).pos,v.pos);
+  // A new-release save never guesses that an intentionally low airborne XYZ is old ground.
+  Object.assign(saved.heroes[0],{pos:[2400,800,-4950],vehicle:null,vel:[0,0,0],falling:0});
+  h.motion.restore(saved,'1.3.0');assert.deepEqual(h.g.pos.toArray(),[2400,800,-4950]);
+  // v1 had only a top-level hero and an integer vehicle reference.
+  h.motion.restore({pos:[2400,800,-4950],vehicle:null,vehicles:[]},'1.2.0');assert.equal(h.g.pos.y,1200);
+});
+
+test('Every exact outer land/bridge window loads moving stealable lane traffic and supports F at >20km',()=>{
+  const scene=new THREE.Scene(),world=makeWorld(scene),camera=new THREE.PerspectiveCamera(64,16/9,.24,55000);
+  const g={pos:new THREE.Vector3(),hero:0,hp:100,notify(){},sfx(){},damage(){}};
+  const motion=makeMotion(scene,camera,world,g),physics=makeTrafficPhysics(scene,world,g,motion,{collisionCars:()=>[],vehicleSweep(){}});
+  const local=()=>motion.collisionCars().filter(v=>v.streamed&&v.ai&&!v.wreck&&Math.hypot(v.pos.x-g.pos.x,v.pos.z-g.pos.z)<600);
+  try {
+    for(const id of outerIds) {
+      const poi=POIS.find(p=>p.id===id);assert.ok(poi,`atlas exact endpoint ${id}`);
+      assert.ok(motion.taxiTo(poi),`taxi reaches ${id}`);
+      assert.ok(Math.hypot(g.pos.x-poi.x,g.pos.z-poi.z)<49);
+      const cars=local();assert.ok(cars.length>=4,`4+ physical NPC lane cars at ${id}: ${cars.length}`);
+      const starts=cars.map(v=>v.pos.clone());
+      for(let i=0;i<12;i++){physics.before();motion.update(.05,.05,i*.05,{});physics.step(.05,.05);}
+      assert.ok(cars.filter((v,i)=>v.pos.distanceTo(starts[i])>1&&v.vel.length()>1).length>=4,`4+ truly moving cars at ${id}`);
+      const target=local().find(v=>v.vel.length()>1),save=motion.state();
+      Object.assign(save.heroes[0],{pos:target.pos.toArray(),vehicle:null,vel:[0,0,0],falling:0,parachute:false});
+      motion.restore(save,'1.3.0');assert.equal(motion.nearVehicle()?.id,target.id);
+      assert.ok(motion.interact(),`F steals outer traffic at ${id}`);assert.equal(g.vehicle,target);
+      assert.ok(motion.interact(),`F safely exits at ${id}`);
+      assert.ok(motion.transitInfo().streamedTraffic<=64,'bounded reusable traffic pool');
+    }
+    const save=motion.state(),car=save.vehicles.find(v=>v.type==='sport');
+    Object.assign(car,{pos:[-10800,65,10500],vel:[0,0,0],yaw:-Math.PI/2,ai:false,speed:0});
+    Object.assign(save.heroes[0],{pos:car.pos.slice(),vehicle:car.id,vel:[0,0,0],falling:0,parachute:false});
+    motion.restore(save,'1.3.0');const before=g.pos.x;
+    assert.equal(world.onWater(g.pos.x,g.pos.z),true,'midpoint is genuine open water below a bridge');
+    for(let i=0;i<100;i++){physics.before();motion.update(.05,.05,i*.05,{z:1});physics.step(.05,.05);}
+    assert.ok(g.pos.x>before+100,'drives east over the true water span');
+    assert.ok(Math.abs(g.pos.y-65)<.2,'CCD keeps car on 65m bridge rather than seafloor');
+  } finally {world.dispose();}
+});
+
+test('Active far 1km chunk details provide genuinely destructible physical fixtures, not visual props',()=>{
+  const scene=new THREE.Scene(),world=makeWorld(scene),camera=new THREE.PerspectiveCamera();
+  try {
+    world.ensureAt(-20500,10500);camera.position.set(-20500,150,10500);
+    // ensureAt guarantees terrain first; bounded normal frame jobs add detail.
+    for(let i=0;i<240;i++)world.update(i/60,-20500,10500,camera,'high');
+    const before=world.street.diagnostics();assert.ok(before.streamed.total>0,'far active detail chunks own real fixtures');
+    const fixture=before.fixtures.find(f=>Math.hypot(f.x+20500,f.z-10500)<1000&&!f.detached);
+    assert.ok(fixture,'physical fixture in active 1km island window');
+    const p=new THREE.Vector3(fixture.position.x+.3,fixture.position.y+1,fixture.position.z+.3);
+    assert.ok(world.street.blast(p,4,130,{})>0,'stream-owner blast detaches compound fixture');
+    const detached=world.street.diagnostics().fixtures.find(f=>f.id===fixture.id);
+    assert.equal(detached.detached,true);assert.equal(detached.breakCount,1);
+    assert.ok(Math.hypot(detached.velocity.x,detached.velocity.y,detached.velocity.z)>1,'detached object has genuine physical velocity');
+  } finally {world.dispose();}
+});
+
+test('saved traffic ID with different autogenerated body restores the correct model, paint and hull',()=>{
+  const {motion}=harness(); const data=motion.state(), original=data.vehicles.find(v=>v.streamed); assert.ok(original);
+  original.type=original.type==='taxi'?'sport':'taxi';original.paint='#345678';original.hull=76;
+  assert.equal(motion.restore(data,'1.2.0'),true);const matches=motion.state().vehicles.filter(v=>v.id===original.id);
+  assert.equal(matches.length,1);assert.equal(matches[0].type,original.type);assert.equal(matches[0].paint,'#345678');assert.equal(matches[0].hull,76);
 });

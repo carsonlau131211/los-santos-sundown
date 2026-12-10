@@ -1,8 +1,39 @@
-/** Deterministic 15 km atlas. Pure world DATA: no Three.js, random state or render objects.
+/** Deterministic 50 km atlas. Pure world DATA: no Three.js, random state or render objects.
  * Heights are absolute Y-up metres. Only equal-level intersections join the graph.
  * Water is at WATER_LEVEL; groundAt preserves the entire legacy square at .18.
  */
-export const WORLD_SIZE = 15000;
+export const WORLD_SIZE = 50000;
+export const HALF_BOUND = WORLD_SIZE / 2;
+export const CHUNK_METRES = 1000;
+export const GRID_COUNT = WORLD_SIZE / CHUNK_METRES;
+export function gridAt(x,z) {
+  const cell=v=>Math.max(0,Math.min(GRID_COUNT-1,Math.floor((v+HALF_BOUND)/CHUNK_METRES)));
+  return {x:cell(x),z:cell(z)};
+}
+export const SUMMIT_HEIGHT = 1200;
+export const SEA_BRIDGE_LENGTH = 12000;
+export const SEA_BRIDGE_HEIGHT = 65;
+export const SEA_BRIDGE_WIDTH = 32;
+export const SEA_BRIDGE_ROUTE = 'pacific-sea-bridge';
+export const SEA_BRIDGE_ENDPOINTS = Object.freeze({
+  west:Object.freeze({x:-16800,z:10500,y:SEA_BRIDGE_HEIGHT}),
+  east:Object.freeze({x:-4800,z:10500,y:SEA_BRIDGE_HEIGHT})
+});
+export const SEA_BRIDGE = Object.freeze({route:SEA_BRIDGE_ROUTE,length:SEA_BRIDGE_LENGTH,
+  height:SEA_BRIDGE_HEIGHT,width:SEA_BRIDGE_WIDTH,...SEA_BRIDGE_ENDPOINTS});
+export const ISLAND = Object.freeze({x:-19300,z:10500,radiusX:2500,radiusZ:5000});
+export const OUTLYING_SITES = Object.freeze([
+  {id:'island-lighthouse',name:'太平洋島燈塔',x:-20500,z:10500,kind:'landmark',region:'beach'},
+  {id:'island-north',name:'海島北岬',x:-19300,z:14500,kind:'landmark',region:'beach'},
+  {id:'island-south',name:'海島南灣',x:-19300,z:6500,kind:'port',region:'beach'},
+  {id:'north-vista',name:'北境高山觀景臺',x:2400,z:-23000,kind:'landmark',region:'chiliad'},
+  {id:'redwood-overlook',name:'紅木森林觀景臺',x:-3500,z:-18000,kind:'landmark',region:'hills'},
+  {id:'desert-canyon',name:'東北沙漠峽谷',x:23000,z:-19000,kind:'landmark',region:'desert'},
+  {id:'eastern-ridge',name:'東部荒野山脊',x:23000,z:-1800,kind:'landmark',region:'desert'},
+  {id:'eastern-city',name:'東都河濱',x:22000,z:7500,kind:'landmark',region:'downtown'},
+  {id:'south-airfield',name:'南境航空觀景臺',x:14000,z:23000,kind:'airport',region:'airport'},
+  {id:'southern-harbor',name:'南部深水港',x:-3500,z:23000,kind:'port',region:'airport'}
+]);
 export const WATER_LEVEL = -0.18;
 export const ZONES = [
   { id:'downtown', name:'洛聖都市中心', en:'Downtown', x:0, z:0 },
@@ -28,7 +59,11 @@ export const POIS = [
   {id:'lsia-stunt',name:'特技飛機登機點',x:-3150,z:4650,kind:'boarding'},
   {id:'base-tank',name:'軍事基地戰車',x:4300,z:3300,kind:'boarding'},
   {id:'base-heli',name:'軍事基地直升機',x:4420,z:3300,kind:'boarding'},
-  {id:'pier-boat',name:'碼頭遊艇登船點',x:-5210,z:1200,kind:'boarding'}
+  {id:'pier-boat',name:'碼頭遊艇登船點',x:-5210,z:1200,kind:'boarding'},
+  {id:'fib',name:'FIB 聯邦調查局',x:540,z:162,kind:'fib'},
+  {id:'sea-bridge-west',name:'跨海大橋海島端',...SEA_BRIDGE_ENDPOINTS.west,kind:'landmark'},
+  {id:'sea-bridge-east',name:'跨海大橋大陸端',...SEA_BRIDGE_ENDPOINTS.east,kind:'landmark'},
+  ...OUTLYING_SITES
 ];
 export const RUNWAYS = [
   {id:'lsia-primary',ax:-2800,az:3150,bx:-2800,bz:5650,y:8.18,width:80},
@@ -49,26 +84,38 @@ const core=(x,z)=>Math.abs(x)<=360&&Math.abs(z)<=360;
 /** A fjord-like legacy bay opens continuously onto the western Pacific. */
 export function coastAt(z) {
   const w=smooth((Math.abs(z)-360)/640);
-  return lerp(-184,-5120+95*Math.sin(z/1100)+55*Math.sin(z/430),w);
+  const legacy=lerp(-184,-5120+95*Math.sin(z/1100)+55*Math.sin(z/430),w);
+  return lerp(legacy,-4800,smooth((Math.abs(z)-7500)/1500));
 }
-export function isWater(x,z) {return x<coastAt(z);}
+function islandRadius(x,z) {return Math.hypot((x-ISLAND.x)/ISLAND.radiusX,(z-ISLAND.z)/ISLAND.radiusZ);}
+export function isWater(x,z) {return x<coastAt(z)&&islandRadius(x,z)>1;}
 function patch(x,z,cx,cz,h,halfX,halfZ,blend,base) {
   const d=Math.max(Math.abs(x-cx)-halfX,Math.abs(z-cz)-halfZ);
   return lerp(h,base,smooth(d/blend));
 }
-function naturalGround(x,z) {
+function naturalGround(x,z,summitHeight=SUMMIT_HEIGHT) {
   if(core(x,z))return .18;
   const shore=coastAt(z), inland=x-shore;
   const coreBlend=smooth((Math.max(Math.abs(x),Math.abs(z))-360)/250);
-  if(inland<0)return lerp(.18,-.4-18*smooth(-inland/550),coreBlend);
+  if(inland<0){
+    const r=islandRadius(x,z), islandHeight=54+18*Math.sin((x+19300)/1100)*Math.cos((z-10500)/1700);
+    // Continuous submerged shelf, shoreline and dry island; never fill the sea span.
+    if(r<1.12)return r>1?lerp(-.4,-18.4,smooth((r-1)/.12)):lerp(-.4,islandHeight,smooth((1-r)/.12));
+    return lerp(.18,-.4-18*smooth(-inland/550),coreBlend);
+  }
   const legacy=smooth((Math.max(Math.abs(x),Math.abs(z))-360)/650);
   const undulation=11+8*Math.sin(x/710)*Math.cos(z/870)+5*Math.sin((x+z)/340);
   const hill=165*Math.exp(-(((x+1650)/1600)**2+((z+2450)/1400)**2));
   const desert=42*Math.exp(-(((x-3650)/2400)**2+((z+1800)/2100)**2));
   let h=.18+legacy*(undulation+hill+desert)*smooth(inland/280);
-  // The rounded cone has a flat 85m summit and a broad low-grade foothill.
+  // Outlying regional terrain fades in outside the old 15km square.
+  const expansion=smooth((Math.max(Math.abs(x),Math.abs(z))-7500)/2500);
+  const northRange=310*Math.exp(-(((x-1800)/6500)**2+((z+20000)/4200)**2));
+  const easternMesa=130*Math.exp(-(((x-19500)/6500)**2+((z+14000)/6500)**2));
+  h+=expansion*(30+20*Math.sin(x/2600)*Math.cos(z/2800)+northRange+easternMesa);
+  // Same 85m crown and 2200m foothill: only the summit gains height.
   const radius=Math.hypot(x-2400,z+4950);
-  const mountain=800*smooth((2200-radius)/2115);
+  const mountain=summitHeight*smooth((2200-radius)/2115);
   h=Math.max(h,mountain);
   h=patch(x,z,-1650,-2450,145.18,450,450,400,h);
   h=patch(x,z,-4750,1000,2.18,350,430,230,h);
@@ -122,7 +169,7 @@ export const RING_LENGTH=ring.slice(1).reduce((s,b,i)=>s+Math.hypot(b.x-ring[i].
 export const RING_SPEED=86;
 for(let i=1;i<ring.length;i++) {
   const a=ring[i-1],b=ring[i],x=(a.x+b.x)/2,z=(a.z+b.z)/2;
-  path('ring',[a,b],30,naturalGround(x,z)>65?'tunnel':isWater(x,z)?'bridge':'highway');
+  path('ring',[a,b],30,naturalGround(x,z,800)>65?'tunnel':isWater(x,z)?'bridge':'highway');
 }
 for(const id of ['hills','beach','airport','desert']) {
   const c=ZONES.find(v=>v.id===id);let q=ring[0],d=Infinity;
@@ -137,20 +184,47 @@ for(const id of ['hills','beach','airport','desert']) {
   points.push(q);
   path(`${id}-belt-ramp`,points,18,'ramp');
 }
-// Winding summit ascent: 2.5 turns, 16.75km, maximum grade below 10%.
+// Winding summit ascent: 3.25 turns, ~21.7km, maximum grade below 13%.
 const ascent=[];
-for(let i=0;i<=240;i++) {
-  const t=i/240,r=2100*(1-t),angle=t*Math.PI*5;
+for(let i=0;i<=312;i++) {
+  const t=i/312,r=2100*(1-t),angle=t*Math.PI*6.5;
   ascent.push(p(2400+r*Math.cos(angle),-4950+r*Math.sin(angle)));
 }
 path('summit-approach',[p(3650,-1800,48.18),p(4500,-3500,45),ascent[0]],16);
 path('chiliad-ascent',ascent,11,'trail');
-path('summit-platform',[p(2400,-4950,800),p(2400,-5020,800),p(2470,-5020,800),p(2470,-4950,800),p(2400,-4950,800)],34,'platform');
+path('summit-platform',[p(2400,-4950,SUMMIT_HEIGHT),p(2400,-5020,SUMMIT_HEIGHT),p(2470,-5020,SUMMIT_HEIGHT),p(2470,-4950,SUMMIT_HEIGHT),p(2400,-4950,SUMMIT_HEIGHT)],34,'platform');
 // Explicit two-level crossing: express flyover and local road, connected ONLY
 // by a 500m ramp. The crossing itself is deliberately not a graph junction.
 path('east-local',[p(1000,-800,18),p(1200,-800,18),p(1800,-800,18)],16);
 path('east-flyover',[p(1500,-1300,38),p(1500,-300,38)],22,'bridge');
 path('east-interchange',[p(1800,-800,18),p(2000,-300,38),p(1500,-300,38)],16,'ramp');
+
+const legacyRoadRaw=raw.slice();
+// New interstates leave existing district anchors, never scale legacy roads or belt.
+// Terrain-aware control stations give long roads drivable cut/fill, not height teleports.
+function interstate(id,coords,width=28) {
+  const points=[];
+  for(let i=0;i<coords.length;i++){
+    if(!i){points.push(p(...coords[i]));continue;}
+    const a=coords[i-1],b=coords[i],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/250);
+    for(let j=1;j<=n;j++)points.push(p(lerp(a[0],b[0],j/n),lerp(a[1],b[1],j/n)));
+  }
+  path(id,points,width,'highway');
+}
+path('fib-access',[p(348,162,.18),p(540,162,.18)],14);
+interstate('east-interstate',[[3650,-1800],[9000,-1800],[16000,-1800],[23000,-1800]]);
+interstate('northeast-interstate',[[23000,-1800],[23000,-10000],[23000,-19000],[11000,-23000],[2400,-23000],[-3500,-18000]]);
+interstate('north-interstate',[[4500,-3500],[6500,-7000],[6500,-12000],[6500,-18000],[2400,-23000]]);
+interstate('redwood-interstate',[[-1650,-2450],[-3500,-7000],[-3500,-12000],[-3500,-18000]]);
+interstate('east-south-interstate',[[4300,3300],[14000,3300],[22000,7500],[22000,16000],[14000,23000],[-3500,23000]]);
+interstate('south-coast-interstate',[[-2800,4300],[-3500,7500],[-3500,10500],[-3500,17000],[-3500,23000]]);
+interstate('outer-cross-country',[[23000,-1800],[22000,7500]]);
+// Both abutments are shore endpoints. Every interior metre is open seawater.
+path(SEA_BRIDGE_ROUTE,[p(-16800,10500,SEA_BRIDGE_HEIGHT),p(-4800,10500,SEA_BRIDGE_HEIGHT)],SEA_BRIDGE_WIDTH,'bridge',200);
+path('sea-bridge-mainland-approach',[p(-4800,10500,65),p(-3600,10500,65),p(-3500,10500)],28,'ramp');
+path('sea-bridge-island-approach',[p(-16800,10500,65),p(-18000,10500,65),p(-19300,10500)],28,'ramp');
+interstate('island-lighthouse-road',[[-19300,10500],[-20500,10500]],18);
+interstate('island-coast-road',[[-19300,6500],[-19300,10500],[-19300,14500]],20);
 
 const CELL=240;
 const key=(x,z)=>`${x},${z}`;
@@ -204,9 +278,9 @@ export function roadsIn(x0,z0,x1,z1) {
 }
 /** Natural cut/fill shoulders fade smoothly 32m outside the road pavement.
  * Elevated bridges, piers and tunnels do not fill the land beneath their decks. */
-function terrainSample(x,z,cell) {
+function terrainSample(x,z,cell,summitHeight=SUMMIT_HEIGHT) {
   if(core(x,z))return .18;
-  const h=naturalGround(x,z);if(isWater(x,z))return h;
+  const h=naturalGround(x,z,summitHeight);if(isWater(x,z))return h;
   let best=0,target=h;
   for(const s of cell){if(!s.fillsGround)continue;
     const t=clamp(((x-s.ax)*s.dx+(z-s.az)*s.dz)*s.invLen2),dx=x-s.ax-t*s.dx,dz=z-s.az-t*s.dz,d2=dx*dx+dz*dz;
@@ -214,15 +288,50 @@ function terrainSample(x,z,cell) {
     const w=1-smooth((Math.sqrt(d2)-s.halfWidth)/32);
     if(w>best){best=w;target=s.ay+t*s.dy;if(best===1)break;}
   }
-  // A north-facing summit escarpment gives the signed 800m launch deck an
+  // A north-facing summit escarpment gives the signed 1200m launch deck an
   // actual drop, instead of resting on the cone's broad, almost-flat crown.
   // Apply after road shoulders so their cut/fill cannot refill the launch gap.
   // The existing platform remains a supported elevated surface over this cut.
   const launchCut=130*smooth((-z-5020)/45)*smooth((z+5330)/100)*
     (1-smooth((Math.abs(x-2400)-30)/45));
-  return lerp(h,target,best)-launchCut;
+  const surface=lerp(h,target,best)-launchCut;
+  // The civic forecourt and building floor share the access-road datum. The
+  // old 800m save sampler must retain its original, unmodified hillside.
+  if(summitHeight===SUMMIT_HEIGHT && x>515 && x<605 && z>90 && z<190){
+    const shoulder=Math.max(535-x,x-585,110-z,z-170,0);
+    return lerp(.18,surface,smooth(shoulder/20));
+  }
+  return surface;
 }
 export function groundAt(x,z){return core(x,z) ? .18 : terrainSample(x,z,cellAt(x,z));}
+// Retain the actual v1.2 mountain and cut/fill shoulders for ground-point saves.
+// This is a migration-only sampler, not an alternate gameplay terrain surface.
+const legacySegments=legacyRoadRaw.filter(s=>!['chiliad-ascent','summit-platform'].includes(s.route));
+function legacyPath(points,width,kind){
+  for(let i=1;i<points.length;i++){
+    const a=points[i-1],b=points[i],n=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/130));
+    for(let j=0;j<n;j++)legacySegments.push({ax:lerp(a.x,b.x,j/n),az:lerp(a.z,b.z,j/n),ay:lerp(a.y,b.y,j/n),
+      bx:lerp(a.x,b.x,(j+1)/n),bz:lerp(a.z,b.z,(j+1)/n),by:lerp(a.y,b.y,(j+1)/n),width,kind});
+  }
+}
+const oldAscent=[];
+for(let i=0;i<=240;i++){
+  const t=i/240,r=2100*(1-t),angle=t*Math.PI*5,x=2400+r*Math.cos(angle),z=-4950+r*Math.sin(angle);
+  oldAscent.push({x,z,y:naturalGround(x,z,800)});
+}
+legacyPath(oldAscent,11,'trail');
+legacyPath([p(2400,-4950,800),p(2400,-5020,800),p(2470,-5020,800),p(2470,-4950,800),p(2400,-4950,800)],34,'platform');
+for(const s of legacySegments){s.dx=s.bx-s.ax;s.dz=s.bz-s.az;s.invLen2=1/(s.dx*s.dx+s.dz*s.dz);
+  s.dy=s.by-s.ay;s.halfWidth=s.width*.5;s.fillsGround=!['bridge','pier','tunnel'].includes(s.kind);}
+const legacyGrid=indexSegments(legacySegments,40);
+/** Exact v1.2 ground in its saved +/-7500m bounds. Only migrate saves whose Y
+ * matched this surface; airborne saves, bridge decks and XYZ anchors stay fixed. */
+export function legacyGroundAt(x,z){
+  if(core(x,z))return .18;
+  const cell=legacyGrid.get(key(Math.floor(x/CELL),Math.floor(z/CELL)))||emptyCell;
+  return terrainSample(x,z,cell,800);
+}
+
 /** Keep a road below an overpass at the player's current elevation. */
 export function surfaceAt(x,z,yHint=Infinity){
   const cell=cellAt(x,z), ground=terrainSample(x,z,cell),finite=Number.isFinite(yHint);
@@ -236,13 +345,19 @@ export function surfaceAt(x,z,yHint=Infinity){
 export function regionAt(x,z) {
   // The southeastern military reservation belongs to the desert district,
   // rather than the geographically closest airport touring area.
+  if(z>=10440 && z<=10560 && x>=-18000 && x<=-3600)return ZONES.find(v=>v.id==='beach');
+  if(Math.max(Math.abs(x),Math.abs(z))>7500){
+    const id=x<-15000?'beach':z>15000?'airport':z>0?(x>9000?'downtown':'airport'):
+      x>10000?'desert':z<-15000&&x>-1000?'chiliad':'hills';
+    return ZONES.find(v=>v.id===id);
+  }
   if(x>=3100&&z>=1000)return ZONES.find(v=>v.id==='desert');
   return ZONES.reduce((a,b)=>Math.hypot(a.x-x,a.z-z)<=Math.hypot(b.x-x,b.z-z)?a:b);
 }
 export function nearestRoad(x,z,yHint=Infinity) {
   let best=null,score=Infinity;
   // Expand index search; finite height hints include vertical distance in scoring.
-  for(let radius=0;radius<=20000;radius=radius?radius*2:CELL) {
+  for(let radius=0;radius<=WORLD_SIZE;radius=radius?radius*2:CELL) {
     for(const s of candidates(x,z,radius)) {
       const q=project(x,z,s),d=Number.isFinite(yHint)?Math.hypot(q.distance,(q.y-yHint)*2):q.distance;
       if(d<score){score=d;best=q;}
@@ -267,7 +382,7 @@ export function routeBetween(a,b) {
   const push=(id,d)=>{let i=heap.length;heap.push([id,d]);while(i){const p=(i-1)>>1;if(heap[p][1]<=d)break;heap[i]=heap[p];i=p;}heap[i]=[id,d];};
   const pop=()=>{const out=heap[0],v=heap.pop();if(heap.length){let i=0;while(true){let c=i*2+1;if(c>=heap.length)break;if(c+1<heap.length&&heap[c+1][1]<heap[c][1])c++;if(heap[c][1]>=v[1])break;heap[i]=heap[c];i=c;}heap[i]=v;}return out;};
   for(const [n,d] of [[sa,start.t*sl],[sb,(1-start.t)*sl]])if(d<dist[n]){dist[n]=d;push(n,d);}
-  while(heap.length){const [n,d]=pop();if(d!==dist[n])continue;for(const e of adj[n]){const nd=d+e.cost;if(nd<dist[e.to]){dist[e.to]=nd;prev[e.to]=n;push(e.to,nd);}}}
+  while(heap.length){const [n,d]=pop();if(d!==dist[n])continue;if(d>Math.min(dist[ta]+finish.t*tl,dist[tb]+(1-finish.t)*tl))break;for(const e of adj[n]){const nd=d+e.cost;if(nd<dist[e.to]){dist[e.to]=nd;prev[e.to]=n;push(e.to,nd);}}}
   let last=dist[ta]+finish.t*tl<=dist[tb]+(1-finish.t)*tl?ta:tb;
   const bestCost=Math.min(dist[ta]+finish.t*tl,dist[tb]+(1-finish.t)*tl);
   const point=q=>({x:q.x,y:q.y,z:q.z});
@@ -276,4 +391,4 @@ export function routeBetween(a,b) {
   const sequence=[];for(let n=last;n!==-1;n=prev[n])sequence.push(nodes[n]);sequence.reverse();
   return [point(start),...sequence.map(point),point(finish)].filter((q,i,all)=>!i||Math.hypot(q.x-all[i-1].x,q.z-all[i-1].z,q.y-all[i-1].y)>1e-5);
 }
-export const ATLAS_STATS={roadSegments:ROADS.length,graphNodes:nodes.length,localStreetSpacing:140,worldSize:WORLD_SIZE};
+export const ATLAS_STATS={roadSegments:ROADS.length,graphNodes:nodes.length,localStreetSpacing:140,worldSize:WORLD_SIZE,gridCount:GRID_COUNT,seaBridgeLength:SEA_BRIDGE_LENGTH};

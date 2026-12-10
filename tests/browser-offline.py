@@ -21,7 +21,7 @@ with sync_playwright() as pw:
     page.keyboard.press('m'); page.locator('#bigmap').wait_for()
     assert page.locator('[data-poi=summit]').is_visible()
     page.keyboard.press('m'); page.locator('#modal').wait_for(state='hidden')
-    s=page.evaluate('lsExpedition()'); assert s['worldSize']==15000 and s['zoneCount']==6 and not errors and not remote,(errors,remote)
+    s=page.evaluate('lsExpedition()'); assert s['worldSize']==50000 and s['chunkSize']==1000 and s['gridCount']==50 and s['zoneCount']==6 and not errors and not remote,(errors,remote)
     result={'sha256':hashlib.sha256(args.html.read_bytes()).hexdigest(),'worldSize':s['worldSize'],'districts':s['zoneCount'],'mapOpened':True,'errors':errors,'networkRequests':remote,'renderer':'Chromium ANGLE SwiftShader (software)','quality':'low','resolution':[640,360],'situation':'stationary at initial downtown spawn; 30 consecutive animation-frame intervals, no HTTP access','intervalsMs':[round(n,2) for n in intervals],'medianMs':round(statistics.median(intervals),2),'p95Ms':round(sorted(intervals)[math.ceil(.95*len(intervals))-1],2),'populationNear':s['population']['near']}
     browser.close()
     if args.output:

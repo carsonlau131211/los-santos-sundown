@@ -34,7 +34,7 @@ test('coastline and inland terrain transitions are continuous',()=>{
 
 test('all roads are finite straight shared segments inside the world',()=>{
   assert.ok(A.ROADS.length>1000&&A.ROADS.length<4000);
-  const ids=new Set();for(const s of A.ROADS){assert.ok(!ids.has(s.id));ids.add(s.id);for(const k of ['ax','az','ay','bx','bz','by','width'])assert.ok(Number.isFinite(s[k]));assert.ok(s.width>0);assert.ok(Math.hypot(s.bx-s.ax,s.bz-s.az)>.00001);for(const k of ['ax','az','bx','bz'])assert.ok(Math.abs(s[k])<=7500);}
+  const ids=new Set();for(const s of A.ROADS){assert.ok(!ids.has(s.id));ids.add(s.id);for(const k of ['ax','az','ay','bx','bz','by','width'])assert.ok(Number.isFinite(s[k]));assert.ok(s.width>0);assert.ok(Math.hypot(s.bx-s.ax,s.bz-s.az)>.00001);for(const k of ['ax','az','bx','bz'])assert.ok(Math.abs(s[k])<=A.HALF_BOUND);}
   const local=A.roadsIn(-400,-400,400,400);assert.ok(local.length>80);for(const s of local)assert.ok(A.ROADS.includes(s));
   assert.deepEqual(A.roadsIn(400,400,-400,-400),local);
   assert.equal(A.roadsIn(7400,7400,7450,7450).length,0);
@@ -53,11 +53,11 @@ test('roads have workable grades, real tops, and level runway pavement',()=>{
   for(const r of A.RUNWAYS)for(let t=0;t<=1;t+=.05){const x=r.ax+(r.bx-r.ax)*t,z=r.az+(r.bz-r.az)*t;near(A.surfaceAt(x,z,r.y),r.y);near(A.groundAt(x,z),r.y);assert.equal(A.isWater(x,z),false);}
 });
 
-test('summit is an actual 800m launch platform with winding accessible ascent',()=>{
-  near(A.groundAt(2400,-4950),800);near(A.surfaceAt(2400,-4950),800);
+test('summit is an actual 1200m launch platform with winding accessible ascent',()=>{
+  near(A.groundAt(2400,-4950),1200);near(A.surfaceAt(2400,-4950),1200);
   const trail=A.ROADS.filter(s=>s.route==='chiliad-ascent');assert.ok(trail.length>=240);
   const total=trail.reduce((sum,s)=>sum+Math.hypot(s.bx-s.ax,s.bz-s.az),0);assert.ok(total>16000&&total<23000);
-  const route=A.routeBetween(A.ZONES[4],A.ZONES[5]);assert.ok(route.length>200);near(route.at(-1).y,800);assert.ok(length(route)>16000);
+  const route=A.routeBetween(A.ZONES[4],A.ZONES[5]);assert.ok(route.length>200);near(route.at(-1).y,1200);assert.ok(length(route)>16000);
 });
 
 test('outer belt is a closed 33–38km lap taking 6–8 minutes',()=>{

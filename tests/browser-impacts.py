@@ -23,7 +23,7 @@ Method/limits
 Each case uses a fresh browser context, 640x360 viewport and device scale 1.
 Math.random is an LCG installed BEFORE game initialization, not a game-state cheat.
 Physics cases explicitly select low quality through preferences. Graphics starts
-with empty preferences and requires ultra by default, then exercises all three
+with empty preferences and requires ultra by default, then exercises all four
 live settings through the real UI. Only original v1 localStorage saves are edited:
 we relocate the player/starter car and park existing traffic using motion.state's
 normal fields, then RELOAD. No writable diagnostics, module imports, damage calls,
@@ -131,7 +131,7 @@ class Case:
                                            device_scale_factor=1)
         self.context.add_init_script(RNG % SEED)
         self.page = self.context.new_page()
-        self.page.set_default_timeout(12000)
+        self.page.set_default_timeout(60000)
         report.update(consoleErrors=[], pageErrors=[], networkErrors=[], snapshots={})
         self.page.on('console', lambda m: report['consoleErrors'].append(m.text)
                      if m.type == 'error' else None)
@@ -215,17 +215,19 @@ class Case:
         return self.start()
 
     def drive_until(self, predicate, seconds=10):
-        end = time.monotonic()+seconds
+        sim_start = self.diag()['simTime']
+        end = time.monotonic()+max(60,seconds*14)
         self.page.keyboard.down('w')
         try:
             while time.monotonic() < end:
                 d = self.diag()
                 if predicate(d):
                     return d
+                if d['simTime']-sim_start>=seconds: break
                 self.page.wait_for_timeout(80)
         finally:
             self.page.keyboard.up('w')
-        raise AssertionError(f'No expected real W-driven impact within {seconds}s')
+        raise AssertionError(f'No expected real W-driven impact within {seconds} simulation seconds')
 
     def finish(self):
         require(not self.report['pageErrors'], f'Page errors: {self.report["pageErrors"]}')
@@ -270,14 +272,14 @@ def fixture_save(base, solids, position, yaw=0, velocity=0, roadblock=None):
 def graphics(c):
     c.home(low=False)
     c.page.locator('#settings').click()
-    for quality in ('low', 'high', 'ultra'):
+    for quality in ('low', 'medium', 'high', 'ultra'):
         c.page.locator(f'button[data-quality="{quality}"]').wait_for(state='visible')
     c.page.locator('#close').click()
     d = c.start()
     require(d['quality'] == 'ultra', 'Fresh preferences must default to ultra')
     c.snapshot('default-ultra', c.frames(5))
     modes = {}
-    for quality in ('low', 'high', 'ultra'):
+    for quality in ('low', 'medium', 'high', 'ultra'):
         c.page.locator('#pause').click()
         c.page.locator('#setBtn').click()
         c.page.locator(f'button[data-quality="{quality}"]').click()

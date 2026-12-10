@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { makePerson, makeVehicle, makeParachute } from './models.js';
 import { ROADS, roadsIn, nearestRoad, SPAWNS, POIS, RING_SPEED } from './atlas.js';
+import * as atlas from './atlas.js';
 
 // Local -Z is forward. Public positions are stable Vector3 references.
 export function makeMotion(scene, camera, world, g) {
@@ -16,7 +17,7 @@ export function makeMotion(scene, camera, world, g) {
   const sound = name => g.sfx?.(name);
   const water = (x, z) => world.onWater ? !!world.onWater(x, z) : x < -184;
   const expedition = world.bounds >= 7000;
-  const bound = typeof world.bounds === 'number' ? clamp(world.bounds, 100, 15000) : 360;
+  const bound = Number.isFinite(world.bounds) ? clamp(world.bounds, 100, 25000) : 360;
   const ceiling = expedition ? 1800 : 240;
   const isAir = v => ['heli', 'jet', 'airliner', 'stunt'].includes(v.type);
   const surfaceY = (value, fallback) => finite(typeof value === 'number' ? value : value?.y ?? value?.height, fallback);
@@ -433,6 +434,13 @@ export function makeMotion(scene, camera, world, g) {
   function traffic(dt) {
     aiClock += dt; streamTraffic();
     for (const v of vehicles) {
+      if (expedition && v.streamed) {
+        const distance=Math.hypot(v.pos.x-g.pos.x,v.pos.z-g.pos.z);
+        v.mesh.visible=distance<1200 || occupied(v,-1);
+        // Far unowned cars are a reusable LOD pool, not an always-running
+        // simulation on terrain whose physical chunk may already be evicted.
+        if (distance>1000 && !v.protected && !v.burn && !v.wreck && !occupied(v,-1)) continue;
+      }
       if (v === g.vehicle && !v.wreck && !transition && !(Number.isFinite(g.hp) && g.hp <= 0)) continue;
       if (expedition && v.ai && v.roadId && !v.crashLock && !v.wreck && !occupied(v,-1)) {
         let r=roadById.get(v.roadId); if (!drivableRoad(r)) { v.ai=false; continue; }
@@ -556,7 +564,7 @@ export function makeMotion(scene, camera, world, g) {
   }
   function state() {
     saveActive();
-    return { version: 2, pos: g.pos.toArray(), yaw, pitch, hero: active,
+    return { version: 2, terrainVersion: 13, pos: g.pos.toArray(), yaw, pitch, hero: active,
       vehicle: g.vehicle?.id || null, speed: currentSpeed, radio: radioIndex,
       heroes: heroes.map(h => ({ pos: h.pos.toArray(), yaw: h.yaw, pitch: h.pitch, vehicle: h.vehicle?.id || null,
         vel: h.vel.toArray(), parachute: h.parachute, falling: h.falling })),
@@ -566,11 +574,34 @@ export function makeMotion(scene, camera, world, g) {
         crashLock: v.crashLock, yawRate: v.yawRate,
         ai: v.ai, waypoint: v.waypoint, protected: v.protected, lastOwned: v.lastOwned, roadId: v.roadId, roadDirection: v.roadDirection, streamed: !!v.streamed, station: !!v.station, home: v.home.toArray(), homeYaw: v.homeYaw, homeAI: v.homeAI, cruise: v.cruise, rotation: [v.mesh.rotation.x, v.yaw, v.mesh.rotation.z] })) };
   }
-  function vector(data, fallback, limit = expedition ? 20000 : 2000) {
+  function vector(data, fallback, limit = expedition ? Math.max(bound, ceiling) : 2000) {
     return Array.isArray(data) && data.length === 3 && data.every(n => Number.isFinite(n) && Math.abs(n) <= limit) ? new THREE.Vector3(...data) : fallback.clone();
   }
-  function restore(data) {
+  function restorePosition(saved, fallback, data, vehicle = null) {
+    const p = vector(saved.pos, fallback);
+    if (!expedition) return safePosition(p, vehicle ? 1.25 : .4);
+    // Already-supported roads, bridges and tunnel bores win over terrain. Their
+    // XYZ must survive even when the mountain above them changed between saves.
+    const support = surface(p.x,p.z,p.y), terrain = ground(p.x,p.z);
+    const supported = Math.abs(support-p.y) <= .75;
+    const flying = saved.parachute === true || finite(saved.falling) > .1 ||
+      Math.abs(finite(saved.vel?.[1])) > .1;
+    if (!supported && !flying && vehicle?.type !== 'boat' && data.terrainVersion !== 13) {
+      const oldTerrain = typeof atlas.legacyGroundAt === 'function' ?
+        surfaceY(atlas.legacyGroundAt(p.x,p.z),terrain) :
+        Math.hypot(p.x-2400,p.z+4950)<2200 && terrain>=750 ? terrain*2/3 : terrain;
+      // Only actors actually resting on the previous terrain migrate. An old
+      // airborne save below the new summit keeps its height, velocity and chute.
+      if (terrain > p.y+.75 && Math.abs(p.y-oldTerrain) <= 1.5) p.y=terrain;
+    }
+    p.x=clamp(p.x,-bound+.4,bound-.4); p.z=clamp(p.z,-bound+.4,bound-.4);
+    p.y=clamp(p.y,-1000,ceiling);
+    return p;
+  }
+  function restore(data, worldRelease) {
     if (!data || typeof data !== 'object') return false;
+    const restoreData = data.terrainVersion === 13 || /^1\.(?:[3-9]|\d{2,})\./.test(worldRelease || '') ?
+      { ...data, terrainVersion:13 } : data;
     active = clamp(Math.floor(finite(g.hero, active)), 0, 2); transition = null;
     const focusHero=Array.isArray(data.heroes)?data.heroes[active]:data;
     const focusVehicle=Array.isArray(data.vehicles)?data.vehicles.find((v,i)=>v?.id===focusHero?.vehicle || Number.isInteger(focusHero?.vehicle)&&i===focusHero.vehicle):null;
@@ -584,15 +615,26 @@ export function makeMotion(scene, camera, world, g) {
     if (Array.isArray(data.vehicles)) for (const saved of data.vehicles.slice(0, 100)) {
       if (!saved || typeof saved !== 'object') continue;
       let v = vehicles.find(v => v.id === saved.id && v.type === saved.type);
+      // The startup traffic pool is seeded before loading. An ambient ID may
+      // already exist with another body style. Rebuild its model, preserving
+      // the vehicle object used by collision/hero references and its saved ID.
+      if(!v && expedition && saved.streamed===true && /^traffic-\d+$/.test(saved.id) && Object.hasOwn(defaultPaint,saved.type)){
+        const prefilled=vehicles.find(o=>o.streamed && o.id===saved.id);
+        if(prefilled){
+          const mesh=makeVehicle(saved.type,saved.paint || defaultPaint[saved.type]);
+          mesh.position.copy(prefilled.pos);root.add(mesh);prefilled.mesh.removeFromParent();
+          Object.assign(prefilled,{type:saved.type,mesh,pos:mesh.position,homePaint:saved.paint||defaultPaint[saved.type]});v=prefilled;
+        }
+      }
       if (!v && expedition && typeof saved.id==='string' && Object.hasOwn(defaultPaint,saved.type) && !vehicles.some(o=>o.id===saved.id)) {
         v=addVehicle(saved.type,0,24); v.id=saved.id; v.streamed=saved.streamed===true; v.station=saved.station===true;
         const n=Number(saved.id.replace('traffic-','')); if (Number.isInteger(n)) streamed=Math.max(streamed,n+1);
       }
       if (!v) continue;
-      v.pos.copy(vector(saved.pos, v.pos));
+      v.pos.copy(restorePosition(saved, v.pos, restoreData, v));
       if (!expedition && v.type === 'boat') { if (!water(v.pos.x, v.pos.z)) v.pos.set(-198, -.32, 33); v.pos.y = -.32; }
       else if (!expedition && !isAir(v) && water(v.pos.x, v.pos.z)) v.pos.set(3, .18, 24);
-      safePosition(v.pos, v.type === 'airliner' ? 2.6 : v.type === 'jet' || v.type==='stunt' ? 2.7 : 1.25, 1.65);
+      if (!expedition) safePosition(v.pos, v.type === 'airliner' ? 2.6 : v.type === 'jet' || v.type==='stunt' ? 2.7 : 1.25, 1.65);
       v.yaw = wrap(finite(saved.yaw, v.yaw)); v.vel.copy(vector(saved.vel, new THREE.Vector3(), expedition ? 240 : 100));
       v.speed = clamp(finite(saved.speed), -15, expedition ? 220 : 80); v.nitro = saved.nitro === true;
       v.hull = clamp(finite(saved.hull, 100), 0, 100); v.wreck = saved.wreck === true;
@@ -616,9 +658,9 @@ export function makeMotion(scene, camera, world, g) {
       const h = heroes[i], saved = Array.isArray(data.heroes) ? data.heroes[i] : null;
       h.vehicle = null; h.vel.set(0, 0, 0); h.parachute = false; h.falling = 0;
       if (saved && typeof saved === 'object') {
-        h.pos.copy(safePosition(vector(saved.pos, h.pos)));
+        h.pos.copy(restorePosition(saved, h.pos, restoreData));
         h.yaw = wrap(finite(saved.yaw)); h.pitch = clamp(finite(saved.pitch, .035), -.85, .9);
-        h.vel.copy(vector(saved.vel, new THREE.Vector3(), 80)); h.parachute = saved.parachute === true && h.pos.y > floorAt(h.pos) + 2;
+        h.vel.copy(vector(saved.vel, new THREE.Vector3(), 80)); h.parachute = saved.parachute === true;
         h.falling = clamp(finite(saved.falling), 0, 30);
         const v = vehicles.find(v => v.id === saved.vehicle);
         if (v && !v.wreck && !claimed.has(v.id)) { h.vehicle = v; v.protected=true; v.owner = i; v.ai = false; claimed.add(v.id); h.pos.copy(v.pos); }
@@ -628,7 +670,7 @@ export function makeMotion(scene, camera, world, g) {
     const h = heroes[active];
     // Top-level fields also accept older saves that have no per-hero state.
     if (!Array.isArray(data.heroes)) {
-      h.pos.copy(safePosition(vector(data.pos, h.pos))); h.yaw = wrap(finite(data.yaw)); h.pitch = clamp(finite(data.pitch, .035), -.85, .9);
+      h.pos.copy(restorePosition(data, h.pos, restoreData)); h.yaw = wrap(finite(data.yaw)); h.pitch = clamp(finite(data.pitch, .035), -.85, .9);
       const v = vehicles.find(v => v.id === data.vehicle || (Number.isInteger(data.vehicle) && vehicles[data.vehicle] === v));
       if (v && !v.wreck) { h.vehicle = v; v.protected=true; v.owner = active; v.ai = false; h.pos.copy(v.pos); }
       else if (v?.wreck) h.pos.copy(safePosition(v.pos.clone().add(new THREE.Vector3(3, 0, 0))));
@@ -717,7 +759,15 @@ export function makeMotion(scene, camera, world, g) {
     // Visibility belongs to the arrival camera, not the previous region's
     // 24km frustum (which can contain every scenic-road spawn candidate).
     camera.position.copy(arrival).add(new THREE.Vector3(.55,1.6,4.3)); view(1);
-    streamTraffic(true); saveActive(); return true;
+    streamTraffic(true);
+    // On a single dead-end scenic road, an inherited car-facing camera can see
+    // every legal lane. Choose the outward arrival view before creating traffic,
+    // rather than materialising visible cars or inventing roads past the terminus.
+    if (expedition && !vehicles.some(v=>v.ai&&!v.wreck&&Math.hypot(v.pos.x-arrival.x,v.pos.z-arrival.z)<600)) {
+      yaw=wrap(yaw+Math.PI); camera.position.copy(arrival).add(new THREE.Vector3(-Math.sin(yaw)*-4.3,1.6,-Math.cos(yaw)*-4.3));
+      view(1); streamTraffic(true);
+    }
+    saveActive(); return true;
   }
   function transitInfo() {
     return { localTraffic:vehicles.filter(v=>v.ai&&!v.wreck&&Math.hypot(v.pos.x-g.pos.x,v.pos.z-g.pos.z)<600).length,

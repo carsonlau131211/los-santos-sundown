@@ -114,9 +114,14 @@ export function makeAction(scene, world, g) {
   function openCar(x,z,yaw,car) {
     const c = Math.cos(yaw), s = Math.sin(yaw), w = car.width/2, l = car.length/2;
     const ex = w*Math.abs(c)+l*Math.abs(s), ez = w*Math.abs(s)+l*Math.abs(c);
-    if (Math.abs(x)+ex>bounds || Math.abs(z)+ez>bounds || water(x,z)) return false;
-    for (const sx of [-1,1]) for (const sz of [-1,1]) if (water(x+sx*w*c+sz*l*s,z-sx*w*s+sz*l*c)) return false;
+    const y = surface(x,z,car.pos?.y);
+    if (Math.abs(x)+ex>bounds || Math.abs(z)+ez>bounds || !dry(x,z,y)) return false;
+    for (const sx of [-1,1]) for (const sz of [-1,1]) {
+      const px=x+sx*w*c+sz*l*s, pz=z-sx*w*s+sz*l*c;
+      if (!dry(px,pz,y) || Math.abs(surface(px,pz,y)-y)>1.1) return false;
+    }
     for (const box of boxesAt(x,z,Math.max(ex,ez))) {
+      if (y+1.8 <= (box.minY ?? -.15) || y >= box.height) continue;
       const bx = (box.minX+box.maxX)/2-x, bz = (box.minZ+box.maxZ)/2-z;
       const bw = (box.maxX-box.minX)/2, bl = (box.maxZ-box.minZ)/2;
       if (Math.abs(bx)>=bw+ex || Math.abs(bz)>=bl+ez) continue;
@@ -257,9 +262,11 @@ export function makeAction(scene, world, g) {
   function flatPath(x, z, hint) {
     if (!open(x,z,.65,hint)) return null;
     const y = surface(x,z,hint);
-    // Reject steep terrain and abrupt ledges, including bridge deck discontinuities.
+    // Hiking paths tolerate the taller mountain's continuous grade. Water-mask
+    // decks keep their strict ledge test; neither rule permits a cliff or sea path.
+    const maxRise = water(x,z) ? 1.1 : 2.4;
     for (const [dx,dz] of [[2,0],[-2,0],[0,2],[0,-2]]) {
-      if (!dry(x+dx,z+dz,y) || Math.abs(surface(x+dx,z+dz,y)-y) > 1.1) return null;
+      if (!dry(x+dx,z+dz,y) || Math.abs(surface(x+dx,z+dz,y)-y) > maxRise) return null;
     }
     return new THREE.Vector3(x,y,z);
   }
@@ -271,7 +278,10 @@ export function makeAction(scene, world, g) {
         const nearest = ((x-road.ax)*dx+(z-road.az)*dz)/(length*length);
         const t = THREE.MathUtils.clamp(nearest + random(-145,145)/length,.02,.98);
         const pier = /pier/.test(road.kind || '');
-        const side = attempt % 2 ? 1 : -1, edge = (road.width || 10)/2 + (pier ? -1.35 : 1.35);
+        // Bridges have ocean outside their pavement; keep walkers on the deck
+        // shoulder rather than trying to populate an imaginary seaward sidewalk.
+        const deck = pier || road.kind === 'bridge';
+        const side = attempt % 2 ? 1 : -1, edge = (road.width || 10)/2 + (deck ? -1.35 : 1.35);
         const px = road.ax+dx*t+dz/length*edge*side, pz = road.az+dz*t-dx/length*edge*side;
         // Leave the pier's seaward boarding/taxi end clear; use the long deck,
         // not a crowd on the small landing or the steps down to the marina.
@@ -685,12 +695,12 @@ export function makeAction(scene, world, g) {
     }
   }
   function state() {
-    return { stars, hidden, seen, mission, goal: goal(), guardLeft: units.filter(u => u.kind === 'guard').length,
+    return { terrainVersion:13, stars, hidden, seen, mission, goal: goal(), guardLeft: units.filter(u => u.kind === 'guard').length,
       hacks, hackSymbol: symbols[Math.floor(clock / .95) % 4], hackTarget: symbols[hackSequence[Math.min(hacks, 3)]],
       hackTime: .95 - clock % .95, hackTotal: 4, heat, paid, clock,
-      guards: units.filter(u => u.kind === 'guard').map(u => ({ x: u.pos.x, z: u.pos.z, hp: u.hp })),
-      pickups: cash.map(c => ({ x: c.pos.x, z: c.pos.z, amount: c.amount, life: c.life, id: c.id })),
-      wanted: units.filter(u => u.kind === 'cop').map(u => ({ x: u.pos.x, z: u.pos.z, hp: u.hp, fib: !!u.fib })),
+      guards: units.filter(u => u.kind === 'guard').map(u => ({ x: u.pos.x, y:u.pos.y, z: u.pos.z, hp: u.hp })),
+      pickups: cash.map(c => ({ x: c.pos.x, y:surface(c.pos.x,c.pos.z,c.pos.y), z: c.pos.z, amount: c.amount, life: c.life, id: c.id })),
+      wanted: units.filter(u => u.kind === 'cop').map(u => ({ x: u.pos.x, y:u.pos.y, z: u.pos.z, hp: u.hp, fib: !!u.fib })),
       policeCars: cars.map(c => ({ id: c.id, x: c.pos.x, y: c.pos.y, z: c.pos.z, roadblock: c.roadblock, fib: c.fib,
         yaw: c.yaw, vel: c.vel.toArray(), hull: c.hull, hp: c.hp, burn: c.burn, burnBlame: !!c.burnBlame, wreck: c.wreck,
         crashLock: c.crashLock, yawRate: c.yawRate, spin: c.spin, age: c.age, wreckAge: c.wreckAge })),
@@ -717,16 +727,16 @@ export function makeAction(scene, world, g) {
     if (mission === 'vault' && hacks >= 4) mission = 'bag';
     if (mission === 'guards') setupGuards(Array.isArray(data.guards) ? data.guards.filter(p => Number.isFinite(p.x) && Number.isFinite(p.z)) : null);
     for (const item of (Array.isArray(data.pickups) ? data.pickups : []).slice(0, 32)) {
-      if (!Number.isFinite(item.x) || !Number.isFinite(item.z) || !(item.amount > 0)) continue;
-      makeCash(flat(item.x, item.z), Math.min(1000, Math.floor(item.amount)), item.id ?? null);
+      if (!Number.isFinite(item.x) || !Number.isFinite(item.z) || Math.abs(item.x)>bounds || Math.abs(item.z)>bounds || !(item.amount > 0)) continue;
+      makeCash(flat(item.x, item.z, item.y), Math.min(1000, Math.floor(item.amount)), item.id ?? null);
       cash[cash.length - 1].life = THREE.MathUtils.clamp(Number(item.life) || 60, 1, 60);
     }
     // Rebuild finite saved cars, including destroyed bodies. Legacy saves receive
     // sensible defaults; reconstructing a car never duplicates its saved squad.
     for (const item of (Array.isArray(data.policeCars) ? data.policeCars : []).slice(0, 6)) {
         if (!stars && !item.wreck) continue;
-        if (!Number.isFinite(item.x) || !Number.isFinite(item.z) || !open(item.x, item.z, 1.3)) continue;
-        const before = units.length; const car = policeCar(flat(item.x, item.z), !!item.roadblock, !!item.fib);
+        if (!Number.isFinite(item.x) || !Number.isFinite(item.z) || !open(item.x, item.z, 1.3, item.y)) continue;
+        const before = units.length; const car = policeCar(flat(item.x, item.z, item.y), !!item.roadblock, !!item.fib);
         for (let i = units.length - 1; i >= before; i--) { dispose(units[i].root); units.splice(i, 1); }
         if (!car) continue;
         if (typeof item.id === 'string' && /^pursuit-\d+$/.test(item.id) && !cars.some(c => c !== car && c.id === item.id)) {
@@ -743,8 +753,8 @@ export function makeAction(scene, world, g) {
     }
     if (stars > 0) {
       for (const item of (Array.isArray(data.wanted) ? data.wanted : []).slice(0, 12)) {
-        if (!Number.isFinite(item.x) || !Number.isFinite(item.z) || !open(item.x, item.z)) continue;
-        const cop = person('cop', flat(item.x, item.z)); cop.hp = Math.max(1, Math.min(120, Number(item.hp) || 90)); cop.fib = !!item.fib;
+        if (!Number.isFinite(item.x) || !Number.isFinite(item.z) || !open(item.x, item.z, .55, item.y)) continue;
+        const cop = person('cop', flat(item.x, item.z, item.y)); cop.hp = Math.max(1, Math.min(120, Number(item.hp) || 90)); cop.fib = !!item.fib;
       }
       if (stars >= 4) makeHeli();
     }
