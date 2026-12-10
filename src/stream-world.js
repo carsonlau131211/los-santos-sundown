@@ -55,6 +55,18 @@ export function makeStreamWorld(scene, core) {
   materials.water=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.48,metalness:.12,flatShading:true});
   // A small ambient floor keeps the concrete underside legible even in Low.
   materials.span=new THREE.MeshStandardMaterial({color:'#c6c9bc',roughness:.9,emissive:'#8a9187',emissiveIntensity:.32});
+  // The mainland turnoff is visible from a normal car on the public road.
+  // The single sign texture is generated locally and reused across detail rebuilds.
+  let rampSignMap=null;
+  if(typeof document!=='undefined' && document.createElement){
+    const canvas=document.createElement('canvas');canvas.width=768;canvas.height=256;
+    const ctx=canvas.getContext?.('2d');
+    if(ctx){ctx.fillStyle='#13594e';ctx.fillRect(0,0,768,256);ctx.strokeStyle='#dfecdf';ctx.lineWidth=7;ctx.strokeRect(10,10,748,236);
+      ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='bold 69px sans-serif';ctx.fillText('跨海大橋',384,102);
+      ctx.font='bold 43px sans-serif';ctx.fillText('↗  上橋匝道',384,174);ctx.font='bold 23px sans-serif';ctx.fillText('PACIFIC BRIDGE  /  WEST',384,216);
+      rampSignMap=new THREE.CanvasTexture(canvas);rampSignMap.colorSpace=THREE.SRGBColorSpace;}
+  }
+  materials.rampGuide=new THREE.MeshBasicMaterial({color:rampSignMap?'#ffffff':'#13594e',map:rampSignMap});
   const dummy=new THREE.Object3D(),q=new THREE.Quaternion(),mat=new THREE.Matrix4();
   const ribbons=makeRoadRibbons(atlas.ROADS);
   const spanCache=new Map();
@@ -197,6 +209,8 @@ export function makeStreamWorld(scene, core) {
     const part=(material,x,y,z,w,h,d,rotation=null)=>{dummy.position.set(x,y,z);dummy.quaternion.copy(rotation||new THREE.Quaternion());dummy.scale.set(w,h,d);dummy.updateMatrix();
       if(!batches.has(material))batches.set(material,[]);batches.get(material).push(dummy.matrix.clone());};
     part('asphalt',x0+500,bridgeY-.45,bridgeZ,1000,.9,bridgeWidth);
+    // Real 90cm slab, not a tall wall: block underside penetration but preserve the sea below.
+    bridgeSolids.push({x:x0+500,z:bridgeZ,w:1000,d:bridgeWidth,y:bridgeY-.9,h:.9,type:'sea-bridge-deck'});
     for(const side of [-1,1]){part('concrete',x0+500,bridgeY+1,bridgeZ+side*(bridgeWidth/2-.3),1000,2,.6);
       bridgeSolids.push({x:x0+500,z:bridgeZ+side*(bridgeWidth/2-.3),w:1000,d:.6,y:bridgeY,h:2});
       part('white',x0+500,bridgeY+.035,bridgeZ+side*(bridgeWidth/2-1.2),1000,.06,.2);}
@@ -256,6 +270,12 @@ export function makeStreamWorld(scene, core) {
     };
     const box=(material,x,y,z,w,h,d,rotation)=>add('box',material,x,y,z,w,h,d,rotation);
     const addSolid=(x,z,w,d,y,h)=>solids.push({x,z,w,d,y,h});
+    const entry=atlas.SEA_BRIDGE_RAMP.entry,signX=entry.x-19,signZ=entry.z-36;
+    if(gridAt(signX)===ix && gridAt(signZ)===iz){
+      const y=groundAt(signX,signZ);
+      for(const shift of [-3.6,3.6]){box('metal',signX+shift,y+3,signZ,.24,6,.24);addSolid(signX+shift,signZ,.24,.24,y,6);}
+      box('rampGuide',signX,y+6.6,signZ,11,3.67,.23);addSolid(signX,signZ,11,.23,y+4.765,3.67);
+    }
     const vertices=yield* terrainJob(group,x0,z0,CHUNK_SIZE,detailed?50:125);
     const realLamps=new Set();
     const roadPositions=[],roadColors=[];
@@ -572,7 +592,7 @@ export function makeStreamWorld(scene, core) {
     life:life.info(),lod:{tiles:farRoot.children.length,meshes:farMeshes,step:312.5,extent:HALF_BOUND},bridge:{route:bridgeRoute,length:12000,sections:bridgeRoot.children.length},sharedFixtureGeometries:batchCache.size};}
   function dispose() {
     if(disposed)return;disposed=true;cancelJob();for(const key of [...chunks.keys()])unload(key);
-    life.dispose();
+    life.dispose();rampSignMap?.dispose();
     farRoot.traverse(o=>{if(o.isMesh)o.geometry.dispose();});bridgeRoot.traverse(o=>{if(o.isInstancedMesh)o.dispose();});for(const s of skylines)s.group.traverse(o=>{if(o.isInstancedMesh)o.dispose();});
     for(const g of batchCache.values())g.dispose();for(const g of Object.values(geometries))g.dispose();for(const m of Object.values(materials))m.dispose();scene.remove(root);saved.clear();
   }

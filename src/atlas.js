@@ -63,6 +63,7 @@ export const POIS = [
   {id:'fib',name:'FIB 聯邦調查局',x:540,z:162,kind:'fib'},
   {id:'sea-bridge-west',name:'跨海大橋海島端',...SEA_BRIDGE_ENDPOINTS.west,kind:'landmark'},
   {id:'sea-bridge-east',name:'跨海大橋大陸端',...SEA_BRIDGE_ENDPOINTS.east,kind:'landmark'},
+  {id:'sea-bridge-ramp',name:'跨海大橋上橋匝道',x:-3500,z:9250,kind:'landmark'},
   ...OUTLYING_SITES
 ];
 export const RUNWAYS = [
@@ -221,7 +222,45 @@ interstate('south-coast-interstate',[[-2800,4300],[-3500,7500],[-3500,10500],[-3
 interstate('outer-cross-country',[[23000,-1800],[22000,7500]]);
 // Both abutments are shore endpoints. Every interior metre is open seawater.
 path(SEA_BRIDGE_ROUTE,[p(-16800,10500,SEA_BRIDGE_HEIGHT),p(-4800,10500,SEA_BRIDGE_HEIGHT)],SEA_BRIDGE_WIDTH,'bridge',200);
-path('sea-bridge-mainland-approach',[p(-4800,10500,65),p(-3600,10500,65),p(-3500,10500)],28,'ramp');
+// ONE mainland approach replaces the old 65m plateau/Y69 highway junction.
+// Its real public-road entrance is Y42.34, with 100m of level ground lead-in.
+// Most of the approach is straight; one gentle upper bend aligns the final
+// 140m level crest with the bridge. Finish the climb BEFORE this level bend:
+// sloped miter corners otherwise twist the rendered ribbon above wheel Y.
+// Quintic vertical easing avoids slope steps at both ends. Ramp cut/fill is
+// shared by terrain, wheel support and navigation.
+const mainlandRampLine=[];
+const mainStart=p(-3500,9250),mainBend=p(-4350,10200),mainCrest=p(-4660,10500,65);
+const mainLength=Math.hypot(mainBend.x-mainStart.x,mainBend.z-mainStart.z);
+const mainStations=[0,100];
+for(let d=140;d<mainLength;d+=40)mainStations.push(d);
+mainStations.push(mainLength);
+for(const d of mainStations)mainlandRampLine.push({x:lerp(mainStart.x,mainBend.x,d/mainLength),z:lerp(mainStart.z,mainBend.z,d/mainLength)});
+const bendControl1={x:-4470,z:10200+120*950/850},bendControl2={x:-4500,z:10500};
+for(let i=1;i<=20;i++){
+  const t=i/20,u=1-t;
+  mainlandRampLine.push({x:u*u*u*mainBend.x+3*u*u*t*bendControl1.x+3*u*t*t*bendControl2.x+t*t*t*mainCrest.x,
+    z:u*u*u*mainBend.z+3*u*u*t*bendControl1.z+3*u*t*t*bendControl2.z+t*t*t*mainCrest.z});
+}
+let mainlandRampDistance=0;
+const mainlandRampStations=mainlandRampLine.map((q,i)=>{
+  if(i)mainlandRampDistance+=Math.hypot(q.x-mainlandRampLine[i-1].x,q.z-mainlandRampLine[i-1].z);
+  return {...q,d:mainlandRampDistance};
+});
+export const SEA_BRIDGE_RAMP=Object.freeze({route:'sea-bridge-mainland-approach',width:28,
+  entry:Object.freeze({...mainStart}),entryYaw:Math.atan2(mainBend.x-mainStart.x,mainBend.z-mainStart.z)+Math.PI,
+  leadIn:100,crest:Object.freeze({...mainCrest}),finish:SEA_BRIDGE_ENDPOINTS.east,
+  length:mainlandRampDistance+140});
+const mainlandRampPoints=mainlandRampStations.map(q=>{
+  const t=clamp((q.d-100)/(mainLength-100)),ease=t*t*t*(10+t*(-15+6*t));
+  return p(q.x,q.z,lerp(mainStart.y,SEA_BRIDGE_HEIGHT,ease));
+});
+mainlandRampPoints.push(p(-4800,10500,65));
+const mainlandRampSerial=serial;
+path(SEA_BRIDGE_RAMP.route,mainlandRampPoints,SEA_BRIDGE_RAMP.width,'ramp',40);
+// The replaced approach occupied eleven raw IDs. Do not renumber island roads
+// or unrelated saved traffic simply because this ramp uses finer stations.
+serial=mainlandRampSerial+11;
 path('sea-bridge-island-approach',[p(-16800,10500,65),p(-18000,10500,65),p(-19300,10500)],28,'ramp');
 interstate('island-lighthouse-road',[[-19300,10500],[-20500,10500]],18);
 interstate('island-coast-road',[[-19300,6500],[-19300,10500],[-19300,14500]],20);
@@ -300,6 +339,17 @@ function terrainSample(x,z,cell,summitHeight=SUMMIT_HEIGHT) {
     if(d2>(s.halfWidth+32)**2)continue;
     const w=1-smooth((Math.sqrt(d2)-s.halfWidth)/32);
     if(w>best){best=w;target=s.ay+t*s.dy;if(best===1)break;}
+  }
+  // At the level ramp mouth, the public highway's rising embankment overlaps
+  // the first few ramp metres. Cut only the ACTUAL ramp pavement there, not
+  // highway pavement under a distant ramp shoulder. The road tiers themselves
+  // stay intact in surfaceAt; old-save terrain must not inherit this new cut.
+  if(summitHeight===SUMMIT_HEIGHT && Math.hypot(x-mainStart.x,z-mainStart.z)<80){
+    for(const s of cell){if(s.route!==SEA_BRIDGE_RAMP.route)continue;
+      const t=clamp(((x-s.ax)*s.dx+(z-s.az)*s.dz)*s.invLen2),dx=x-s.ax-t*s.dx,dz=z-s.az-t*s.dz;
+      if(dx*dx+dz*dz>s.halfWidth*s.halfWidth)continue;
+      target=Math.min(lerp(h,target,best),s.ay+t*s.dy);best=1;
+    }
   }
   let repair=0;
   if(summitHeight===SUMMIT_HEIGHT && Math.hypot(x-2400,z+4950)>2200){
