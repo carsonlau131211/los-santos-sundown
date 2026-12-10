@@ -6,6 +6,10 @@
 
 `index.html` 就是整款遊戲。Three.js、向量封面、人物肖像、字體、音效合成器和場景程式都嵌在檔內；沒有 CDN、遠端素材或後端帳號。下載後可直接在支援 **WebGL 2** 的桌面瀏覽器開啟。手機建議使用系統瀏覽器橫向遊玩。若 App 預覽不執行 JavaScript，請使用線上版。
 
+**1.3.4 沿路街景：** 按 **M → 出生區商店街**，就能導航到麥可出生地旁的麵包店。市中心添了唱片行和公寓，也翻新了餐館、書店和裁縫店的門面。城外道路可看到海濱旅館、好麥塢山區住宅、沙漠公路的維修棚，以及機場外圍的物流廠房。新建物有碰撞，沿用現有的存檔；本次新增的是建築外觀，未加入店內空間。
+
+同位置實機對照：商店街[更新前](tests/evidence/1.3.4/city-before.png)／[更新後](tests/evidence/1.3.4/city-after.png)，海濱公路[更新前](tests/evidence/1.3.4/coast-before.png)／[更新後](tests/evidence/1.3.4/coast-after.png)。跑車[沿出生街前進約 67 公尺](tests/evidence/1.3.4/street-drive.png)，車況維持 100%。[測試紀錄](tests/evidence/1.3.4/checks.json)也包含上橋、走橋下及斷網開圖導航的結果。
+
 **1.3.3 出生區高架：** 按 **M → 出生區高架匝道**，跟著 GPS 開到改車王旁的[藍色路牌](tests/evidence/1.3.3/entrance.png)。直行上坡，到平臺後向左或向右轉入橋面。對照麥可出生街[修補前](tests/evidence/1.3.3/street-before.png)與[修補後](tests/evidence/1.3.3/street-after.png)的同一段路，原本遮住整輛車的柏油已移除。
 
 **1.3.2 跨海大橋：** 按 **M**，在「目的地／快速選取」選 **跨海大橋上橋匝道**。沿 GPS 抵達南岸公路的綠色路牌後，駛入匝道，順著車道就會接上跨海大橋，不需要跳車或傳送。[實駕到達橋面的畫面](tests/evidence/1.3.2/deck-end.png)。

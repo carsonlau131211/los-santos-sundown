@@ -253,6 +253,14 @@ export function makeMotion(scene, camera, world, g) {
     // A failed local search must not teleport a remote save to the coast.
     return p.copy(base);
   }
+  // An older save may have used a formerly empty lot as a parking spot.
+  // Do not re-ground legitimate decks, aircraft, or unrelated off-road saves.
+  function clearNewFrontage(p,vehicle=null) {
+    if (!expedition || !world.querySolids || vehicle && (isAir(vehicle)||vehicle.type==='boat') || Math.abs(p.y-ground(p.x,p.z))>1.5) return p;
+    const r=vehicle?1.35:.4,h=vehicle?1.75:1.85;
+    const inside=world.querySolids(p.x,p.z,r).some(b=>b.roadsideBuilding && Math.abs(p.x-b.x)<b.w/2+r && Math.abs(p.z-b.z)<b.d/2+r && p.y+h>b.y+.025 && p.y<b.y+b.h-.025);
+    return inside?safePosition(p,r,h):p;
+  }
   function atDock(v) {
     return expedition && v.type==='boat' && v.station && Math.abs(v.speed)<5 &&
       Math.hypot(v.pos.x-v.home.x,v.pos.z-v.home.z)<18;
@@ -320,7 +328,9 @@ export function makeMotion(scene, camera, world, g) {
     const h = heroes[active]; g.vehicle = h.vehicle;
     g.pos.copy(h.vehicle ? h.vehicle.pos : h.pos); yaw = h.yaw; pitch = h.pitch;
     currentSpeed = h.vehicle ? h.vehicle.speed : 0; lookIdle = 0;
-    loadAt(g.pos); streamTraffic(true);
+    loadAt(g.pos);
+    if (!h.parachute && h.falling<=.1) {clearNewFrontage(g.pos,h.vehicle);h.pos.copy(g.pos);if(h.vehicle)h.vehicle.pos.copy(g.pos);}
+    streamTraffic(true);
     transition = { elapsed: 0, start, oldPos, destination: g.pos.clone() };
   }
   function walk(dt, input) {
@@ -597,7 +607,7 @@ export function makeMotion(scene, camera, world, g) {
     }
     p.x=clamp(p.x,-bound+.4,bound-.4); p.z=clamp(p.z,-bound+.4,bound-.4);
     p.y=clamp(p.y,-1000,ceiling);
-    return p;
+    return flying?p:clearNewFrontage(p,vehicle);
   }
   function restore(data, worldRelease) {
     if (!data || typeof data !== 'object') return false;

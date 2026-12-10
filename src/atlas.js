@@ -45,6 +45,7 @@ export const ZONES = [
 ];
 export const POIS = [
   {id:'spawn-flyover-ramp',name:'出生區高架匝道',x:54,z:68,y:.18,kind:'landmark'},
+  {id:'downtown-shopfronts',name:'出生區商店街',x:-5.4,z:39,y:.18,kind:'landmark'},
   {id:'bank',name:'太平洋銀行',x:9,z:-22,kind:'bank'},
   {id:'store',name:'武裝國度槍店',x:-57,z:28,kind:'store'},
   {id:'garage',name:'洛聖都改車王',x:57,z:71,kind:'garage'},

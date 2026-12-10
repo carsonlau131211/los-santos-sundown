@@ -5,6 +5,7 @@ import { groundAt, surfaceAt, isWater, regionAt } from './atlas.js';
 import * as atlas from './atlas.js';
 import { makeLandmarks } from './landmarks.js';
 import { COVE, COVE_RAMP, COVE_RAMP_POINTS, COVE_RAIL_SPANS, COVE_SOLIDS, coveSurfaceAt } from './cove-ramp.js';
+import { makeCityFrontages } from './city-frontages.js';
 
 /** Procedural Pacific-city scenery. All positions use Y-up, and ground is Y=0.
  * No lights, cameras, vehicles, characters or external assets are created here.
@@ -539,6 +540,9 @@ function makeCoreWorld(scene) {
     sign('COAST HWY',-117,4,-100,10,1.1,'teal'); line('metal',[-122,0,-100],[-122,5,-100],0.065);
   });
   street.finalize();
+  // Run after every original random draw. These hand-authored buildings join
+  // the existing GPU batches, but NOT the exact 104-object legacy inventory.
+  const cityFrontages=makeCityFrontages({box,add,font});
 
   // One GPU instanced batch per geometry/material/shadow state. Thousands of details, few draws.
   for (const [key, batch] of batches) {
@@ -562,6 +566,7 @@ function makeCoreWorld(scene) {
   update(0,0,24);
   return {
     solids, update, roads, markers, street, bounds: 360,
+    citySolids:cityFrontages.solids,cityFrontageDiagnostics:cityFrontages.diagnostics,
     dispose(){
       street.dispose();const gs=new Set(Object.values(geometries)),ms=new Set(Object.values(materials));
       root.traverse(o=>{if(o.isMesh){gs.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material])ms.add(m);if(o.isInstancedMesh)o.dispose();}});
@@ -591,7 +596,9 @@ export function makeWorld(scene) {
     dispose(){stream.dispose();landmarks?.dispose?.();core.dispose();}
   };
   landmarks=makeLandmarks(scene,world);
-  const civicSolids=[...(landmarks?.solids||[]),...COVE_SOLIDS];
+  // Stream query's bounded XZ filter also feeds pedestrians/traffic, camera
+  // occlusion and motion's live collision path; decorations cannot be driven through.
+  const civicSolids=[...(landmarks?.solids||[]),...COVE_SOLIDS,...core.citySolids];
   stream.setLandmarkSolids(()=>civicSolids);
   world.landmarkDiagnostics=()=>landmarks?.diagnostics?.()||{};
   world.ensureAt(0,24);

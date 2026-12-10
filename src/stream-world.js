@@ -1,10 +1,11 @@
 import * as THREE from 'three';
-import { groundAt, surfaceAt, isWater, regionAt, roadsIn, POIS, ZONES } from './atlas.js';
+import { groundAt, surfaceAt, isWater, regionAt, roadsIn, POIS } from './atlas.js';
 import * as atlas from './atlas.js';
 import { createStreetPhysics } from './street-physics.js';
 import { makeStreamLife, planChunkLife } from './stream-life.js';
 import { makeRoadRibbons, clipToRect, subtractPolygon, triangulate, cutTerrainJob } from './road-mesh.js';
 import { planGradeSpans, splitSpanPolygon, safeSpanFooting, SPAN_DEPTH } from './grade-span.js';
+import { planRoadsideDistricts, roadsideParts, roadsidePartWorld, overlapsRoadside } from './roadside-districts.js';
 
 export const CHUNK_SIZE = atlas.CHUNK_METRES || 1000;
 export const STREAM_MAX = 121;
@@ -47,7 +48,7 @@ export function makeStreamWorld(scene, core) {
   const chunks=new Map(),saved=new Map(),batchCache=new Map(),activeChunks=new Set();
   const geometries={box:new THREE.BoxGeometry(1,1,1),cylinder:new THREE.CylinderGeometry(1,1,1,6),cone:new THREE.ConeGeometry(1,1,7)};
   const materials={};
-  for(const [name,color] of Object.entries({asphalt:'#35424a',concrete:'#a0a397',white:'#e7debd',yellow:'#e9b64c',metal:'#344b51',lamp:'#ffd49a',red:'#bc6252',cream:'#d1c3a0',roof:'#526d71',glass:'#416b70',trunk:'#746046',leaf:'#3f7658',pine:'#385f55',sand:'#c9ac79',rock:'#858574'})) {
+  for(const [name,color] of Object.entries({asphalt:'#35424a',concrete:'#a0a397',white:'#e7debd',yellow:'#e9b64c',metal:'#344b51',lamp:'#ffd49a',red:'#bc6252',cream:'#d1c3a0',roof:'#526d71',glass:'#416b70',trunk:'#746046',leaf:'#3f7658',pine:'#385f55',sand:'#c9ac79',rock:'#858574',coral:'#e59d8d',mint:'#99c5b2',butter:'#ead6a0',warehouse:'#9baeb4'})) {
     materials[name]=new THREE.MeshStandardMaterial({color,roughness:.84});
   }
   materials.lamp.emissive.set('#ffd49a');materials.lamp.emissiveIntensity=.9;
@@ -242,16 +243,7 @@ export function makeStreamWorld(scene, core) {
       const k=keyOf(bx,bz);if(!bridgeGrid.has(k))bridgeGrid.set(k,[]);bridgeGrid.get(k).push(s);
     }
   const skylines=[];
-  for(const zone of ZONES) {
-    if(/desert|chiliad|mount/.test(zone.id))continue;
-    const group=new THREE.Group();group.name=`Distant skyline / ${zone.id}`;root.add(group);
-    const mesh=new THREE.InstancedMesh(geometries.box,materials.roof,20);
-    for(let i=0;i<20;i++) {
-      const x=zone.x+(hash(i,17)-.5)*700,z=zone.z+(hash(i,23)-.5)*500,h=zone.id==='downtown'?20+hash(i,3)*65:9+hash(i,3)*22;
-      dummy.position.set(x,groundAt(x,z)+h/2,z);dummy.rotation.set(0,0,0);dummy.scale.set(14+hash(i,4)*20,h,15+hash(i,5)*18);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);
-    }
-    mesh.computeBoundingSphere();mesh.frustumCulled=true;mesh.castShadow=false;mesh.receiveShadow=false;group.add(mesh);skylines.push({group,x:zone.x,z:zone.z});
-  }
+  // Real resident frontages replace the former disconnected random skyline boxes.
   function parts(kind) {
     const result=[];
     const add=(material,x,y,z,w,h,d,shadow=true)=>{dummy.position.set(x,y,z);dummy.rotation.set(0,0,0);dummy.scale.set(w,h,d);dummy.updateMatrix();result.push({kind:'box',material,shadow,matrix:dummy.matrix.clone()});};
@@ -290,6 +282,10 @@ export function makeStreamWorld(scene, core) {
       addSolid(x,z,4.8,.14,y+3.1,1.6);
     }
     const vertices=yield* terrainJob(group,x0,z0,CHUNK_SIZE,detailed?50:125);
+    // Include neighbour-owned envelopes for trees and detachable fixtures too.
+    const roadsideHalo=planRoadsideDistricts({x0:x0-100,z0:z0-100,size:CHUNK_SIZE+200,obstacles:[...core.solids,...(landmarkSolids()||[])]});
+    const roadside=roadsideHalo.filter(b=>b.x>=x0&&b.x<x0+CHUNK_SIZE&&b.z>=z0&&b.z<z0+CHUNK_SIZE);
+    const frontageOccupied=(x,z,w=5,d=w)=>roadsideHalo.some(b=>overlapsRoadside(b,{x,z,w,d},2));
     const realLamps=new Set();
     const roadPositions=[],roadColors=[];
     const roadPush=(points,color)=>{for(const p of points){roadPositions.push(...p);roadColors.push(color.r,color.g,color.b);}};
@@ -392,7 +388,7 @@ export function makeStreamWorld(scene, core) {
         // No ground-planted lamp/hydrant props on a suspended roadside slope.
         if(spans.some(([a,b])=>t>=a&&t<=b))continue;
         if(fx<x0||fx>=x0+CHUNK_SIZE||fz<z0||fz>=z0+CHUNK_SIZE||fixtureLegacy(fx,fz)||fixtureCount>=96)continue;
-        if(summitCorridor(fx,fz,3))continue;
+        if(summitCorridor(fx,fz,3)||frontageOccupied(fx,fz))continue;
         const gy=deckKind(r)?y:surfaceAt(fx,fz,y+1);
         if(isWater(fx,fz)&&!deckKind(r))continue;
         street.register('atlas/streetlight','streetlight',fx,gy,fz,designs.streetlight);fixtureCount++;
@@ -413,30 +409,37 @@ export function makeStreamWorld(scene, core) {
       const mesh=new THREE.Mesh(g,materials.span);mesh.name=`chunk/${key}/constructed grade spans`;mesh.userData.streamOwnedGeometry=true;mesh.userData.gradeSpan=true;
       mesh.frustumCulled=true;mesh.castShadow=detailed;mesh.receiveShadow=detailed;group.add(mesh);
     }
-    // Sparse collision-backed district lots; clear all road corridors and landmark approaches.
+    // Both LODs share physical shells, foundations, roofs and awnings. Detail
+    // adds only trim. One cell buffer batches roads and all district architecture.
+    for(const lot of roadside){
+      yield;
+      const rotation=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.atan2(lot.nx,lot.nz));
+      for(const p of roadsideParts(lot,detailed)){
+        const part=roadsidePartWorld(lot,p);
+        box(p.material,part.x,p.y,part.z,p.w,p.h,p.d,rotation);
+        if(p.solid)solids.push({...part,y:p.y-p.h/2,roadsideBuilding:true,type:'roadside-building',id:lot.id,region:lot.region});
+      }
+    }
+    // Retain wilderness vegetation, but reserve its entire canopy, including
+    // neighbour-owned frontages. The old random grid buildings are gone.
     const pois=Array.isArray(POIS)?POIS:Object.values(POIS||{});
     for(let gx=Math.floor(x0/160);gx<Math.ceil((x0+CHUNK_SIZE)/160);gx++)for(let gz=Math.floor(z0/160);gz<Math.ceil((z0+CHUNK_SIZE)/160);gz++) {
       yield;
       const x=gx*160+36+hash(gx,gz)*70,z=gz*160+36+hash(gx,gz,1)*70;
       if(x<x0||x>=x0+CHUNK_SIZE||z<z0||z>=z0+CHUNK_SIZE||fixtureLegacy(x,z)||isWater(x,z))continue;
-      if((landmarkSolids()||[]).some(s=>Math.abs(x-s.x)<s.w/2+26&&Math.abs(z-s.z)<s.d/2+26))continue;
-      if(summitCorridor(x,z,16))continue;
-      const id=regionAt(x,z)?.id||'',y=groundAt(x,z),near=rs.reduce((m,r)=>Math.min(m,projection(r,x,z).d-(r.width||12)/2),Infinity);
-      if(near<19||pois.some(p=>Number.isFinite(p.x)&&Math.hypot(x-p.x,z-p.z)<170))continue;
-      const u=hash(gx,gz,2),urban=/downtown|city|hills|beach|airport/.test(id);
-      if(urban&&near<125&&u<.64&&y<180) {
-        const w=12+hash(gx,gz,3)*12,d=12+hash(gx,gz,4)*12,h=/downtown/.test(id)?12+hash(gx,gz,5)*65:6+hash(gx,gz,5)*12;
-        const samples=[groundAt(x-w/2,z),groundAt(x+w/2,z),groundAt(x,z-d/2),groundAt(x,z+d/2)];
-        if(Math.max(...samples)-Math.min(...samples)>3)continue;
-        box('cream',x,y+h/2,z,w,h,d);box('roof',x,y+h+.25,z,w+.8,.5,d+.8);addSolid(x,z,w,d,y,h+.5);
-        for(const s of [-1,1])box('glass',x,y+h*.58,z+s*(d/2+.04),w-2,Math.max(1,h*.3),.08);
-      } else if(u<(/desert/.test(id)?.10:.65)&&y<690) {
-        const h=5+hash(gx,gz,6)*11;add('cylinder','trunk',x,y+h*.35,z,.3,h*.7,.3);
+      const id=regionAt(x,z)?.id||'',y=groundAt(x,z),u=hash(gx,gz,2),h=5+hash(gx,gz,6)*11;
+      const envelope={x,z,w:h*.6,d:h*.6};
+      if(frontageOccupied(x,z,envelope.w)||summitCorridor(x,z,16))continue;
+      if((landmarkSolids()||[]).some(s=>overlapsRoadside(s,envelope,6)))continue;
+      if(pois.some(p=>Number.isFinite(p.x)&&Math.hypot(x-p.x,z-p.z)<170))continue;
+      if(roadsIn(x-h,z-h,x+h,z+h).some(r=>projection(r,x,z).d<(r.width||12)/2+h*.3+4))continue;
+      if(u<(/desert/.test(id)?.10:.65)&&y<690){
+        add('cylinder','trunk',x,y+h*.35,z,.3,h*.7,.3);
         add('cone',/chiliad|hills/.test(id)?'pine':'leaf',x,y+h*.75,z,h*.27,h*.85,h*.27);addSolid(x,z,.6,.6,y,h*.7);
       }
     }
     const lifePlan=planChunkLife({key,ix,iz,x0,z0,size:CHUNK_SIZE,roads:rs,solids});
-    lifePlan.lamps=lifePlan.lamps.filter(lamp=>lamp.y-groundAt(lamp.x,lamp.z)<=1||!rs.some(r=>{
+    lifePlan.lamps=lifePlan.lamps.filter(lamp=>!frontageOccupied(lamp.x,lamp.z)).filter(lamp=>lamp.y-groundAt(lamp.x,lamp.z)<=1||!rs.some(r=>{
       const spans=spansFor(r);if(!spans.length)return false;
       const dx=r.bx-r.ax,dz=r.bz-r.az,t=((lamp.x-r.ax)*dx+(lamp.z-r.az)*dz)/(dx*dx+dz*dz);
       return projection(r,lamp.x,lamp.z).d<(r.width||12)/2+3&&spans.some(([a,b])=>t>=a&&t<=b);
@@ -474,7 +477,7 @@ export function makeStreamWorld(scene, core) {
     if(chunks.has(key))unload(key);
     const snapshot=saved.get(key);if(snapshot&&detailed){street.restoreState(snapshot.state,clock-snapshot.time);saved.delete(key);}
     group.visible=true;
-    const chunk={key,ix,iz,group,solids,solidGrid,street,vertices,roadSegments,fixtureCount,detailed};chunks.set(key,chunk);builds++;
+    const chunk={key,ix,iz,group,solids,solidGrid,street,vertices,roadSegments,fixtureCount,detailed,roadside};chunks.set(key,chunk);builds++;
     setFarResident(key,true);
     life.add(lifePlan,detailed);
     if(street.hasActive())activeChunks.add(chunk);
@@ -602,6 +605,7 @@ export function makeStreamWorld(scene, core) {
     target:target.length,detailPending:detailPending.length,detailed:[...chunks.values()].filter(c=>c.detailed).length,
     bounds:{minX:-HALF_BOUND,maxX:HALF_BOUND,minZ:-HALF_BOUND,maxZ:HALF_BOUND},lastJobMs,maxJobMs,loaded:chunks.size,loadedCount:chunks.size,keys:[...chunks.keys()],max:STREAM_MAX,center:{...center},focus:{...focus},builds,evictions,
     localFixtures:stats.localFixtures,cachedChunks:saved.size,activeFixtureChunks:activeChunks.size,pending:pending.length+(currentJob&&!chunks.has(currentJob.key)?1:0),building:currentJob?{key:currentJob.key,detail:!!currentJob.detail}:null,terrainVertices:stats.terrainVertices,roadSegments:stats.roadSegments,
+    roadside:{buildings:[...chunks.values()].reduce((n,c)=>n+c.roadside.length,0),regions:[...new Set([...chunks.values()].flatMap(c=>c.roadside.map(b=>b.region)))],batched:true},
     life:life.info(),lod:{tiles:farRoot.children.length,meshes:farMeshes,step:312.5,extent:HALF_BOUND},bridge:{route:bridgeRoute,length:12000,sections:bridgeRoot.children.length},sharedFixtureGeometries:batchCache.size};}
   function dispose() {
     if(disposed)return;disposed=true;cancelJob();for(const key of [...chunks.keys()])unload(key);

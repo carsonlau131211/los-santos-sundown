@@ -1,0 +1,114 @@
+{
+  "version": "1.3.4",
+  "baselineSHA256": "7c545b27df1b685ed63858497f45d6efe63cb6d683e85a821a045ab2d2973ceb",
+  "releaseSHA256": "fd3a83fa4dc00d698133c20c77ef0d438de8b292c5832ac379c5f13270e6370a",
+  "suite": {
+    "command": "NAV_BROWSER=1 LAP_CHECK=1 npm test",
+    "passed": 153,
+    "skipped": 0
+  },
+  "renderer": "Chromium ANGLE SwiftShader (software)",
+  "graphicsPreset": "low",
+  "frontages": {
+    "passed": 30,
+    "method": "Genuine Playwright Chromium, ANGLE SwiftShader; original ordinary sports-car save schema staged offline via browser-road-clipping.stage then normal reload/Launch. Trusted keyboard W only during drive. Read-only diagnostics and pass-through WebGL camera observation; no runtime teleport, timers, clock, random, or scene modifications. External network requests blocked.",
+    "scope": "Telemetry-exposed architectural solids, center plus 0.85m clearance and interpolated segment checks; streamed solids not exposed by diagnostics cannot be geometrically certified. Hull/HP/support monitored for all observed samples.",
+    "checks": [
+      "city scene supplied",
+      "outer road scene supplied",
+      "50m controlled drive supplied",
+      "baseline first-block-new-shop staged road pose",
+      "baseline first-block-new-shop supported healthy road",
+      "baseline outer-beach staged road pose",
+      "baseline outer-beach supported healthy road",
+      "baseline city-forward-road-drive staged road pose",
+      "baseline city-forward-road-drive supported healthy road",
+      "baseline immutable document",
+      "baseline no errors or external dependencies",
+      "baseline healthy WebGL",
+      "identical original save seed",
+      "candidate first-block-new-shop staged road pose",
+      "candidate first-block-new-shop supported healthy road",
+      "first-block-new-shop same camera before/after",
+      "first-block-new-shop identical staged save",
+      "candidate outer-beach staged road pose",
+      "candidate outer-beach supported healthy road",
+      "outer-beach same camera before/after",
+      "outer-beach identical staged save",
+      "candidate city-forward-road-drive staged road pose",
+      "candidate city-forward-road-drive supported healthy road",
+      "city-forward-road-drive same camera before/after",
+      "city-forward-road-drive identical staged save",
+      "candidate city-forward-road-drive trusted 50m+ W drive",
+      "candidate city-forward-road-drive drive supported no damage penetration or discontinuity",
+      "candidate immutable document",
+      "candidate no errors or external dependencies",
+      "candidate healthy WebGL"
+    ],
+    "driveMeters": 66.79,
+    "finalCarHull": 100,
+    "observedPenetrations": 0,
+    "shots": {
+      "city-before.png": "0ee0a9f2718d30d5de2a4c643a80dc1b1e8616f855a5d3e90c3504936231788d",
+      "coast-before.png": "1a4a71cfa7164ec62162860d0ee1ba3f46822f1aede35012e3c06bfa3424d9df",
+      "city-after.png": "f08508f551d3d3d041359cdcd8fb9bd96e11899543f4ff2de63c6f3f2f7676cf",
+      "coast-after.png": "b7f2be590140960c73249768aeec018392b55397166078433078a586828a16bd",
+      "street-drive.png": "3f38eb9d28e8d05c22c3aa4b2b4fabec27a93ac3426375a0ed210242703c2e70"
+    }
+  },
+  "previousFlyover": {
+    "passed": 17,
+    "checks": [
+      "true small downtown bridge route",
+      "ground lead in before whole ramp",
+      "ramp normal car on ground",
+      "ramp continuous supported motion",
+      "ramp healthy hull no teleport or vehicle loss",
+      "ramp trusted keys",
+      "ramp no context loss",
+      "whole ramp plus true old deck 25-40m",
+      "all ramp parts and landing crossed",
+      "underpass normal car on ground",
+      "underpass continuous supported motion",
+      "underpass healthy hull no teleport or vehicle loss",
+      "underpass trusted keys",
+      "underpass no context loss",
+      "ground street crosses upper footprint without pop up",
+      "immutable frozen document",
+      "no browser errors"
+    ],
+    "deck": {
+      "final": [
+        96.54090077757985,
+        12.775,
+        198.13615293377566
+      ],
+      "oldDeckMetersEastOfLandingX66": 30.54090077757985
+    },
+    "underpass": {
+      "minY": 0.18,
+      "maxY": 0.18,
+      "minSupportGap": 0.0,
+      "maxSupportGap": 0.0,
+      "maxFrameDisplacement": 3.5687486080939834,
+      "maxFrameVerticalStep": 0.0,
+      "minHull": 100,
+      "finalHull": 100
+    }
+  },
+  "offline": {
+    "externalRequests": [],
+    "errors": [],
+    "gps": {
+      "selected": {
+        "id": "downtown-shopfronts",
+        "name": "出生區商店街",
+        "x": -5.4,
+        "z": 39
+      },
+      "routeLength": 20.4,
+      "routePoints": 4,
+      "meshVertices": 48
+    }
+  }
+}

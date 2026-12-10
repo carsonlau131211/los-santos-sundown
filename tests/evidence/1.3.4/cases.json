@@ -1,0 +1,69 @@
+[
+  {
+    "id": "first-block-new-shop",
+    "x": 0,
+    "y": 0.18,
+    "z": 50,
+    "yaw": 0.7,
+    "note": "Actual LARK BAKERY at -16,39, footprint12x7. Farther angled view avoids the preserved palm trunk masking the K in close frontal views.",
+    "name": "first-block-new-shop",
+    "pos": [
+      0.0,
+      0.18,
+      50.0
+    ],
+    "district": "city",
+    "vehicle": "v0",
+    "pitch": 0.035,
+    "driveMeters": 0
+  },
+  {
+    "id": "frontage/beach-street-1/10/-1",
+    "region": "beach",
+    "x": -4624,
+    "y": 2.1799999999999997,
+    "z": 900,
+    "yaw": 4.02756773444209,
+    "heading": 4.02756773444209,
+    "target": {
+      "x": -4594,
+      "y": 6.3,
+      "z": 924.5
+    },
+    "road": {
+      "x": -4594,
+      "z": 900,
+      "route": "beach-street-1"
+    },
+    "building": {
+      "x": -4594,
+      "z": 924.5
+    },
+    "collisionVerified": true,
+    "name": "outer-beach",
+    "pos": [
+      -4624.0,
+      2.1799999999999997,
+      900.0
+    ],
+    "district": "beach",
+    "pitch": 0.035,
+    "driveMeters": 0,
+    "note": "Pastel shop / motel cluster with projecting awnings; oblique roadway showcase.",
+    "vehicle": "v0"
+  },
+  {
+    "name": "city-forward-road-drive",
+    "pos": [
+      2.5,
+      0.18,
+      24
+    ],
+    "yaw": 3.141592653589793,
+    "pitch": 0.035,
+    "district": "city",
+    "vehicle": "v0",
+    "driveMeters": 60,
+    "note": "Ordinary original spawn street lane, W south past bakery and toward new southern frontage. Side-facing showcase poses are not used as drive headings."
+  }
+]
