@@ -16,6 +16,29 @@ import { makeLandmarks } from './landmarks.js';
  * diagnostics exposes fixture poses, physical properties, counters and timed break/reset events.
  * Building-attached signs, architectural solids and unrelated environmental furniture stay static.
  */
+// Rendering and support share the same dimensions; under-deck traffic keeps its own floor.
+const COVE = Object.freeze({x:100,z:202,length:430,width:14,beamWidth:16,deckY:12.775,baseY:11.35});
+const COVE_SOLIDS=Object.freeze([
+  {x:COVE.x,z:COVE.z,w:COVE.length,d:COVE.beamWidth,y:COVE.baseY,h:12.65-COVE.baseY,type:'cove-soffit'},
+  ...[-1,1].map(side=>({x:COVE.x,z:COVE.z+side*8,w:COVE.length,d:.5,y:12.675,h:1.325,type:'cove-rail'}))
+]);
+function outsideJunctions(min,max,crossings,draw){
+  let edge=min;for(const c of crossings){const left=c-6.55,right=c+6.55;if(right<min||left>max)continue;if(left>edge)draw((edge+left)/2,left-edge);edge=Math.max(edge,right);}if(max>edge)draw((edge+max)/2,max-edge);
+}
+// Keep decorative scenery in the old city, but never across a live approach road.
+// Use a bounding circle so corners of box meshes and faceted hill shoulders also clear the lane.
+function scenerySite(x,z,radius) {
+  const clear=(cx,cz)=>!atlas.roadsIn(cx-radius,cz-radius,cx+radius,cz+radius).some(s=>{
+    const t=Math.max(0,Math.min(1,((cx-s.ax)*s.dx+(cz-s.az)*s.dz)*s.invLen2));
+    return Math.hypot(cx-s.ax-t*s.dx,cz-s.az-t*s.dz)<radius+s.width/2+3;
+  }) && !(Math.abs(cx-COVE.x)<COVE.length/2+radius && Math.abs(cz-COVE.z)<COVE.beamWidth/2+radius);
+  if(clear(x,z))return [x,z];
+  for(let distance=12;distance<=288;distance+=12)for(let k=0;k<16;k++){
+    const a=k*Math.PI/8,px=x+distance*Math.cos(a),pz=z+distance*Math.sin(a);
+    if(px>-127 && (z>=0 || pz< -235) && clear(px,pz))return [px,pz];
+  }
+  return null;
+}
 function makeCoreWorld(scene) {
   const root = new THREE.Group();
   root.name = 'PALM COAST / procedural world';
@@ -187,13 +210,13 @@ function makeCoreWorld(scene) {
     const north = x > 125 ? -125 : -222, length = 420 - north;
     box('sidewalk', x, 0.01, (north + 420) / 2, 20, 0.18, length, false);
     box('asphalt', x, 0.105, (north + 420) / 2, 12, 0.045, length, false);
-    for (const side of [-1, 1]) box('curb', x + side * 6.3, 0.16, (north + 420) / 2, 0.35, 0.17, length, false);
+    for (const side of [-1, 1]) outsideJunctions(north,420,roads.zs,(z,len)=>box('curb',x+side*6.3,.16,z,.35,.17,len,false));
     for (let z = north + 5; z < 356; z += 12) if (!roads.zs.some(r => Math.abs(r - z) < 11)) box('yellow', x, 0.14, z, 0.17, 0.025, 5, false);
   }
   for (const z of roads.zs) {
     box('sidewalk', 109, 0.015, z, 478, 0.18, 20, false);
     box('asphalt', 109, 0.13, z, 478, 0.04, 12, false);
-    for (const side of [-1, 1]) box('curb', 109, 0.17, z + side * 6.3, 478, 0.15, 0.35, false);
+    for (const side of [-1, 1]) outsideJunctions(-130,348,roads.xs,(x,len)=>box('curb',x,.17,z+side*6.3,len,.15,.35,false));
     for (let x = -123; x < 348; x += 12) if (!roads.xs.some(r => Math.abs(r - x) < 10)) box('yellow', x, 0.16, z, 5, 0.025, 0.17, false);
   }
   for (const x of roads.xs) for (const z of roads.zs) {
@@ -438,11 +461,12 @@ function makeCoreWorld(scene) {
   }
 
   // A scenic elevated arterial: columns collide, its suspended deck does not block the ground.
-  box('concrete',100,12,202,430,1.3,16);
-  box('asphalt',100,12.7,202,430,0.15,14);
+  box('concrete',COVE.x,12,COVE.z,COVE.length,1.3,COVE.beamWidth);
+  box('asphalt',COVE.x,COVE.deckY-.075,COVE.z,COVE.length,.15,COVE.width);
   for (const z of [194,210]) { box('cream',100,13.3,z,430,1.25,0.5); box('yellow',100,13.97,z,430,0.06,0.15,false); }
   for (let x = -105; x <= 310; x += 36) {
-    block('concrete',x,202,3.5,6,11.4); box('concrete',x,10.9,202,8,1.4,11);
+    const cross=roads.xs.find(c=>Math.abs(c-x)<10), pierX=cross===undefined?x:cross+(x<cross?-11:11);
+    block('concrete',pierX,COVE.z,3.5,6,11.4); box('concrete',pierX,10.9,COVE.z,8,1.4,11);
     box('yellow',x,12.82,202,8,0.025,0.18,false);
   }
   fixture('highwaySign', 'streetSign', -6, 211, () => {
@@ -453,19 +477,23 @@ function makeCoreWorld(scene) {
   // Cinematic outskirts: faceted hills, an original hillside sign and a distant hazy city.
   for (let i = 0; i < 22; i++) {
     const x = -135 + i*24, z = -298 - rand()*45, h = 22+rand()*57;
-    add('sphere',i%3?'hill':'hillLight',x,h*0.1-6,z,30+rand()*24,h,36+rand()*23);
+    const rx=30+rand()*24,rz=36+rand()*23,p=scenerySite(x,z,Math.max(rx,rz));
+    if(p)add('sphere',i%3?'hill':'hillLight',p[0],h*.1-6,p[1],rx,h,rz);
   }
   for (let i = 0; i < 18; i++) {
     const x = 285 + rand()*65, z = 205+rand()*145;
-    add('sphere',i%2?'hill':'hillLight',x,3,z,28+rand()*30,12+rand()*25,30+rand()*30);
+    const rx=28+rand()*30,h=12+rand()*25,rz=30+rand()*30,p=scenerySite(x,z,Math.max(rx,rz));
+    if(p)add('sphere',i%2?'hill':'hillLight',p[0],3,p[1],rx,h,rz);
   }
   // Letters sit in front of the northern ridge and can be read from downtown.
   text('SUNCREST',18,44,-276,11,'white');
   for (let x = -20; x <= 58; x += 9) line('metal',[x,28,-277],[x,49,-277],0.18);
   for (let i = 0; i < 26; i++) {
     const x = -110+i*17, z = -374-rand()*35, h = 22+rand()*58;
-    box(i%2?'distant':'far',x,h/2-3,z,10+rand()*10,h,12+rand()*10,false);
-    if (i%4 === 0) box('distant',x,h+2,z,2,10,2,false);
+    const w=10+rand()*10,d=12+rand()*10,p=scenerySite(x,z,Math.hypot(w,d)/2);
+    if(!p)continue;
+    box(i%2?'distant':'far',p[0],h/2-3,p[1],w,h,d,false);
+    if (i%4 === 0) box('distant',p[0],h+2,p[1],2,10,2,false);
   }
   add('sphere','sun',-291,95,-370,25,25,5,0,0,0,false);
   // Street-level place names and an art-deco coastal hotel at the western entrance.
@@ -521,7 +549,13 @@ export function makeWorld(scene) {
   let landmarks=null,time=0;
   const world={...core,bounds:atlas.HALF_BOUND||25000,groundAt,onWater:isWater,
     surfaceAt(x,z,yHint=Infinity) {
-      const base=surfaceAt(x,z,yHint),extra=landmarks?.surfaceAt?.(x,z,yHint);
+      let base=surfaceAt(x,z,yHint);
+      if(Math.abs(x-COVE.x)<=COVE.length/2 && Math.abs(z-COVE.z)<=COVE.beamWidth/2){
+        const y=Math.abs(z-COVE.z)<=COVE.width/2?COVE.deckY:12.65;
+        if(!Number.isFinite(yHint))base=Math.max(base,y);
+        else if(y<=yHint+.22 && Math.abs(y-yHint)<Math.abs(base-yHint))base=y;
+      }
+      const extra=landmarks?.surfaceAt?.(x,z,yHint);
       return Number.isFinite(extra)&&extra<=yHint+.3?Math.max(base,extra):base;
     },
     region:(x,z)=>inLegacy(x,z)?core.region(x,z):(regionAt(x,z)?.name||'洛聖都郊區'),
@@ -533,7 +567,8 @@ export function makeWorld(scene) {
     dispose(){stream.dispose();landmarks?.dispose?.();core.dispose();}
   };
   landmarks=makeLandmarks(scene,world);
-  stream.setLandmarkSolids(()=>landmarks?.solids||[]);
+  const civicSolids=[...(landmarks?.solids||[]),...COVE_SOLIDS];
+  stream.setLandmarkSolids(()=>civicSolids);
   world.landmarkDiagnostics=()=>landmarks?.diagnostics?.()||{};
   world.ensureAt(0,24);
   return world;

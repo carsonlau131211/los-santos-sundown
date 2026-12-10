@@ -315,7 +315,7 @@ def main():
         RESULT['sha256'] = hashlib.sha256(body).hexdigest()
         RESULT['candidateMarker'] = MARKER.read_text().strip()
         # Additional pre-browser release guard rejects stale1.2 without running it.
-        check('served built release contains v1.3', b'1.3.0' in body and b'chunkRadius' in body)
+        check('served built release contains v1.3', b'BUILD 1.3' in body and b'chunkRadius' in body)
         lock = open(WORK/'browser.lock', 'a+')
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)

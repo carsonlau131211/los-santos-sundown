@@ -240,6 +240,8 @@ function indexSegments(segments,pad=0) {
 // Split at real same-level intersections using a spatial candidate grid, not O(n²).
 const rawGrid=indexSegments(raw),cuts=raw.map(()=>[0,1]),rawIndex=new Map(raw.map((s,i)=>[s,i]));
 const pairs=new Set();
+const gradeSites=new Map();
+const gradesGround=s=>!['bridge','pier','tunnel','trail','platform'].includes(s.kind);
 for(const bucket of rawGrid.values())for(let i=0;i<bucket.length;i++)for(let j=i+1;j<bucket.length;j++) {
   const a=bucket[i],b=bucket[j],ia=rawIndex.get(a),ib=rawIndex.get(b),pk=ia<ib?`${ia}/${ib}`:`${ib}/${ia}`;
   if(pairs.has(pk))continue;pairs.add(pk);
@@ -247,7 +249,17 @@ for(const bucket of rawGrid.values())for(let i=0;i<bucket.length;i++)for(let j=i
   if(Math.abs(den)<1e-7)continue;
   const dx=b.ax-a.ax,dz=b.az-a.az,t=(dx*vz-dz*vx)/den,u=(dx*uz-dz*ux)/den;
   if(t < -1e-7||t>1+1e-7||u < -1e-7||u>1+1e-7)continue;
-  if(Math.abs(lerp(a.ay,a.by,t)-lerp(b.ay,b.by,u))>.025)continue;
+  const tierGap=Math.abs(lerp(a.ay,a.by,t)-lerp(b.ay,b.by,u));
+  if(tierGap>8 && gradesGround(a) && gradesGround(b)){
+    const x=lerp(a.ax,a.bx,t),z=lerp(a.az,a.bz,t);
+    // Repair only contradictory embankments at real unequal-tier crossings.
+    // Preserve the entire mountain/trail and launch escarpment as authored.
+    if(!core(x,z) && Math.hypot(x-2400,z+4950)>2300){
+      const radius=(a.width+b.width)/2+64,k=`${Math.round(x)},${Math.round(z)}`;
+      gradeSites.set(k,{x,z,radius,ax:x,bx:x,az:z,bz:z,width:(radius+32)*2});
+    }
+  }
+  if(tierGap>.025)continue;
   cuts[ia].push(clamp(t));cuts[ib].push(clamp(u));
 }
 for(let i=0;i<raw.length;i++) {
@@ -258,6 +270,7 @@ for(let i=0;i<raw.length;i++) {
   }
 }
 const grid=indexSegments(ROADS,40);
+const gradeGrid=indexSegments([...gradeSites.values()]);
 const emptyCell=Object.freeze([]);
 // An expanded static index already stores each candidate once per cell. Hot
 // ground/wheel queries need neither a Set nor temporary projection objects.
@@ -287,6 +300,34 @@ function terrainSample(x,z,cell,summitHeight=SUMMIT_HEIGHT) {
     if(d2>(s.halfWidth+32)**2)continue;
     const w=1-smooth((Math.sqrt(d2)-s.halfWidth)/32);
     if(w>best){best=w;target=s.ay+t*s.dy;if(best===1)break;}
+  }
+  let repair=0;
+  if(summitHeight===SUMMIT_HEIGHT && Math.hypot(x-2400,z+4950)>2200){
+    for(const site of gradeGrid.get(key(Math.floor(x/CELL),Math.floor(z/CELL)))||emptyCell)
+      repair=Math.max(repair,1-smooth((Math.hypot(x-site.x,z-site.z)-site.radius)/32));
+  }
+  if(repair){
+    // A winning-segment tie used to switch terrain by 34m on the hills
+    // arterial when its shoulder overlapped the elevated district grid.
+    // Continuous envelopes are independent of segment/index ordering: fill
+    // first, then cut, so an upper road's embankment cannot bury a lower one.
+    // Deck selection remains height-aware in surfaceAt; tiers never merge.
+    let filled=h;
+    for(const s of cell){if(!s.fillsGround)continue;
+      const t=clamp(((x-s.ax)*s.dx+(z-s.az)*s.dz)*s.invLen2),dx=x-s.ax-t*s.dx,dz=z-s.az-t*s.dz,d2=dx*dx+dz*dz;
+      if(d2>(s.halfWidth+32)**2)continue;
+      const w=1-smooth((Math.sqrt(d2)-s.halfWidth)/32);
+      filled=Math.max(filled,lerp(h,s.ay+t*s.dy,w));
+    }
+    let cut=filled;
+    for(const s of cell){if(!s.fillsGround)continue;
+      const t=clamp(((x-s.ax)*s.dx+(z-s.az)*s.dz)*s.invLen2),dx=x-s.ax-t*s.dx,dz=z-s.az-t*s.dz,d2=dx*dx+dz*dz;
+      if(d2>(s.halfWidth+32)**2)continue;
+      const w=1-smooth((Math.sqrt(d2)-s.halfWidth)/32);
+      cut=Math.min(cut,lerp(filled,s.ay+t*s.dy,w));
+    }
+    target=lerp(lerp(h,target,best),cut,repair);
+    best=1;
   }
   // A north-facing summit escarpment gives the signed 1200m launch deck an
   // actual drop, instead of resting on the cone's broad, almost-flat crown.

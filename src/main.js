@@ -10,7 +10,7 @@ import {makeImpactFX} from './impact-fx.js';
 import {makeGraphics} from './graphics.js';
 import {presetOptions,normalizeOptions} from './graphics-options.js';
 import {mountSettings} from './settings-panel.js';
-const BUILD='1.3.0';
+const BUILD='1.3.1';
 const instrumented = new URLSearchParams(location.search).get('telemetry') === '1';
 let graphics,traffic,impact,navigation,skyDome,frameCount=0,carry=0,eventSeq=0;
 const events=[];

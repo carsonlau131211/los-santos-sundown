@@ -3,6 +3,8 @@ import { groundAt, surfaceAt, isWater, regionAt, roadsIn, POIS, ZONES } from './
 import * as atlas from './atlas.js';
 import { createStreetPhysics } from './street-physics.js';
 import { makeStreamLife, planChunkLife } from './stream-life.js';
+import { makeRoadRibbons, clipToRect, subtractPolygon, triangulate, cutTerrainJob } from './road-mesh.js';
+import { planGradeSpans, splitSpanPolygon, safeSpanFooting, SPAN_DEPTH } from './grade-span.js';
 
 export const CHUNK_SIZE = atlas.CHUNK_METRES || 1000;
 export const STREAM_MAX = 121;
@@ -51,7 +53,36 @@ export function makeStreamWorld(scene, core) {
   materials.lamp.emissive.set('#ffd49a');materials.lamp.emissiveIntensity=.9;
   materials.terrain=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.96,flatShading:true});
   materials.water=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.48,metalness:.12,flatShading:true});
+  // A small ambient floor keeps the concrete underside legible even in Low.
+  materials.span=new THREE.MeshStandardMaterial({color:'#c6c9bc',roughness:.9,emissive:'#8a9187',emissiveIntensity:.32});
   const dummy=new THREE.Object3D(),q=new THREE.Quaternion(),mat=new THREE.Matrix4();
+  const ribbons=makeRoadRibbons(atlas.ROADS);
+  const spanCache=new Map();
+  const spansFor=r=>{
+    if(!spanCache.has(r))spanCache.set(r,planGradeSpans(r,roadsIn(Math.min(r.ax,r.bx)-64,Math.min(r.az,r.bz)-64,Math.max(r.ax,r.bx)+64,Math.max(r.az,r.bz)+64),groundAt));
+    return spanCache.get(r);
+  };
+  const legacyRect=[[-540,0,-540],[360,0,-540],[360,0,540],[-540,0,540]];
+  const roadInCore=r=>!/^legacy-/.test(r.route||'')&&deckKind(r)&&Math.min(r.ay,r.by)>.8;
+  const originalPavement=[];
+  const pavementRect=(x0,z0,x1,z1)=>originalPavement.push([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]]);
+  for(const x of [-108,-54,0,54,108,162,216])pavementRect(x-10,x>125?-125:-222,x+10,420);
+  for(const z of [-108,-54,0,54,108,162])pavementRect(-130,z-10,348,z+10);
+  function ownedRoadPolygons(r,poly){
+    if(/^legacy-/.test(r.route||''))return subtractPolygon(poly,legacyRect).outside;
+    if(roadInCore(r))return poly.length>=3?[poly]:[];
+    // Only the original paved grid owns flat core pixels, not the entire bay
+    // preservation rectangle. Uncovered approach roads remain actual asphalt.
+    let pieces=poly.length>=3?[poly]:[];
+    for(const rect of originalPavement)pieces=pieces.flatMap(p=>{
+      const split=subtractPolygon(p,rect),inside=split.inside;
+      // A rising deck becomes independent above the original road/paint tops.
+      const above=[];for(let i=0;i<inside.length;i++){const a=inside[i],b=inside[(i+1)%inside.length];
+        if(a[1]>.25)above.push(a);if((a[1]>.25)!==(b[1]>.25)){const t=(.25-a[1])/(b[1]-a[1]);above.push(a.map((v,j)=>v+(b[j]-v)*t));}
+      }
+      return above.length>=3?[...split.outside,above]:split.outside;
+    });return pieces;
+  }
   let clock=0,builds=0,evictions=0,center={x:0,z:0},focus={x:0,z:24},lastTime=0,disposed=false,pending=[],lastQuality='high',radius=1,target=[],detailPending=[],lastJobMs=0,maxJobMs=0,currentJob=null;
   let landmarkSolids=()=>[];
   const stats={terrainVertices:0,roadSegments:0,localFixtures:0,ownedGeometries:0};
@@ -81,18 +112,30 @@ export function makeStreamWorld(scene, core) {
     if(Math.abs(y)<1.2&&!isWater(x,z))c.set('#d8c094');
     return c.multiplyScalar(.91+hash(Math.floor(x/12),Math.floor(z/12))*.16);
   }
-  function* terrainJob(group,x0,z0,size,step,far=false) {
+  function* terrainJob(group,x0,z0,size,step,far=false,sizeZ=size) {
     const land=[],landC=[],water=[],waterC=[];
     const heights=new Map();
+    const localRibbons=far?[]:roadsIn(x0-80,z0-80,x0+size+80,z0+size+80).filter(r=>!['bridge','pier','tunnel'].includes(r.kind)).map(r=>ribbons.get(r)).filter(Boolean);
     const height=(x,z)=>{const key=keyOf(x,z);if(!heights.has(key))heights.set(key,groundAt(x,z)-(far?1.4:0));return heights.get(key);};
     const push=(arr,colors,points,isSea)=>{for(const p of points){arr.push(...p);const c=colorAt(p[0],p[2],p[1],isSea);colors.push(c.r,c.g,c.b);}};
-    for(let x=x0;x<x0+size-.01;x+=step)for(let z=z0;z<z0+size-.01;z+=step) {
+    // The hand-built land slab ends at |z|=360; only its western ocean reaches 540.
+    // Split boundary cells exactly rather than deleting a whole 50/125/312.5m tile.
+    const nearCore=x0<360&&x0+size>-540&&z0<540&&z0+sizeZ>-540;
+    const axis=(lo,hi,breaks)=>{const v=[lo,hi];for(let n=lo+step;n<hi-.01;n+=step)v.push(n);
+      if(nearCore)for(const n of breaks)if(n>lo&&n<hi)v.push(n);return [...new Set(v)].sort((a,b)=>a-b);};
+    const xs=axis(x0,x0+size,[-540,-184,360]),zs=axis(z0,z0+sizeZ,[-540,-360,360,420,540]);
+    for(let ix=0;ix+1<xs.length;ix++)for(let iz=0;iz+1<zs.length;iz++) {
       yield;
-      const x1=Math.min(x+step,x0+size),z1=Math.min(z+step,z0+size);
-      // Whole cells crossing the original slab are omitted, including distant LOD.
-      if(x<360&&x1>-540&&z<540&&z1>-540)continue;
-      const a=[x,height(x,z),z],b=[x1,height(x1,z),z],c=[x1,height(x1,z1),z1],d=[x,height(x,z1),z1];
-      push(land,landC,[a,c,b,a,d,c],false);
+      const x=xs[ix],x1=xs[ix+1],z=zs[iz],z1=zs[iz+1];
+      const mx=(x+x1)*.5,mz=(z+z1)*.5;
+      if((mx>=-184&&mx<=360&&Math.abs(mz)<=360)||(mx>=-540&&mx<=-184&&Math.abs(mz)<=540))continue;
+      const at=(px,pz)=>{let y=height(px,pz);
+        // Original grid pavement/sidewalk extends sixty metres past the land slab.
+        if(mx>=-184&&mx<=360&&mz>360&&mz<420)y=Math.min(y,-.025);
+        return [px,y,pz];};
+      const a=at(x,z),b=at(x1,z),c=at(x1,z1),d=at(x,z1);
+      const cuts=localRibbons.filter(r=>r.minX<=x1&&r.maxX>=x&&r.minZ<=z1&&r.maxZ>=z).flatMap(r=>r.triangles);
+      for(const triangle of [[a,c,b],[a,d,c]])yield* cutTerrainJob(triangle,cuts,p=>push(land,landC,p,false));
       if(isWater(x,z)||isWater(x1,z)||isWater(x1,z1)||isWater(x,z1)) {
         const yy=far?-.31:-.22;
         push(water,waterC,[[x,yy,z],[x1,yy,z1],[x1,yy,z],[x,yy,z],[x,yy,z1],[x1,yy,z1]],true);
@@ -101,16 +144,46 @@ export function makeStreamWorld(scene, core) {
     let vertices=0;
     for(const [v,c,m,name]of [[land,landC,materials.terrain,'Terrain'],[water,waterC,materials.water,'Pacific coast']]) {
       if(!v.length)continue;
-      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.computeVertexNormals();g.computeBoundingSphere();
-      const mesh=new THREE.Mesh(g,m);mesh.name=`${far?'Far LOD':'Local'} / ${name}`;mesh.receiveShadow=!far;mesh.castShadow=false;mesh.frustumCulled=true;mesh.userData.streamOwnedGeometry=true;group.add(mesh);vertices+=v.length/3;
+      const unique=[],colors=[],indices=[],seen=new Map();
+      for(let i=0;i<v.length;i+=3){const x=Math.fround(v[i]),y=Math.fround(v[i+1]),z=Math.fround(v[i+2]),key=`${x},${y},${z}`;
+        if(i%1536===0)yield;
+        let index=seen.get(key);if(index===undefined){index=unique.length/3;seen.set(key,index);unique.push(x,y,z);colors.push(c[i],c[i+1],c[i+2]);}indices.push(index);
+      }
+      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(unique,3));g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));g.setIndex(indices);g.computeVertexNormals();g.computeBoundingSphere();
+      const mesh=new THREE.Mesh(g,m);mesh.name=`${far?'Far LOD':'Local'} / ${name}`;mesh.receiveShadow=!far;mesh.castShadow=false;mesh.frustumCulled=true;mesh.userData.streamOwnedGeometry=true;group.add(mesh);vertices+=unique.length/3;
     }
     return vertices;
   }
   function terrain(...args){const it=terrainJob(...args);let r;do{r=it.next();}while(!r.done);return r.value;}
   // Fixed coarse terrain tiles cover the whole world from summit/aircraft, not a flat horizon plane.
   const farRoot=new THREE.Group();farRoot.name='Atlas / 50km terrain vista';root.add(farRoot);
+  const farByChunk=new Map();
+  function setFarResident(key){for(const mesh of farByChunk.get(key)||[]){const index=mesh.geometry.index;let n=0;
+    for(const range of mesh.userData.ownership)if(!chunks.has(range.key))for(let i=range.start;i<range.start+range.count;i++)index.array[n++]=mesh.userData.allIndices[i];
+    index.needsUpdate=true;mesh.geometry.setDrawRange(0,n);
+  }}
   for(let x=-HALF_BOUND;x<HALF_BOUND;x+=2500)for(let z=-HALF_BOUND;z<HALF_BOUND;z+=2500) {
-    const g=new THREE.Group();g.name=`vista/${x},${z}`;g.userData.cx=x+1250;g.userData.cz=z+1250;terrain(g,x,z,2500,312.5,true);farRoot.add(g);
+    const g=new THREE.Group();g.name=`vista/${x},${z}`;g.userData.cx=x+1250;g.userData.cz=z+1250;
+    const vistaParts=new Map();
+    // Exact 1km ownership, including 500m pieces at the 2.5km vista seam.
+    // A lowered coarse sample alone cannot avoid mountain triangles crossing roads.
+    for(let sx=x;sx<x+2500;){const ex=Math.min(x+2500,origin(gridAt(sx))+CHUNK_SIZE);
+      for(let sz=z;sz<z+2500;){const ez=Math.min(z+2500,origin(gridAt(sz))+CHUNK_SIZE),part=new THREE.Group();
+        terrain(part,sx,sz,ex-sx,312.5,true,ez-sz);const key=keyOf(gridAt(sx),gridAt(sz));
+        if(!farByChunk.has(key))farByChunk.set(key,[]);
+        for(const mesh of part.children){if(!vistaParts.has(mesh.name))vistaParts.set(mesh.name,{material:mesh.material,positions:[],colors:[],indices:[],ownership:[]});
+          const out=vistaParts.get(mesh.name),offset=out.positions.length/3,start=out.indices.length;
+          out.positions.push(...mesh.geometry.attributes.position.array);out.colors.push(...mesh.geometry.attributes.color.array);
+          for(const index of mesh.geometry.index.array)out.indices.push(index+offset);
+          out.ownership.push({key,start,count:out.indices.length-start});mesh.geometry.dispose();
+        }sz=ez;
+      }sx=ex;
+    }
+    for(const [name,part]of vistaParts){const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(part.positions,3));
+      geometry.setAttribute('color',new THREE.Float32BufferAttribute(part.colors,3));geometry.setIndex(part.indices);geometry.computeVertexNormals();geometry.computeBoundingSphere();
+      const mesh=new THREE.Mesh(geometry,part.material);mesh.name=name;mesh.userData.ownership=part.ownership;mesh.userData.allIndices=geometry.index.array.slice();g.add(mesh);
+      for(const key of new Set(part.ownership.map(r=>r.key)))farByChunk.get(key).push(mesh);
+    }farRoot.add(g);
   }
   const farMeshes=farRoot.children.reduce((n,g)=>n+g.children.length,0);
   // The bridge silhouette is permanent, not contingent on the player's
@@ -185,23 +258,84 @@ export function makeStreamWorld(scene, core) {
     const addSolid=(x,z,w,d,y,h)=>solids.push({x,z,w,d,y,h});
     const vertices=yield* terrainJob(group,x0,z0,CHUNK_SIZE,detailed?50:125);
     const realLamps=new Set();
+    const roadPositions=[],roadColors=[];
+    const roadPush=(points,color)=>{for(const p of points){roadPositions.push(...p);roadColors.push(color.r,color.g,color.b);}};
+    const spanPositions=[];
+    const spanPush=points=>{for(const p of points)spanPositions.push(...p);};
+    const spanBox=(x,y,z,w,h,d,rotation)=>{
+      dummy.position.set(x,y,z);dummy.quaternion.copy(rotation||new THREE.Quaternion());dummy.scale.set(w,h,d);dummy.updateMatrix();
+      const g=geometries.box,p=g.attributes.position,index=g.index,v=new THREE.Vector3();
+      for(let i=0;i<index.count;i++){v.fromBufferAttribute(p,index.getX(i)).applyMatrix4(dummy.matrix);spanPositions.push(v.x,v.y,v.z);}
+    };
     let roadSegments=0,fixtureCount=0;
     for(const r of rs) {
       yield;
       if(r.route===bridgeRoute)continue;
       if(!Number.isFinite(r.ay)||!Number.isFinite(r.by))continue;
+      const ribbon=ribbons.get(r);if(!ribbon)continue;
+      const thick=deckKind(r)?.65:.15,color=materials[/pier/.test(r.kind||'')?'trunk':'asphalt'].color;
+      const spans=spansFor(r);
+      let rendered=false;
+      for(const triangle of ribbon.triangles){const owned=clipToRect(triangle,x0,z0,x0+CHUNK_SIZE,z0+CHUNK_SIZE);
+        const polygons=ownedRoadPolygons(r,owned);
+        for(const poly of polygons){if(poly.length<3)continue;rendered=true;triangulate(poly,p=>roadPush(p,color));
+          for(const piece of splitSpanPolygon(poly,r,spans)){
+            const depth=piece.span?SPAN_DEPTH:thick,push=piece.span?spanPush:p=>roadPush(p,color),pp=piece.poly;
+            triangulate(pp,p=>push([p[0],p[2],p[1]].map(v=>[v[0],v[1]-depth,v[2]])));
+            for(let j=0;j<pp.length;j++){const a=pp[j],b=pp[(j+1)%pp.length],aa=[a[0],a[1]-depth,a[2]],bb=[b[0],b[1]-depth,b[2]];push([a,b,bb,a,bb,aa]);}
+          }
+        }
+      }
+      if(rendered)roadSegments++;
       const interval=clip(r,x0,z0,x0+CHUNK_SIZE,z0+CHUNK_SIZE);if(!interval)continue;
       const dx=r.bx-r.ax,dz=r.bz-r.az,dy=r.by-r.ay,len=Math.hypot(dx,dz),width=r.width||12;if(len<.01)continue;
       const direction=new THREE.Vector3(dx,dy,dz).normalize(),right=new THREE.Vector3(dz,0,-dx).normalize(),up=new THREE.Vector3().crossVectors(direction,right).normalize();
       q.setFromRotationMatrix(mat.makeBasis(right,up,direction));
+      const openJunction=(x,z,y,pad)=>rs.some(s=>{
+        if(s.route===r.route)return false;const p=projection(s,x,z);
+        return Math.abs(p.y-y)<2&&p.d<(s.width||12)/2+pad;
+      });
+      for(const [a,b]of spans){
+        const lo=Math.max(a,interval[0]),hi=Math.min(b,interval[1]);if(hi<=lo)continue;
+        // Edge-only rails: short collision bounds cannot wall off the center lanes.
+        const steps=Math.ceil((hi-lo)*len/2);
+        for(let j=0;j<steps;j++){
+          const t0=lo+(hi-lo)*j/steps,t1=lo+(hi-lo)*(j+1)/steps,t=(t0+t1)/2;
+          const x=r.ax+dx*t,z=r.az+dz*t,y=r.ay+dy*t,L=Math.hypot(dx,dy,dz)*(t1-t0);
+          for(const side of [-1,1]){
+            const ex=x+right.x*side*(width/2-.28),ez=z+right.z*side*(width/2-.28);
+            if(openJunction(ex,ez,y,L/2+.6))continue;
+            spanBox(ex,y+.6,ez,.55,1.2,L,q);
+            addSolid(ex,ez,Math.abs(right.x)*.55+Math.abs(direction.x)*L,Math.abs(right.z)*.55+Math.abs(direction.z)*L,y,1.2+Math.abs(dy)*(t1-t0));
+          }
+        }
+        const stations=new Set([a,b]);
+        for(let n=Math.ceil(a*len/18);n*18/len<b;n++)stations.add(n*18/len);
+        for(const t of stations){
+          const x=r.ax+dx*t,z=r.az+dz*t,y=r.ay+dy*t;
+          for(const side of [-1,1]){
+            let px=x+right.x*side*(width/2-1.25),pz=z+right.z*side*(width/2-1.25);
+            if(px<x0||px>=x0+CHUNK_SIZE||pz<z0||pz>=z0+CHUNK_SIZE||summitCorridor(px,pz,3))continue;
+            const nearby=roadsIn(px-48,pz-48,px+48,pz+48);
+            let foot=safeSpanFooting(r,px,pz,y,2,nearby,groundAt,isWater),edgeReturn=false;
+            if(!foot&&(t===a||t===b)){
+              px=x+right.x*side*(width/2-.28);pz=z+right.z*side*(width/2-.28);
+              if(px<x0||px>=x0+CHUNK_SIZE||pz<z0||pz>=z0+CHUNK_SIZE)continue;
+              if(openJunction(px,pz,y,.6))continue;
+              foot=safeSpanFooting(r,px,pz,y,.55,nearby,groundAt,isWater,true);edgeReturn=true;
+            }
+            if(!foot)continue;
+            spanBox(px,foot.y+foot.h/2,pz,foot.w,foot.h,foot.d);
+            solids.push({...foot,gradeSpanSupport:true,edgeReturn,route:r.route,deckY:y});
+          }
+        }
+      }
       const count=Math.max(1,Math.ceil((interval[1]-interval[0])*len/(detailed?32:160)));
       for(let i=0;i<count;i++) {
         const t0=interval[0]+(interval[1]-interval[0])*i/count,t1=interval[0]+(interval[1]-interval[0])*(i+1)/count,t=(t0+t1)/2;
         const x=r.ax+dx*t,z=r.az+dz*t,y=r.ay+dy*t;
-        if(inLegacy(x,z))continue;
+        if(inLegacy(x,z)&&!roadInCore(r))continue;
         const length=Math.hypot(dx,dy,dz)*(t1-t0)+.04;
-        const thick=deckKind(r)?.65:.15;
-        box(/pier/.test(r.kind||'')?'trunk':'asphalt',x,y-thick/2,z,width,thick,length,q);roadSegments++;
         for(const side of [-1,1])box('white',x+right.x*side*(width/2-.6),y+.025,z+right.z*side*(width/2-.6),.16,.035,length,q);
         if(tunnelKind(r)) {
           for(const side of [-1,1])box('rock',x+right.x*side*(width/2+.6),y+3,z+right.z*side*(width/2+.6),1,6,length,q);
@@ -215,13 +349,15 @@ export function makeStreamWorld(scene, core) {
       for(let n=start;n<=end;n++) {
         const t=n*12/len;if(t<0||t>=1)continue;
         const x=r.ax+dx*t,z=r.az+dz*t,y=r.ay+dy*t;
-        if(inLegacy(x,z))continue;
+        if(inLegacy(x,z)&&!roadInCore(r))continue;
         if(detailed||n%3===0)box('yellow',x,y+.04,z,.18,.035,5,q);
         if(deckKind(r)&&n%7===0&&y-groundAt(x,z)>3&&!tunnelKind(r)) {
           const gy=groundAt(x,z),h=y-gy-.5;box('concrete',x,gy+h/2,z,2.2,h,2.2);addSolid(x,z,2.2,2.2,gy,h);
         }
         if(!detailed||n%3!==0||tunnelKind(r)||/pier|runway/.test(r.kind||''))continue;
         const side=n%6===0?1:-1,fx=x+right.x*side*(width/2+1.7),fz=z+right.z*side*(width/2+1.7);
+        // No ground-planted lamp/hydrant props on a suspended roadside slope.
+        if(spans.some(([a,b])=>t>=a&&t<=b))continue;
         if(fx<x0||fx>=x0+CHUNK_SIZE||fz<z0||fz>=z0+CHUNK_SIZE||fixtureLegacy(fx,fz)||fixtureCount>=96)continue;
         if(summitCorridor(fx,fz,3))continue;
         const gy=deckKind(r)?y:surfaceAt(fx,fz,y+1);
@@ -233,6 +369,16 @@ export function makeStreamWorld(scene, core) {
           street.register('atlas/hydrant','hydrant',hx,gy,hz,designs.hydrant);fixtureCount++;
         }
       }
+    }
+    if(roadPositions.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(roadPositions,3));
+      g.setAttribute('color',new THREE.Float32BufferAttribute(roadColors,3));g.computeVertexNormals();g.computeBoundingSphere();
+      const mesh=new THREE.Mesh(g,materials.terrain);mesh.name=`chunk/${key}/road ribbons`;mesh.userData.streamOwnedGeometry=true;
+      mesh.userData.roadSurface=true;mesh.receiveShadow=detailed;mesh.frustumCulled=true;group.add(mesh);
+    }
+    if(spanPositions.length){
+      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(spanPositions,3));g.computeVertexNormals();g.computeBoundingSphere();
+      const mesh=new THREE.Mesh(g,materials.span);mesh.name=`chunk/${key}/constructed grade spans`;mesh.userData.streamOwnedGeometry=true;mesh.userData.gradeSpan=true;
+      mesh.frustumCulled=true;mesh.castShadow=detailed;mesh.receiveShadow=detailed;group.add(mesh);
     }
     // Sparse collision-backed district lots; clear all road corridors and landmark approaches.
     const pois=Array.isArray(POIS)?POIS:Object.values(POIS||{});
@@ -257,6 +403,11 @@ export function makeStreamWorld(scene, core) {
       }
     }
     const lifePlan=planChunkLife({key,ix,iz,x0,z0,size:CHUNK_SIZE,roads:rs,solids});
+    lifePlan.lamps=lifePlan.lamps.filter(lamp=>lamp.y-groundAt(lamp.x,lamp.z)<=1||!rs.some(r=>{
+      const spans=spansFor(r);if(!spans.length)return false;
+      const dx=r.bx-r.ax,dz=r.bz-r.az,t=((lamp.x-r.ax)*dx+(lamp.z-r.az)*dz)/(dx*dx+dz*dz);
+      return projection(r,lamp.x,lamp.z).d<(r.width||12)/2+3&&spans.some(([a,b])=>t>=a&&t<=b);
+    }));
     if(detailed)for(const lamp of lifePlan.lamps)if(!realLamps.has(`${lamp.x.toFixed(4)},${lamp.z.toFixed(4)}`)){
       street.register('atlas/streetlight','streetlight',lamp.x,lamp.y,lamp.z,designs.streetlight);fixtureCount++;
     }
@@ -291,6 +442,7 @@ export function makeStreamWorld(scene, core) {
     const snapshot=saved.get(key);if(snapshot&&detailed){street.restoreState(snapshot.state,clock-snapshot.time);saved.delete(key);}
     group.visible=true;
     const chunk={key,ix,iz,group,solids,solidGrid,street,vertices,roadSegments,fixtureCount,detailed};chunks.set(key,chunk);builds++;
+    setFarResident(key,true);
     life.add(lifePlan,detailed);
     if(street.hasActive())activeChunks.add(chunk);
     stats.terrainVertices+=vertices;stats.roadSegments+=roadSegments;stats.localFixtures+=fixtureCount;
@@ -309,6 +461,7 @@ export function makeStreamWorld(scene, core) {
     c.street.dispose();
     c.group.traverse(o=>{if(o.isMesh){if(o.userData.streamOwnedGeometry)o.geometry.dispose();if(o.isInstancedMesh)o.dispose();}});
     root.remove(c.group);chunks.delete(key);activeChunks.delete(c);evictions++;
+    setFarResident(key,false);
     stats.terrainVertices-=c.vertices;stats.roadSegments-=c.roadSegments;stats.localFixtures-=c.fixtureCount;
   }
   function desired(r=radius) {

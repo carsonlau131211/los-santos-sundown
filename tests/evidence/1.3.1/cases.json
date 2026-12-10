@@ -1,0 +1,100 @@
+[
+  {
+    "name": "hills-arterial",
+    "pos": [
+      -1248.076923076923,
+      102.97615384615385,
+      -1921.1538461538462
+    ],
+    "yaw": 0.6498704494119489,
+    "driveMeters": 25,
+    "affected": true,
+    "visualMatch": true,
+    "expectedSurface": 102.97615384615385,
+    "source": {
+      "route": "hills-arterial",
+      "roadId": "hills-arterial:344.1",
+      "x": -1248.076923076923,
+      "z": -1921.1538461538462,
+      "y": 102.79615384615384,
+      "center": {
+        "x": -1248.076923076923,
+        "z": -1921.1538461538462,
+        "y": 102.79615384615384
+      },
+      "side": 0,
+      "heading": -2.491722204177844,
+      "tangent": {
+        "x": -0.605083267533559,
+        "z": -0.7961621941231016
+      },
+      "localY": 135.87446312537554,
+      "farY": 130.93205735426704,
+      "localOverlap": 33.0783092792217,
+      "farOverlap": 28.135903508113202
+    }
+  },
+  {
+    "name": "chiliad-ascent",
+    "pos": [
+      2336.829381431078,
+      51.94641118089046,
+      -3016.971838083484
+    ],
+    "yaw": 1.484996357201503,
+    "driveMeters": 25,
+    "affected": true,
+    "visualMatch": true,
+    "expectedSurface": 51.94641118089046,
+    "source": {
+      "route": "chiliad-ascent",
+      "roadId": "chiliad-ascent:1219.1",
+      "x": 2336.829381431078,
+      "z": -3016.971838083484,
+      "y": 51.76641118089046,
+      "center": {
+        "x": 2336.829381431078,
+        "z": -3016.971838083484,
+        "y": 51.76641118089046
+      },
+      "side": 0,
+      "heading": -1.65659629638829,
+      "tangent": {
+        "x": -0.9963214401243009,
+        "z": -0.0856947369949816
+      },
+      "localY": 56.0158122671678,
+      "farY": 73.28434346698555,
+      "localOverlap": 4.249401086277345,
+      "farOverlap": 21.51793228609509
+    }
+  },
+  {
+    "name": "cove-flyover",
+    "pos": [
+      65,
+      12.775,
+      204.7
+    ],
+    "yaw": -1.5707963267948966,
+    "driveMeters": 70,
+    "expectedSurface": 12.775,
+    "baselineExpectedSurface": 0.18,
+    "visualMatch": false,
+    "multilevel": true,
+    "note": "Baseline support regression intentionally makes its stationary camera lower; not a matched visual clipping pair."
+  },
+  {
+    "name": "lower-street-control",
+    "pos": [
+      54,
+      0.18,
+      198
+    ],
+    "yaw": 3.141592653589793,
+    "driveMeters": 10,
+    "expectedSurface": 0.18,
+    "visualMatch": true,
+    "multilevel": true
+  }
+]

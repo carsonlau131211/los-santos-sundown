@@ -1,0 +1,1353 @@
+{
+  "version": 1,
+  "worldRelease": "1.3.0",
+  "date": 1796863094135,
+  "hero": 0,
+  "stats": [
+    {
+      "cash": 50000,
+      "hp": 100,
+      "cool": 0
+    },
+    {
+      "cash": 15000,
+      "hp": 100,
+      "cool": 0
+    },
+    {
+      "cash": 5000,
+      "hp": 100,
+      "cool": 0
+    }
+  ],
+  "weapon": 1,
+  "ammo": [
+    0,
+    96,
+    150,
+    150,
+    20,
+    6
+  ],
+  "skill": 0,
+  "waypoint": null,
+  "motion": {
+    "version": 2,
+    "terrainVersion": 13,
+    "pos": [
+      0,
+      0.18,
+      24
+    ],
+    "yaw": 0,
+    "pitch": 0.035,
+    "hero": 0,
+    "vehicle": null,
+    "speed": 0,
+    "radio": 0,
+    "heroes": [
+      {
+        "pos": [
+          0,
+          0.18,
+          24
+        ],
+        "yaw": 0,
+        "pitch": 0.035,
+        "vehicle": null,
+        "vel": [
+          0,
+          0,
+          0
+        ],
+        "parachute": false,
+        "falling": 0
+      },
+      {
+        "pos": [
+          54,
+          0.18,
+          70
+        ],
+        "yaw": 0,
+        "pitch": 0.035,
+        "vehicle": null,
+        "vel": [
+          0,
+          0,
+          0
+        ],
+        "parachute": false,
+        "falling": 0
+      },
+      {
+        "pos": [
+          197,
+          0.18,
+          -150
+        ],
+        "yaw": 0,
+        "pitch": 0.035,
+        "vehicle": null,
+        "vel": [
+          0,
+          0,
+          0
+        ],
+        "parachute": false,
+        "falling": 0
+      }
+    ],
+    "vehicles": [
+      {
+        "id": "v0",
+        "type": "sport",
+        "pos": [
+          3,
+          0.18,
+          24
+        ],
+        "yaw": 0,
+        "vel": [
+          0,
+          0,
+          0
+        ],
+        "speed": 0,
+        "nitro": false,
+        "paint": "#e8563f",
+        "hull": 100,
+        "burn": 0,
+        "burnBlame": false,
+        "wreck": false,
+        "wreckAge": 0,
+        "crashLock": 0,
+        "yawRate": 0,
+        "ai": false,
+        "waypoint": 0,
+        "protected": false,
+        "lastOwned": -1000,
+        "streamed": false,
+        "station": false,
+        "home": [
+          3,
+          0.18,
+          24
+        ],
+        "homeYaw": 0,
+        "homeAI": false,
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "v1",
+        "type": "boat",
+        "pos": [
+          -198,
+          -0.18,
+          33
+        ],
+        "yaw": 1.5707963267948966,
+        "vel": [
+          0,
+          0,
+          0
+        ],
+        "speed": 0,
+        "nitro": false,
+        "paint": null,
+        "hull": 100,
+        "burn": 0,
+        "burnBlame": false,
+        "wreck": false,
+        "wreckAge": 0,
+        "crashLock": 0,
+        "yawRate": 0,
+        "ai": false,
+        "waypoint": 0,
+        "protected": false,
+        "lastOwned": -1000,
+        "streamed": false,
+        "station": false,
+        "home": [
+          -198,
+          -0.18,
+          33
+        ],
+        "homeYaw": 1.5707963267948966,
+        "homeAI": false,
+        "rotation": [
+          0,
+          1.5707963267948966,
+          0
+        ]
+      },
+      {
+        "id": "v2",
+        "type": "heli",
+        "pos": [
+          200,
+          0.18,
+          -154
+        ],
+        "yaw": 0,
+        "vel": [
+          0,
+          0,
+          0
+        ],
+        "speed": 0,
+        "nitro": false,
+        "paint": null,
+        "hull": 100,
+        "burn": 0,
+        "burnBlame": false,
+        "wreck": false,
+        "wreckAge": 0,
+        "crashLock": 0,
+        "yawRate": 0,
+        "ai": false,
+        "waypoint": 0,
+        "protected": false,
+        "lastOwned": -1000,
+        "streamed": false,
+        "station": false,
+        "home": [
+          200,
+          0.18,
+          -154
+        ],
+        "homeYaw": 0,
+        "homeAI": false,
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "v3",
+        "type": "jet",
+        "pos": [
+          230,
+          0.18,
+          -165
+        ],
+        "yaw": 0,
+        "vel": [
+          0,
+          0,
+          0
+        ],
+        "speed": 0,
+        "nitro": false,
+        "paint": null,
+        "hull": 100,
+        "burn": 0,
+        "burnBlame": false,
+        "wreck": false,
+        "wreckAge": 0,
+        "crashLock": 0,
+        "yawRate": 0,
+        "ai": false,
+        "waypoint": 0,
+        "protected": false,
+        "lastOwned": -1000,
+        "streamed": false,
+        "station": false,
+        "home": [
+          230,
+          0.18,
+          -165
+        ],
+        "homeYaw": 0,
+        "homeAI": false,
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "v4",
+        "type": "sport",
+        "pos": [
+          57,
+          0.18,
+          76
+        ],
+        "yaw": 0,
+        "vel": [
+          0,
+          0,
+          0
+        ],
+        "speed": 0,
+        "nitro": false,
+        "paint": "#2da69b",
+        "hull": 100,
+        "burn": 0,
+        "burnBlame": false,
+        "wreck": false,
+        "wreckAge": 0,
+        "crashLock": 0,
+        "yawRate": 0,
+        "ai": false,
+        "waypoint": 0,
+        "protected": false,
+        "lastOwned": -1000,
+        "streamed": false,
+        "station": false,
+        "home": [
+          57,
+          0.18,
+          76
+        ],
+        "homeYaw": 0,
+        "homeAI": false,
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "v5",
+        "type": "sport",
+        "pos": [
+          -71.3769737196885,
+          0.18,
+          -105
+        ],
+        "yaw": -1.5707963267948966,
+        "vel": [
+          0.19661542099432255,
+          0,
+          0
+        ],
+        "speed": 0.19661542099432255,
+        "nitro": false,
+        "paint": "#e8563f",
+        "hull": 100,
+        "burn": 0,
+        "burnBlame": false,
+        "wreck": false,
+        "wreckAge": 0,
+        "crashLock": 0,
+        "yawRate": 0,
+        "ai": true,
+        "waypoint": 1,
+        "protected": false,
+        "lastOwned": -1000,
+        "streamed": false,
+        "station": false,
+        "home": [
+          -71.4,
+          0.18,
+          -105
+        ],
+        "homeYaw": -1.5707963267948966,
+        "homeAI": true,
+        "cruise": 8,
+        "rotation": [
+          0,
+          -1.5707963267948966,
+          0
+        ]
+      },
+      {
+        "id": "v6",
+        "type": "taxi",
+        "pos": [
+          111,
+          0.18,
+          30.091792806618383
+        ],
+        "yaw": 0,
+        "vel": [
+          0,
+          0,
+          -0.2408538907180451
+        ],
+        "speed": 0.2408538907180451,
+        "nitro": false,
+        "paint": null,
+        "hull": 100,
+        "burn": 0,
+        "burnBlame": false,
+        "wreck": false,
+        "wreckAge": 0,
+        "crashLock": 0,
+        "yawRate": 0,
+        "ai": true,
+        "waypoint": 2,
+        "protected": false,
+        "lastOwned": -1000,
+        "streamed": false,
+        "station": false,
+        "home": [
+          111,
+          0.18,
+          30.12
+        ],
+        "homeYaw": 0,
+        "homeAI": true,
+        "cruise": 9.8,
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "v7",
+        "type": "sport",
+        "pos": [
+          179.36661189354828,
+          0.18,
+          51
+        ],
+        "yaw": 1.5707963267948966,
+        "vel": [
+          -0.2850923604417677,
+          0,
+          0
+        ],
+        "speed": 0.2850923604417677,
+        "nitro": false,
+        "paint": "#6099d1",
+        "hull": 100,
+        "burn": 0,
+        "burnBlame": false,
+        "wreck": false,
+        "wreckAge": 0,
+        "crashLock": 0,
+        "yawRate": 0,
+        "ai": true,
+        "waypoint": 3,
+        "protected": false,
+        "lastOwned": -1000,
+        "streamed": false,
+        "station": false,
+        "home": [
+          179.4,
+          0.18,
+          51
+        ],
+        "homeYaw": 1.5707963267948966,
+        "homeAI": true,
+        "cruise": 11.6,
+        "rotation": [
+          0,
+          1.5707963267948966,
+          0
+        ]
+      },
+      {
+        "id": "v8",
+        "type": "police",
+        "pos": [
+          -111,
+          0.18,
+          -84.09697371968849
+        ],
+        "yaw": -3.141592653589793,
+        "vel": [
+          0,
+          0,
+          0.19661542099432255
+        ],
+        "speed": 0.19661542099432255,
+        "nitro": false,
+        "paint": null,
+        "hull": 100,
+        "burn": 0,
+        "burnBlame": false,
+        "wreck": false,
+        "wreckAge": 0,
+        "crashLock": 0,
+        "yawRate": 0,
+        "ai": true,
+        "waypoint": 0,
+        "protected": false,
+        "lastOwned": -1000,
+        "streamed": false,
+        "station": false,
+        "home": [
+          -111,
+          0.18,
+          -84.12
+        ],
+        "homeYaw": -3.141592653589793,
+        "homeAI": true,
+        "cruise": 8,
+        "rotation": [
+          0,
+          -3.141592653589793,
+          0
+        ]
+      },
+      {
+        "id": "v9",
+        "type": "sport",
+        "pos": [
+          47.90820719338162,
+          0.18,
+          -105
+        ],
+        "yaw": -1.5707963267948966,
+        "vel": [
+          0.24085389071804508,
+          0,
+          0
+        ],
+        "speed": 0.24085389071804508,
+        "nitro": false,
+        "paint": "#e8563f",
+        "hull": 100,
+        "burn": 0,
+        "burnBlame": false,
+        "wreck": false,
+        "wreckAge": 0,
+        "crashLock": 0,
+        "yawRate": 0,
+        "ai": true,
+        "waypoint": 1,
+        "protected": false,
+        "lastOwned": -1000,
+        "streamed": false,
+        "station": false,
+        "home": [
+          47.88,
+          0.18,
+          -105
+        ],
+        "homeYaw": -1.5707963267948966,
+        "homeAI": true,
+        "cruise": 9.8,
+        "rotation": [
+          0,
+          -1.5707963267948966,
+          0
+        ]
+      },
+      {
+        "id": "v10",
+        "type": "taxi",
+        "pos": [
+          219,
+          0.18,
+          -16.95338810645173
+        ],
+        "yaw": 0,
+        "vel": [
+          0,
+          0,
+          -0.2850923604417677
+        ],
+        "speed": 0.2850923604417677,
+        "nitro": false,
+        "paint": null,
+        "hull": 100,
+        "burn": 0,
+        "burnBlame": false,
+        "wreck": false,
+        "wreckAge": 0,
+        "crashLock": 0,
+        "yawRate": 0,
+        "ai": true,
+        "waypoint": 2,
+        "protected": false,
+        "lastOwned": -1000,
+        "streamed": false,
+        "station": false,
+        "home": [
+          219,
+          0.18,
+          -16.920000000000016
+        ],
+        "homeYaw": 0,
+        "homeAI": true,
+        "cruise": 11.6,
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "v11",
+        "type": "sport",
+        "pos": [
+          12.576973719688468,
+          0.18,
+          159
+        ],
+        "yaw": 1.5707963267948966,
+        "vel": [
+          -0.19661542099432255,
+          0,
+          0
+        ],
+        "speed": 0.19661542099432255,
+        "nitro": false,
+        "paint": "#6099d1",
+        "hull": 100,
+        "burn": 0,
+        "burnBlame": false,
+        "wreck": false,
+        "wreckAge": 0,
+        "crashLock": 0,
+        "yawRate": 0,
+        "ai": true,
+        "waypoint": 3,
+        "protected": false,
+        "lastOwned": -1000,
+        "streamed": false,
+        "station": false,
+        "home": [
+          12.599999999999994,
+          0.18,
+          159
+        ],
+        "homeYaw": 1.5707963267948966,
+        "homeAI": true,
+        "cruise": 8,
+        "rotation": [
+          0,
+          1.5707963267948966,
+          0
+        ]
+      },
+      {
+        "id": "v12",
+        "type": "police",
+        "pos": [
+          -3,
+          0.18,
+          70.94820719338163
+        ],
+        "yaw": -3.141592653589793,
+        "vel": [
+          0,
+          0,
+          0.2408538907180451
+        ],
+        "speed": 0.2408538907180451,
+        "nitro": false,
+        "paint": null,
+        "hull": 100,
+        "burn": 0,
+        "burnBlame": false,
+        "wreck": false,
+        "wreckAge": 0,
+        "crashLock": 0,
+        "yawRate": 0,
+        "ai": true,
+        "waypoint": 0,
+        "protected": false,
+        "lastOwned": -1000,
+        "streamed": false,
+        "station": false,
+        "home": [
+          -3,
+          0.18,
+          70.92000000000002
+        ],
+        "homeYaw": -3.141592653589793,
+        "homeAI": true,
+        "cruise": 9.8,
+        "rotation": [
+          0,
+          -3.141592653589793,
+          0
+        ]
+      },
+      {
+        "id": "v13",
+        "type": "sport",
+        "pos": [
+          154.23338810645174,
+          0.18,
+          3
+        ],
+        "yaw": -1.5707963267948966,
+        "vel": [
+          0.2850923604417677,
+          0,
+          0
+        ],
+        "speed": 0.2850923604417677,
+        "nitro": false,
+        "paint": "#e8563f",
+        "hull": 100,
+        "burn": 0,
+        "burnBlame": false,
+        "wreck": false,
+        "wreckAge": 0,
+        "crashLock": 0,
+        "yawRate": 0,
+        "ai": true,
+        "waypoint": 1,
+        "protected": false,
+        "lastOwned": -1000,
+        "streamed": false,
+        "station": false,
+        "home": [
+          154.20000000000002,
+          0.18,
+          3
+        ],
+        "homeYaw": -1.5707963267948966,
+        "homeAI": true,
+        "cruise": 11.6,
+        "rotation": [
+          0,
+          -1.5707963267948966,
+          0
+        ]
+      },
+      {
+        "id": "v14",
+        "type": "taxi",
+        "pos": [
+          111,
+          0.18,
+          44.01697371968846
+        ],
+        "yaw": 0,
+        "vel": [
+          0,
+          0,
+          -0.19661542099432255
+        ],
+        "speed": 0.19661542099432255,
+        "nitro": false,
+        "paint": null,
+        "hull": 100,
+        "burn": 0,
+        "burnBlame": false,
+        "wreck": false,
+        "wreckAge": 0,
+        "crashLock": 0,
+        "yawRate": 0,
+        "ai": true,
+        "waypoint": 2,
+        "protected": false,
+        "lastOwned": -1000,
+        "streamed": false,
+        "station": false,
+        "home": [
+          111,
+          0.18,
+          44.03999999999999
+        ],
+        "homeYaw": 0,
+        "homeAI": true,
+        "cruise": 8,
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "v15",
+        "type": "sport",
+        "pos": [
+          31.53179280661837,
+          0.18,
+          159
+        ],
+        "yaw": 1.5707963267948966,
+        "vel": [
+          -0.24085389071804508,
+          0,
+          0
+        ],
+        "speed": 0.24085389071804508,
+        "nitro": false,
+        "paint": "#6099d1",
+        "hull": 100,
+        "burn": 0,
+        "burnBlame": false,
+        "wreck": false,
+        "wreckAge": 0,
+        "crashLock": 0,
+        "yawRate": 0,
+        "ai": true,
+        "waypoint": 3,
+        "protected": false,
+        "lastOwned": -1000,
+        "streamed": false,
+        "station": false,
+        "home": [
+          31.559999999999988,
+          0.18,
+          159
+        ],
+        "homeYaw": 1.5707963267948966,
+        "homeAI": true,
+        "cruise": 9.8,
+        "rotation": [
+          0,
+          1.5707963267948966,
+          0
+        ]
+      },
+      {
+        "id": "v16",
+        "type": "police",
+        "pos": [
+          -3,
+          0.18,
+          117.99338810645173
+        ],
+        "yaw": -3.141592653589793,
+        "vel": [
+          0,
+          0,
+          0.2850923604417677
+        ],
+        "speed": 0.2850923604417677,
+        "nitro": false,
+        "paint": null,
+        "hull": 100,
+        "burn": 0,
+        "burnBlame": false,
+        "wreck": false,
+        "wreckAge": 0,
+        "crashLock": 0,
+        "yawRate": 0,
+        "ai": true,
+        "waypoint": 0,
+        "protected": false,
+        "lastOwned": -1000,
+        "streamed": false,
+        "station": false,
+        "home": [
+          -3,
+          0.18,
+          117.96000000000001
+        ],
+        "homeYaw": -3.141592653589793,
+        "homeAI": true,
+        "cruise": 11.6,
+        "rotation": [
+          0,
+          -3.141592653589793,
+          0
+        ]
+      },
+      {
+        "id": "station-lsia-airliner",
+        "type": "airliner",
+        "pos": [
+          -2800,
+          8.472499999999998,
+          5050
+        ],
+        "yaw": 0,
+        "vel": [
+          0,
+          -1.9499999999999995,
+          0
+        ],
+        "speed": 0,
+        "nitro": false,
+        "paint": null,
+        "hull": 100,
+        "burn": 0,
+        "burnBlame": false,
+        "wreck": false,
+        "wreckAge": 0,
+        "crashLock": 0,
+        "yawRate": 0,
+        "ai": false,
+        "waypoint": 0,
+        "protected": false,
+        "lastOwned": -1000,
+        "streamed": false,
+        "station": true,
+        "home": [
+          -2800,
+          8.7,
+          5050
+        ],
+        "homeYaw": 0,
+        "homeAI": false,
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "station-lsia-stunt",
+        "type": "stunt",
+        "pos": [
+          -3150,
+          8.472499999999998,
+          4650
+        ],
+        "yaw": 0,
+        "vel": [
+          0,
+          -1.9499999999999995,
+          0
+        ],
+        "speed": 0,
+        "nitro": false,
+        "paint": null,
+        "hull": 100,
+        "burn": 0,
+        "burnBlame": false,
+        "wreck": false,
+        "wreckAge": 0,
+        "crashLock": 0,
+        "yawRate": 0,
+        "ai": false,
+        "waypoint": 0,
+        "protected": false,
+        "lastOwned": -1000,
+        "streamed": false,
+        "station": true,
+        "home": [
+          -3150,
+          8.7,
+          4650
+        ],
+        "homeYaw": 0,
+        "homeAI": false,
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "station-base-tank",
+        "type": "tank",
+        "pos": [
+          4300,
+          22.18,
+          3300
+        ],
+        "yaw": -1.5707963267948966,
+        "vel": [
+          0,
+          0,
+          0
+        ],
+        "speed": 0,
+        "nitro": false,
+        "paint": null,
+        "hull": 100,
+        "burn": 0,
+        "burnBlame": false,
+        "wreck": false,
+        "wreckAge": 0,
+        "crashLock": 0,
+        "yawRate": 0,
+        "ai": false,
+        "waypoint": 0,
+        "protected": false,
+        "lastOwned": -1000,
+        "streamed": false,
+        "station": true,
+        "home": [
+          4300,
+          22.65,
+          3300
+        ],
+        "homeYaw": -1.5707963267948966,
+        "homeAI": false,
+        "rotation": [
+          0,
+          -1.5707963267948966,
+          0
+        ]
+      },
+      {
+        "id": "station-base-heli",
+        "type": "heli",
+        "pos": [
+          4420,
+          22.5725,
+          3300
+        ],
+        "yaw": 0,
+        "vel": [
+          0,
+          -1.9499999999999995,
+          0
+        ],
+        "speed": 0,
+        "nitro": false,
+        "paint": null,
+        "hull": 100,
+        "burn": 0,
+        "burnBlame": false,
+        "wreck": false,
+        "wreckAge": 0,
+        "crashLock": 0,
+        "yawRate": 0,
+        "ai": false,
+        "waypoint": 0,
+        "protected": false,
+        "lastOwned": -1000,
+        "streamed": false,
+        "station": true,
+        "home": [
+          4420,
+          22.8,
+          3300
+        ],
+        "homeYaw": 0,
+        "homeAI": false,
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "station-pier-boat",
+        "type": "boat",
+        "pos": [
+          -5216,
+          -0.18,
+          1204
+        ],
+        "yaw": 1.5707963267948966,
+        "vel": [
+          0,
+          0,
+          0
+        ],
+        "speed": 0,
+        "nitro": false,
+        "paint": null,
+        "hull": 100,
+        "burn": 0,
+        "burnBlame": false,
+        "wreck": false,
+        "wreckAge": 0,
+        "crashLock": 0,
+        "yawRate": 0,
+        "ai": false,
+        "waypoint": 0,
+        "protected": false,
+        "lastOwned": -1000,
+        "streamed": false,
+        "station": true,
+        "home": [
+          -5216,
+          -0.18,
+          1204
+        ],
+        "homeYaw": 1.5707963267948966,
+        "homeAI": false,
+        "rotation": [
+          0,
+          1.5707963267948966,
+          0
+        ]
+      },
+      {
+        "id": "station-lsia-airliner-2",
+        "type": "airliner",
+        "pos": [
+          -2610,
+          8.472499999999998,
+          4850
+        ],
+        "yaw": 1.5707963267948966,
+        "vel": [
+          0,
+          -1.9499999999999995,
+          0
+        ],
+        "speed": 0,
+        "nitro": false,
+        "paint": "#3c759e",
+        "hull": 100,
+        "burn": 0,
+        "burnBlame": false,
+        "wreck": false,
+        "wreckAge": 0,
+        "crashLock": 0,
+        "yawRate": 0,
+        "ai": false,
+        "waypoint": 0,
+        "protected": false,
+        "lastOwned": -1000,
+        "streamed": false,
+        "station": true,
+        "home": [
+          -2610,
+          8.7,
+          4850
+        ],
+        "homeYaw": 1.5707963267948966,
+        "homeAI": false,
+        "rotation": [
+          0,
+          1.5707963267948966,
+          0
+        ]
+      },
+      {
+        "id": "station-lsia-stunt-2",
+        "type": "stunt",
+        "pos": [
+          -3310,
+          8.472499999999998,
+          4460
+        ],
+        "yaw": 0,
+        "vel": [
+          0,
+          -1.9499999999999995,
+          0
+        ],
+        "speed": 0,
+        "nitro": false,
+        "paint": "#efc23e",
+        "hull": 100,
+        "burn": 0,
+        "burnBlame": false,
+        "wreck": false,
+        "wreckAge": 0,
+        "crashLock": 0,
+        "yawRate": 0,
+        "ai": false,
+        "waypoint": 0,
+        "protected": false,
+        "lastOwned": -1000,
+        "streamed": false,
+        "station": true,
+        "home": [
+          -3310,
+          8.7,
+          4460
+        ],
+        "homeYaw": 0,
+        "homeAI": false,
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "traffic-0",
+        "type": "taxi",
+        "pos": [
+          -110.64,
+          0.18,
+          -106.83693961766984
+        ],
+        "yaw": -3.141592653589793,
+        "vel": [
+          0,
+          0,
+          7.033113179969804
+        ],
+        "speed": 7.033113179969804,
+        "nitro": false,
+        "paint": "#e8563f",
+        "hull": 100,
+        "burn": 0,
+        "burnBlame": false,
+        "wreck": false,
+        "wreckAge": 0,
+        "crashLock": 0,
+        "yawRate": 0,
+        "ai": true,
+        "waypoint": 0,
+        "protected": false,
+        "lastOwned": -1000,
+        "roadId": "legacy-x-108:0.2",
+        "roadDirection": 1,
+        "streamed": true,
+        "station": false,
+        "home": [
+          -110.64,
+          0.18,
+          -107.71200003645599
+        ],
+        "homeYaw": 0,
+        "homeAI": true,
+        "cruise": 20,
+        "rotation": [
+          0,
+          -3.141592653589793,
+          0
+        ]
+      },
+      {
+        "id": "traffic-1",
+        "type": "sport",
+        "pos": [
+          -129.42505352554113,
+          0.18,
+          -110.60695188349239
+        ],
+        "yaw": 3.490187061448316,
+        "vel": [
+          1.08960806722454,
+          0,
+          0.2668427925676882
+        ],
+        "speed": 0.6229783591916488,
+        "nitro": false,
+        "paint": "#e4d3a0",
+        "hull": 100,
+        "burn": 0,
+        "burnBlame": false,
+        "wreck": false,
+        "wreckAge": 0,
+        "crashLock": 0,
+        "yawRate": 0,
+        "ai": true,
+        "waypoint": 0,
+        "protected": false,
+        "lastOwned": -1000,
+        "roadId": "legacy-z-108:35.1",
+        "roadDirection": 1,
+        "streamed": true,
+        "station": false,
+        "home": [
+          -129.56000000098,
+          0.18,
+          -110.64
+        ],
+        "homeYaw": 0,
+        "homeAI": true,
+        "cruise": 20,
+        "rotation": [
+          0,
+          3.490187061448316,
+          0
+        ]
+      },
+      {
+        "id": "traffic-2",
+        "type": "taxi",
+        "pos": [
+          -128.6849395821939,
+          0.18,
+          -51.36
+        ],
+        "yaw": -1.5707963267948966,
+        "vel": [
+          7.033113179969802,
+          0,
+          0
+        ],
+        "speed": 7.033113179969802,
+        "nitro": false,
+        "paint": "#e8563f",
+        "hull": 100,
+        "burn": 0,
+        "burnBlame": false,
+        "wreck": false,
+        "wreckAge": 0,
+        "crashLock": 0,
+        "yawRate": 0,
+        "ai": true,
+        "waypoint": 0,
+        "protected": false,
+        "lastOwned": -1000,
+        "roadId": "legacy-z-54:39.1",
+        "roadDirection": 1,
+        "streamed": true,
+        "station": false,
+        "home": [
+          -129.56000000098,
+          0.18,
+          -51.36
+        ],
+        "homeYaw": 0,
+        "homeAI": true,
+        "cruise": 20,
+        "rotation": [
+          0,
+          -1.5707963267948966,
+          0
+        ]
+      },
+      {
+        "id": "traffic-3",
+        "type": "sport",
+        "pos": [
+          -110.64,
+          0.18,
+          162.8990604681781
+        ],
+        "yaw": -3.141592653589793,
+        "vel": [
+          0,
+          0,
+          7.033113179969805
+        ],
+        "speed": 7.033113179969805,
+        "nitro": false,
+        "paint": "#6099d1",
+        "hull": 100,
+        "burn": 0,
+        "burnBlame": false,
+        "wreck": false,
+        "wreckAge": 0,
+        "crashLock": 0,
+        "yawRate": 0,
+        "ai": true,
+        "waypoint": 0,
+        "protected": false,
+        "lastOwned": -1000,
+        "roadId": "legacy-x-108:3.1",
+        "roadDirection": 1,
+        "streamed": true,
+        "station": false,
+        "home": [
+          -110.64,
+          0.18,
+          162.024000049392
+        ],
+        "homeYaw": 0,
+        "homeAI": true,
+        "cruise": 20,
+        "rotation": [
+          0,
+          -3.141592653589793,
+          0
+        ]
+      }
+    ]
+  },
+  "action": {
+    "terrainVersion": 13,
+    "stars": 0,
+    "hidden": 0,
+    "seen": false,
+    "mission": "ready",
+    "goal": "\u5f92\u6b65\u524d\u5f80 H \u9280\u884c\u6a19\u8a18\uff0c\u958b\u59cb\u9280\u884c\u6311\u6230",
+    "guardLeft": 0,
+    "hacks": 0,
+    "hackSymbol": "\u25cf",
+    "hackTarget": "\u25c6",
+    "hackTime": 0.7333333333333333,
+    "hackTotal": 4,
+    "heat": 0,
+    "paid": false,
+    "clock": 0.21666666666666665,
+    "guards": [],
+    "pickups": [],
+    "wanted": [],
+    "policeCars": []
+  }
+}

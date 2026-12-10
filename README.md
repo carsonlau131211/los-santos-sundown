@@ -6,6 +6,8 @@
 
 `index.html` 就是整款遊戲。Three.js、向量封面、人物肖像、字體、音效合成器和場景程式都嵌在檔內；沒有 CDN、遠端素材或後端帳號。下載後可直接在支援 **WebGL 2** 的桌面瀏覽器開啟。手機建議使用系統瀏覽器橫向遊玩。若 App 預覽不執行 JavaScript，請使用線上版。
 
+1.3.1 修正了山路被地形遮住、市區高架讀檔掉到橋下，以及路緣穿過交叉路口的問題。[查看修補前後的遊戲畫面與實測紀錄](tests/ROAD-CLIPPING-1.3.1.md)。
+
 ## 第一次進城
 
 麥可穿藍西裝，起始資金 $50,000，子彈時間能放慢周遭的車流與敵人。富蘭克林穿綠衛衣，起始資金 $15,000，在汽車上可發動駕駛專注。崔佛穿白背心，起始資金 $5,000，狂暴期間攻擊傷害加倍，受到的傷害降低 80%。技能持續 8 秒，啟動後 24 秒可再次使用。
@@ -98,7 +100,7 @@ LAP_CHECK=1 node tests/expedition-lap.mjs
 export GAME_URL='http://127.0.0.1:8174/index.html?telemetry=1'
 export LS_QA_WORK="$(mktemp -d)"
 mkdir -p "$LS_QA_WORK/evidence"
-printf 'BUILD 1.3.0 SHA256 %s\n' "$(sha256sum index.html | cut -d' ' -f1)" > "$LS_QA_WORK/CANDIDATE_READY"
+printf 'BUILD 1.3.x SHA256 %s\n' "$(sha256sum index.html | cut -d' ' -f1)" > "$LS_QA_WORK/CANDIDATE_READY"
 python tests/browser-state50.py --wait-seconds 0
 python tests/browser-bridge50.py --reuse-fixture --wait-ready 0
 NAV_BROWSER=1 LAP_CHECK=1 npm test
