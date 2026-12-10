@@ -1,0 +1,116 @@
+{
+  "version": "1.3.3",
+  "sha256": "7c545b27df1b685ed63858497f45d6efe63cb6d683e85a821a045ab2d2973ceb",
+  "testEnvironment": "Chromium / ANGLE SwiftShader, normal saved vehicle, keyboard controls; no runtime world or clock writes.",
+  "nodeTests": 137,
+  "checks": {
+    "true small downtown bridge route": true,
+    "ground lead in before whole ramp": true,
+    "ramp normal car on ground": true,
+    "ramp continuous supported motion": true,
+    "ramp healthy hull no teleport or vehicle loss": true,
+    "ramp trusted keys": true,
+    "ramp no context loss": true,
+    "whole ramp plus true old deck 25-40m": true,
+    "all ramp parts and landing crossed": true,
+    "underpass normal car on ground": true,
+    "underpass continuous supported motion": true,
+    "underpass healthy hull no teleport or vehicle loss": true,
+    "underpass trusted keys": true,
+    "underpass no context loss": true,
+    "ground street crosses upper footprint without pop up": true,
+    "immutable frozen document": true,
+    "no browser errors": true
+  },
+  "runs": {
+    "ramp": {
+      "start": {
+        "x": 54,
+        "y": 0.18,
+        "z": 60
+      },
+      "end": {
+        "x": 96.25322086707602,
+        "y": 12.775,
+        "z": 197.87613506534242
+      },
+      "frameCount": 200,
+      "inputCodes": [
+        "KeyA",
+        "KeyD",
+        "KeyW"
+      ],
+      "onlyTrustedKeys": true,
+      "minY": 0.18,
+      "maxY": 12.775,
+      "minSupportGap": 0.0,
+      "maxSupportGap": 0.003252084967437341,
+      "maxFrameDisplacement": 1.9285154996440546,
+      "maxFrameVerticalStep": 0.20033760545298573,
+      "minHull": 100,
+      "finalHull": 100
+    },
+    "underpass": {
+      "start": {
+        "x": 54,
+        "y": 0.18,
+        "z": 187
+      },
+      "end": {
+        "x": 54,
+        "y": 0.18,
+        "z": 231.22214353926339
+      },
+      "frameCount": 26,
+      "inputCodes": [
+        "KeyW"
+      ],
+      "onlyTrustedKeys": true,
+      "minY": 0.18,
+      "maxY": 0.18,
+      "minSupportGap": 0.0,
+      "maxSupportGap": 0.0,
+      "maxFrameDisplacement": 3.649745857899518,
+      "maxFrameVerticalStep": 0.0,
+      "minHull": 100,
+      "finalHull": 100
+    }
+  },
+  "streetComparison": {
+    "before": {
+      "sha256": "da54555f2d3c07bac3c6b97b9d9f223e6c63d76a684ef1d6aa71752050bed435",
+      "start": {
+        "x": 2.5,
+        "y": 0.18,
+        "z": 24
+      },
+      "end": {
+        "x": 2.5,
+        "y": 0.18,
+        "z": 120.34306206170601
+      }
+    },
+    "after": {
+      "sha256": "7c545b27df1b685ed63858497f45d6efe63cb6d683e85a821a045ab2d2973ceb",
+      "start": {
+        "x": 2.5,
+        "y": 0.18,
+        "z": 24
+      },
+      "end": {
+        "x": 2.5,
+        "y": 0.18,
+        "z": 120.53122506820736
+      }
+    },
+    "selectedDestination": "出生區高架匝道",
+    "gps": "GPS 120 m · 沿紫色路線前進"
+  },
+  "offline": {
+    "mapOpened": true,
+    "errors": [],
+    "networkRequests": []
+  },
+  "consoleErrors": [],
+  "pageErrors": []
+}

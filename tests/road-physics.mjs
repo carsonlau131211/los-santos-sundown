@@ -40,8 +40,8 @@ test('Every atlas segment supports center, both traffic lanes and narrow pavemen
   assert.ok(count>350000,`broad physical coverage: ${count} samples`);
 });
 
-test('Measured unequal-tier cuts persist; all roads except the replaced mainland ramp match the release',()=>{
-  const unaffected=rs=>rs.filter(s=>s.route!=='sea-bridge-mainland-approach').map(s=>[s.id,s.ax,s.az,s.ay,s.bx,s.bz,s.by,s.width,s.kind]);
+test('Measured unequal-tier cuts persist; all roads except the two repaired approaches match the release',()=>{
+  const unaffected=rs=>rs.filter(s=>s.route!=='sea-bridge-mainland-approach' && !(s.route==='beach-bay-bridge'&&s.ax===0&&s.bx===0&&Math.max(s.az,s.bz)<=700)).map(s=>[s.id,s.ax,s.az,s.ay,s.bx,s.bz,s.by,s.width,s.kind]);
   assert.deepEqual(unaffected(A.ROADS),unaffected(B.ROADS));
   for(const site of gradeSites){
     const q=routeAt(site.route,site.x,site.z);

@@ -4,6 +4,7 @@ import { makeStreamWorld, inLegacy } from './stream-world.js';
 import { groundAt, surfaceAt, isWater, regionAt } from './atlas.js';
 import * as atlas from './atlas.js';
 import { makeLandmarks } from './landmarks.js';
+import { COVE, COVE_RAMP, COVE_RAMP_POINTS, COVE_RAIL_SPANS, COVE_SOLIDS, coveSurfaceAt } from './cove-ramp.js';
 
 /** Procedural Pacific-city scenery. All positions use Y-up, and ground is Y=0.
  * No lights, cameras, vehicles, characters or external assets are created here.
@@ -17,11 +18,6 @@ import { makeLandmarks } from './landmarks.js';
  * Building-attached signs, architectural solids and unrelated environmental furniture stay static.
  */
 // Rendering and support share the same dimensions; under-deck traffic keeps its own floor.
-const COVE = Object.freeze({x:100,z:202,length:430,width:14,beamWidth:16,deckY:12.775,baseY:11.35});
-const COVE_SOLIDS=Object.freeze([
-  {x:COVE.x,z:COVE.z,w:COVE.length,d:COVE.beamWidth,y:COVE.baseY,h:12.65-COVE.baseY,type:'cove-soffit'},
-  ...[-1,1].map(side=>({x:COVE.x,z:COVE.z+side*8,w:COVE.length,d:.5,y:12.675,h:1.325,type:'cove-rail'}))
-]);
 function outsideJunctions(min,max,crossings,draw){
   let edge=min;for(const c of crossings){const left=c-6.55,right=c+6.55;if(right<min||left>max)continue;if(left>edge)draw((edge+left)/2,left-edge);edge=Math.max(edge,right);}if(max>edge)draw((edge+max)/2,max-edge);
 }
@@ -275,7 +271,9 @@ function makeCoreWorld(scene) {
   });
   for (const x of roads.xs) for (const z of roads.zs) {
     for (const side of [-1,1]) {
-      trafficSignal(x+side*8.4, z+side*8.4, 'x', -side);
+      // Keep the two ground signal heads completely outside the new incline.
+      const setback=x===54&&z===108?11.4:8.4;
+      trafficSignal(x+side*setback, z+side*8.4, 'x', -side);
       trafficSignal(x-side*8.4, z+side*8.4, 'z', -side);
     }
     hydrant(x+8.1, z+13.5);
@@ -463,7 +461,38 @@ function makeCoreWorld(scene) {
   // A scenic elevated arterial: columns collide, its suspended deck does not block the ground.
   box('concrete',COVE.x,12,COVE.z,COVE.length,1.3,COVE.beamWidth);
   box('asphalt',COVE.x,COVE.deckY-.075,COVE.z,COVE.length,.15,COVE.width);
-  for (const z of [194,210]) { box('cream',100,13.3,z,430,1.25,0.5); box('yellow',100,13.97,z,430,0.06,0.15,false); }
+  for (const s of COVE_RAIL_SPANS) { const x=(s.minX+s.maxX)/2,w=s.maxX-s.minX;box('cream',x,13.3,s.z,w,1.25,.5);box('yellow',x,13.97,s.z,w,.06,.15,false); }
+  for(const x of [-115,315]){
+    box('cream',x,13.3,202,.5,1.25,16);box('yellow',x,13.97,202,.15,.06,16,false);
+    for(const z of [196,198,200,202,204,206,208])box('yellow',x+(x<0?.26:-.26),13.4,z,.035,.28,.8,false);
+  }
+  // One straight, two-lane city entry. Slab vertices and coveRampHeight use
+  // exactly the same 2m stations; neither an offset floor nor an inclined box.
+  const ribbon=(name,material,width,topOffset,bottomOffset,points=COVE_RAMP_POINTS)=>{
+    const vertices=[];
+    const quad=(a,b,c,d)=>vertices.push(...a,...b,...c,...a,...c,...d);
+    for(let i=0;i<points.length-1;i++){
+      const a=points[i],b=points[i+1],left=54-width/2,right=54+width/2;
+      const ay=bottomOffset===null?Math.max(.18,a.y+topOffset):a.y+topOffset,by=bottomOffset===null?Math.max(.18,b.y+topOffset):b.y+topOffset;
+      const al=[left,ay,a.z],ar=[right,ay,a.z],bl=[left,by,b.z],br=[right,by,b.z];
+      const ab=[left,bottomOffset===null?.18:a.y+bottomOffset,a.z],arb=[right,bottomOffset===null?.18:a.y+bottomOffset,a.z],bb=[left,bottomOffset===null?.18:b.y+bottomOffset,b.z],brb=[right,bottomOffset===null?.18:b.y+bottomOffset,b.z];
+      quad(al,bl,br,ar);quad(ab,arb,brb,bb);quad(al,ab,bb,bl);quad(ar,br,brb,arb);
+      if(i===0)quad(al,ar,arb,ab);if(i===points.length-2)quad(bl,bb,brb,br);
+    }
+    const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geometry.computeVertexNormals();
+    const mesh=new THREE.Mesh(geometry,materials[material]);mesh.name=name;mesh.castShadow=true;mesh.receiveShadow=true;root.add(mesh);
+  };
+  ribbon('COVE single ramp / asphalt','asphalt',12,0,-.15);
+  ribbon('COVE single ramp / concrete','concrete',12,-.15,-.45);
+  ribbon('COVE single ramp / grounded toe','concrete',12,-.45,null,COVE_RAMP_POINTS.slice(0,17));
+  box('concrete',54,12.55,187,24,.45,18);
+  box('asphalt',54,12.7,187.25,24,.15,18.5);
+  for(let i=0;i<COVE_RAMP_POINTS.length-1;i++){
+    const a=COVE_RAMP_POINTS[i],b=COVE_RAMP_POINTS[i+1],angle=-Math.atan2(b.y-a.y,b.z-a.z),length=Math.hypot(2,b.y-a.y);
+    for(const side of [-1,1])add('box','cream',54+side*6.25,(a.y+b.y)/2+.575,(a.z+b.z)/2,.5,1.15,length,angle);
+    if(i%6===2)add('box','yellow',54,(a.y+b.y)/2+.012,(a.z+b.z)/2,.17,.024,length,angle,0,0,false);
+  }
+  for(const side of [-1,1])box('cream',54+side*12.25,13.35,186,.5,1.15,16);
   for (let x = -105; x <= 310; x += 36) {
     const cross=roads.xs.find(c=>Math.abs(c-x)<10), pierX=cross===undefined?x:cross+(x<cross?-11:11);
     block('concrete',pierX,COVE.z,3.5,6,11.4); box('concrete',pierX,10.9,COVE.z,8,1.4,11);
@@ -549,12 +578,7 @@ export function makeWorld(scene) {
   let landmarks=null,time=0;
   const world={...core,bounds:atlas.HALF_BOUND||25000,groundAt,onWater:isWater,
     surfaceAt(x,z,yHint=Infinity) {
-      let base=surfaceAt(x,z,yHint);
-      if(Math.abs(x-COVE.x)<=COVE.length/2 && Math.abs(z-COVE.z)<=COVE.beamWidth/2){
-        const y=Math.abs(z-COVE.z)<=COVE.width/2?COVE.deckY:12.65;
-        if(!Number.isFinite(yHint))base=Math.max(base,y);
-        else if(y<=yHint+.22 && Math.abs(y-yHint)<Math.abs(base-yHint))base=y;
-      }
+      const base=coveSurfaceAt(x,z,yHint,surfaceAt(x,z,yHint));
       const extra=landmarks?.surfaceAt?.(x,z,yHint);
       return Number.isFinite(extra)&&extra<=yHint+.3?Math.max(base,extra):base;
     },

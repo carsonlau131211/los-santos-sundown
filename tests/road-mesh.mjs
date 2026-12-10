@@ -77,9 +77,9 @@ test('bridges tunnels and unequal-level crossing retain distinct rendered surfac
  }
 });
 
-test('uncovered core approaches and nonlegacy elevated decks render but flat original streets do not duplicate',()=>{
+test('uncovered core approaches render but spawn street and flat original roads do not duplicate',()=>{
  world.ensureAt(0,-383);
- for(const [x,z,y]of [[0,-383,.18],[0,-320,.18],[0,202,.18+(12-.18)*202/700]]){
+ for(const [x,z,y]of [[0,-383,.18],[0,-320,.18],[0,600,.18+(12-.18)*(600-420)/280]]){
   world.ensureAt(x,z);
   const road=hits(x,z,y,meshes(o=>o.userData.roadSurface)).find(h=>Math.abs(h.point.y-y)<.02);
   assert.ok(road,`actual core approach asphalt at ${x},${z},${y}`);

@@ -1,0 +1,122 @@
+{
+  "id": "cove-ramp",
+  "bridge": {
+    "id": "original-cove-flyover",
+    "x": 100,
+    "z": 202,
+    "y": 12.775,
+    "minX": -115,
+    "maxX": 315,
+    "endBarriers": true
+  },
+  "start": {
+    "x": 54,
+    "z": 60,
+    "y": 0.18
+  },
+  "toe": {
+    "x": 54,
+    "z": 68,
+    "y": 0.18
+  },
+  "crest": {
+    "x": 54,
+    "z": 178,
+    "y": 12.775
+  },
+  "landing": {
+    "minX": 42,
+    "maxX": 66,
+    "minZ": 178,
+    "maxZ": 209,
+    "y": 12.775
+  },
+  "direction": {
+    "x": 0,
+    "z": 1,
+    "yaw": 3.141592653589793,
+    "label": "south along x54 avenue; turn east or west on flat deck"
+  },
+  "geometry": {
+    "width": 12,
+    "ascentStartZ": 68,
+    "ascentEndZ": 178,
+    "profile": "smoothstep sampled piecewise linear every 2m; shared COVE_RAMP_POINTS",
+    "maxGrade": 0.17173107438016455,
+    "railGap": {
+      "z": 194,
+      "minX": 42,
+      "maxX": 66
+    },
+    "groundedToeEndsZ": 100
+  },
+  "streetApproach": [
+    {
+      "x": 3,
+      "z": 24,
+      "y": 0.18
+    },
+    {
+      "x": 3,
+      "z": 54,
+      "y": 0.18
+    },
+    {
+      "x": 54,
+      "z": 54,
+      "y": 0.18
+    },
+    {
+      "x": 54,
+      "z": 60,
+      "y": 0.18
+    },
+    {
+      "x": 54,
+      "z": 68,
+      "y": 0.18
+    }
+  ],
+  "deckTurn": {
+    "start": {
+      "x": 54,
+      "z": 190,
+      "y": 12.775
+    },
+    "radius": 8,
+    "end": {
+      "x": 62,
+      "z": 198,
+      "y": 12.775
+    },
+    "continue": {
+      "x": 95,
+      "z": 198,
+      "y": 12.775
+    }
+  },
+  "underpassControl": [
+    {
+      "x": 54,
+      "z": 108,
+      "y": 0.18,
+      "renderedClearance": 3.3351239669421484
+    },
+    {
+      "x": 54,
+      "z": 162,
+      "y": 0.18,
+      "renderedClearance": 11.423101157024794
+    },
+    {
+      "x": 54,
+      "z": 202,
+      "y": 0.18
+    },
+    {
+      "x": 108,
+      "z": 202,
+      "y": 0.18
+    }
+  ]
+}

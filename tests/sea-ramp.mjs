@@ -20,7 +20,9 @@ const baselineSource=execFileSync('git',['show','v1.3.1:src/atlas.js'],{cwd:new 
 const B=await import(`data:text/javascript;base64,${Buffer.from(baselineSource).toString('base64')}`);
 
 test('One direct mainland ramp replaces the old plateau; all unrelated roads and IDs stay exact',()=>{
-  assert.deepEqual(A.ROADS.filter(r=>r.route!=='sea-bridge-mainland-approach').map(signature),B.ROADS.filter(r=>r.route!=='sea-bridge-mainland-approach').map(signature));
+  const cityLeadIn=r=>r.route==='beach-bay-bridge'&&r.ax===0&&r.bx===0&&Math.min(r.az,r.bz)>=0&&Math.max(r.az,r.bz)<=700;
+  const unchanged=r=>!cityLeadIn(r)&&r.route!=='sea-bridge-mainland-approach';
+  assert.deepEqual(A.ROADS.filter(unchanged).map(signature),B.ROADS.filter(unchanged).map(signature));
   assert.deepEqual(A.SEA_BRIDGE_ENDPOINTS,B.SEA_BRIDGE_ENDPOINTS);
   near(A.ROADS.filter(r=>r.route===A.SEA_BRIDGE_ROUTE).reduce((sum,r)=>sum+Math.hypot(r.dx,r.dz),0),12000);
   const poi=A.POIS.find(p=>p.id==='sea-bridge-ramp');
@@ -37,6 +39,13 @@ test('One direct mainland ramp replaces the old plateau; all unrelated roads and
   }
   const end=ramp.at(-1);near(end.bx,-4800);near(end.bz,10500);near(end.by,65);
   assert.ok(!A.ROADS.some(r=>r.route.includes('mainland')&&r.route!=='sea-bridge-mainland-approach'),'no branching duplicate approaches');
+});
+
+test('The distant sea bridge and its entire mainland approach are identical to published v1.3.2',async()=>{
+  const source=execFileSync('git',['show','v1.3.2:src/atlas.js'],{cwd:new URL('..',import.meta.url),encoding:'utf8'});
+  const previous=await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
+  const sea=r=>[A.SEA_BRIDGE_ROUTE,'sea-bridge-mainland-approach'].includes(r.route);
+  assert.deepEqual(A.ROADS.filter(sea).map(signature),previous.ROADS.filter(sea).map(signature));
 });
 
 test('Level 100m lead-in, gently eased climb and aligned level deck seam have no grade jumps',()=>{

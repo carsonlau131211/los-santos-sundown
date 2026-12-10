@@ -55,18 +55,21 @@ export function makeStreamWorld(scene, core) {
   materials.water=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.48,metalness:.12,flatShading:true});
   // A small ambient floor keeps the concrete underside legible even in Low.
   materials.span=new THREE.MeshStandardMaterial({color:'#c6c9bc',roughness:.9,emissive:'#8a9187',emissiveIntensity:.32});
-  // The mainland turnoff is visible from a normal car on the public road.
-  // The single sign texture is generated locally and reused across detail rebuilds.
-  let rampSignMap=null;
-  if(typeof document!=='undefined' && document.createElement){
-    const canvas=document.createElement('canvas');canvas.width=768;canvas.height=256;
-    const ctx=canvas.getContext?.('2d');
-    if(ctx){ctx.fillStyle='#13594e';ctx.fillRect(0,0,768,256);ctx.strokeStyle='#dfecdf';ctx.lineWidth=7;ctx.strokeRect(10,10,748,236);
-      ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='bold 69px sans-serif';ctx.fillText('跨海大橋',384,102);
-      ctx.font='bold 43px sans-serif';ctx.fillText('↗  上橋匝道',384,174);ctx.font='bold 23px sans-serif';ctx.fillText('PACIFIC BRIDGE  /  WEST',384,216);
-      rampSignMap=new THREE.CanvasTexture(canvas);rampSignMap.colorSpace=THREE.SRGBColorSpace;}
+  // Offline, localised road signs share the same layout; their graphics are not hitboxes.
+  function rampSign(title,arrow,caption,background){
+    let map=null;
+    if(typeof document!=='undefined' && document.createElement){
+      const canvas=document.createElement('canvas');canvas.width=768;canvas.height=256;
+      const ctx=canvas.getContext?.('2d');
+      if(ctx){ctx.fillStyle=background;ctx.fillRect(0,0,768,256);ctx.strokeStyle='#dfecdf';ctx.lineWidth=7;ctx.strokeRect(10,10,748,236);
+        ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='bold 69px sans-serif';ctx.fillText(title,384,102);
+        ctx.font='bold 43px sans-serif';ctx.fillText(arrow,384,174);ctx.font='bold 23px sans-serif';ctx.fillText(caption,384,216);
+        map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace;}
+    }
+    return new THREE.MeshBasicMaterial({color:map?'#ffffff':background,map});
   }
-  materials.rampGuide=new THREE.MeshBasicMaterial({color:rampSignMap?'#ffffff':'#13594e',map:rampSignMap});
+  materials.rampGuide=rampSign('跨海大橋','↗  上橋匝道','PACIFIC BRIDGE  /  WEST','#13594e');
+  materials.coveGuide=rampSign('出生區高架','↑  上橋匝道','COVE  /  DOWNTOWN','#19527a');
   const dummy=new THREE.Object3D(),q=new THREE.Quaternion(),mat=new THREE.Matrix4();
   const ribbons=makeRoadRibbons(atlas.ROADS);
   const spanCache=new Map();
@@ -275,6 +278,16 @@ export function makeStreamWorld(scene, core) {
       const y=groundAt(signX,signZ);
       for(const shift of [-3.6,3.6]){box('metal',signX+shift,y+3,signZ,.24,6,.24);addSolid(signX+shift,signZ,.24,.24,y,6);}
       box('rampGuide',signX,y+6.6,signZ,11,3.67,.23);addSolid(signX,signZ,11,.23,y+4.765,3.67);
+    }
+    const coveEntrance=atlas.POIS.find(p=>p.id==='spawn-flyover-ramp');
+    if(coveEntrance && gridAt(coveEntrance.x+9)===ix && gridAt(coveEntrance.z-6)===iz){
+      const x=coveEntrance.x+9,z=coveEntrance.z-6,y=coveEntrance.y;
+      box('metal',x,y+2,z,.2,4,.2);addSolid(x,z,.2,.2,y,4);
+      // The cell's flat-color proxy geometry has no UVs. Keep the printed face
+      // as one shared-geometry draw so the entrance is legible even in Low.
+      const panel=new THREE.Mesh(geometries.box,materials.coveGuide);panel.name='COVE / downtown ramp entrance sign';
+      panel.position.set(x,y+3.9,z);panel.scale.set(4.8,1.6,.14);group.add(panel);
+      addSolid(x,z,4.8,.14,y+3.1,1.6);
     }
     const vertices=yield* terrainJob(group,x0,z0,CHUNK_SIZE,detailed?50:125);
     const realLamps=new Set();
@@ -592,7 +605,7 @@ export function makeStreamWorld(scene, core) {
     life:life.info(),lod:{tiles:farRoot.children.length,meshes:farMeshes,step:312.5,extent:HALF_BOUND},bridge:{route:bridgeRoute,length:12000,sections:bridgeRoot.children.length},sharedFixtureGeometries:batchCache.size};}
   function dispose() {
     if(disposed)return;disposed=true;cancelJob();for(const key of [...chunks.keys()])unload(key);
-    life.dispose();rampSignMap?.dispose();
+    life.dispose();materials.rampGuide.map?.dispose();materials.coveGuide.map?.dispose();
     farRoot.traverse(o=>{if(o.isMesh)o.geometry.dispose();});bridgeRoot.traverse(o=>{if(o.isInstancedMesh)o.dispose();});for(const s of skylines)s.group.traverse(o=>{if(o.isInstancedMesh)o.dispose();});
     for(const g of batchCache.values())g.dispose();for(const g of Object.values(geometries))g.dispose();for(const m of Object.values(materials))m.dispose();scene.remove(root);saved.clear();
   }

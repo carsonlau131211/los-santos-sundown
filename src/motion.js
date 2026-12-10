@@ -424,7 +424,8 @@ export function makeMotion(scene, camera, world, g) {
       v.speed = longitudinal;
       const ahead=v.pos.clone().add(new THREE.Vector3(-Math.sin(v.yaw)*2,0,-Math.cos(v.yaw)*2));
       const slope=expedition && !boat ? clamp(Math.atan2(floorAt(ahead)-floorAt(v.pos),2),-.6,.6) : 0;
-      v.mesh.rotation.set(boat ? Math.sin(clock * 1.7) * .025 : slope, v.yaw, boat ? -steering * longitudinal * .003 : 0);
+      // Apply road pitch about the car's lateral axis, not the world's X axis.
+      v.mesh.rotation.set(boat ? Math.sin(clock * 1.7) * .025 : slope, v.yaw, boat ? -steering * longitudinal * .003 : 0, boat ? 'XYZ' : 'YXZ');
     }
     currentSpeed = Math.hypot(v.vel.x, v.vel.z);
     if (lookIdle > 1.6 && currentSpeed > 1.5) { yaw = turn(yaw, v.yaw, 2.1, dt); pitch = damp(pitch, air ? .08 : .045, 1.4, dt); }

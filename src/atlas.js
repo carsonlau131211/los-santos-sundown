@@ -44,6 +44,7 @@ export const ZONES = [
   { id:'chiliad', name:'乞力耶德山', en:'Mount Chiliad', x:2400, z:-4950 }
 ];
 export const POIS = [
+  {id:'spawn-flyover-ramp',name:'出生區高架匝道',x:54,z:68,y:.18,kind:'landmark'},
   {id:'bank',name:'太平洋銀行',x:9,z:-22,kind:'bank'},
   {id:'store',name:'武裝國度槍店',x:-57,z:28,kind:'store'},
   {id:'garage',name:'洛聖都改車王',x:57,z:71,kind:'garage'},
@@ -151,7 +152,13 @@ for(const id of ['hills','beach','desert']) {
 }
 // Regional arterials. Bridges have real deck heights and long gradual ramps.
 path('hills-arterial',[p(0,0,.18),p(0,-500,.18),p(-700,-1200,45),p(-1650,-2450,145.18)],20);
-path('beach-bay-bridge',[p(0,0,.18),p(0,700,12),p(-500,1000,24),p(-4250,1000,24),p(-4750,1000,2.18)],24,'bridge');
+// Michael spawns on legacy-x0, which already runs to z=420. The old sloped
+// 24m-wide duplicate ran through the car roof and every crossing on that street.
+// Share the original street to its endpoint; rise only beyond the hand-built pavement.
+// Keep old downstream road/traffic IDs: the replaced 0..700 alignment used six raw stations.
+serial+=3;
+path('beach-bay-bridge',[p(0,420,.18),p(0,700,12)],24,'ramp');
+path('beach-bay-bridge',[p(0,700,12),p(-500,1000,24),p(-4250,1000,24),p(-4750,1000,2.18)],24,'bridge');
 path('airport-arterial',[p(0,0,.18),p(54,420,.18),p(-700,1500,18),p(-1700,2500,15),p(-2450,3500,8.18),p(-2450,4300,8.18),p(-2800,4300,8.18)],22);
 path('desert-arterial',[p(0,0,.18),p(1000,-800,18),p(2300,-1800,42),p(3650,-1800,48.18)],22);
 path('coast-road',[p(-4750,1000,2.18),p(-4500,2200,6),p(-4000,2900,8.18),p(-2800,4300,8.18)],18);
@@ -397,7 +404,7 @@ function terrainSample(x,z,cell,summitHeight=SUMMIT_HEIGHT) {
 export function groundAt(x,z){return core(x,z) ? .18 : terrainSample(x,z,cellAt(x,z));}
 // Retain the actual v1.2 mountain and cut/fill shoulders for ground-point saves.
 // This is a migration-only sampler, not an alternate gameplay terrain surface.
-const legacySegments=legacyRoadRaw.filter(s=>!['chiliad-ascent','summit-platform'].includes(s.route));
+const legacySegments=legacyRoadRaw.filter(s=>!['chiliad-ascent','summit-platform'].includes(s.route) && !(s.route==='beach-bay-bridge'&&s.kind==='ramp')); // Former approach was a non-filling bridge in v1.2.
 function legacyPath(points,width,kind){
   for(let i=1;i<points.length;i++){
     const a=points[i-1],b=points[i],n=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/130));
