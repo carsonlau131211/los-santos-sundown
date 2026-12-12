@@ -6,6 +6,12 @@
 
 `index.html` 就是整款遊戲。Three.js、向量封面、人物肖像、字體、音效合成器和場景程式都嵌在檔內；沒有 CDN、遠端素材或後端帳號。下載後可直接在支援 **WebGL 2** 的桌面瀏覽器開啟。手機建議使用系統瀏覽器橫向遊玩。若 App 預覽不執行 JavaScript，請使用線上版。
 
+**1.3.5 商店室內：** 徒步走到 LARK 麵包店或 COVE MART 便利店門口，按 **F** 進入。室內使用第一人稱鏡頭，以 WASD 走動；靠近收銀臺按 **F** 可取得 $2,000–$5,000，並觸發兩星通緝。原本已有更高星數時不會降星。每間收銀機各有 10 分鐘遊戲時間的補款冷卻，重讀存檔或換主角都不會清除。回到 EXIT 門口按 **F** 返回街頭；便利店左側也保留彈藥補給。地圖可選「出生區商店街」或「海灣便利店入口」導航。
+
+實機畫面：麵包店[室內](tests/evidence/1.3.5/bakery-indoor.png)／[收銀機搶劫](tests/evidence/1.3.5/bakery-robbery.png)，便利店[室內](tests/evidence/1.3.5/convenience-indoor.png)／[收銀機搶劫](tests/evidence/1.3.5/convenience-robbery.png)。室內 Playwright 的 180 項檢查通過；完整 `NAV_BROWSER=1 LAP_CHECK=1 npm test` 為 165／165 通過、沒有跳過。v1.0、v1.1 真實舊存檔遷移與離線地圖導航亦通過。
+
+現有 Playwright 的 graphics、controls、fixture、person、vehicle 五個案例全數通過。畫質案例從預設 Ultra 啟動，再用實際設定介面切換四檔；使用 Chromium SwiftShader 軟體渲染與 120 秒影格等待，不調低畫質或改動斷言。候選檔雜湊、檢查項目與測試條件收錄於 [1.3.5 驗證紀錄](tests/evidence/1.3.5/checks.json)。
+
 **1.3.4 沿路街景：** 按 **M → 出生區商店街**，就能導航到麥可出生地旁的麵包店。市中心添了唱片行和公寓，也翻新了餐館、書店和裁縫店的門面。城外道路可看到海濱旅館、好麥塢山區住宅、沙漠公路的維修棚，以及機場外圍的物流廠房。新建物有碰撞，沿用現有的存檔；本次新增的是建築外觀，未加入店內空間。
 
 同位置實機對照：商店街[更新前](tests/evidence/1.3.4/city-before.png)／[更新後](tests/evidence/1.3.4/city-after.png)，海濱公路[更新前](tests/evidence/1.3.4/coast-before.png)／[更新後](tests/evidence/1.3.4/coast-after.png)。跑車[沿出生街前進約 67 公尺](tests/evidence/1.3.4/street-drive.png)，車況維持 100%。[測試紀錄](tests/evidence/1.3.4/checks.json)也包含上橋、走橋下及斷網開圖導航的結果。
@@ -113,6 +119,20 @@ python tests/browser-state50.py --wait-seconds 0
 python tests/browser-bridge50.py --reuse-fixture --wait-ready 0
 NAV_BROWSER=1 LAP_CHECK=1 npm test
 ```
+
+室內由 `src/shop-layout.js` 定義門口與房間座標，`src/shop-interior-models.js` 建立批次幾何和碰撞。`src/shop-interiors.js` 處理 F 鍵進出、收銀機距離、HUD 與室內讀檔；`src/action.js` 沿用原通緝和錢包系統，獨立保存 `shopRobberies`，不改動銀行劫案進度。
+
+存檔仍使用 `ls-sundown:v1` 與 `version: 1`。新的 `shopInteriors.location` 是選填欄位，舊存檔不需要遷移。室內存檔的 `motion.pos` 和當前主角位置會保存為真實店門口；新版再由選填欄位恢復室內位置，舊版讀取時則安全留在街上。三主角錢包、武器與載具資料沿用原格式。
+
+下列測試使用同一個建置檔，以普通存檔安排門口起點，再透過 Playwright 實際按 F、W、S 驗證兩店進出、收銀機搶劫及重讀存檔。先用上面的 8174 伺服器提供遊戲，再執行：
+
+```sh
+SHOP_QA_WORK="$(mktemp -d)"
+sha256sum index.html | cut -d' ' -f1 > "$SHOP_QA_WORK/CANDIDATE_READY"
+python tests/browser-shop-interiors.py --url "$GAME_URL" --work "$SHOP_QA_WORK"
+```
+
+若在軟體渲染主機重跑原有撞擊／畫質測試，可設定 `PLAYWRIGHT_FRAME_TIMEOUT_MS=120000`，並以 `--executable /usr/bin/chromium` 指定已安裝的瀏覽器。省略該環境變數時，仍使用原來的 25 秒影格等待。
 
 GitHub Pages 從 `gh-pages` 分支的根目錄發佈。修改原始碼後，在 `main` 重新建置、提交並推送，然後執行 `git push origin main:gh-pages` 更新正式站。不需資料庫或環境變數。
 

@@ -54,6 +54,8 @@ from playwright.sync_api import sync_playwright
 
 SAVE = 'ls-sundown:v1'
 PREF = 'ls-sundown:settings'
+# Optional software-renderer startup allowance; defaults retain prior behavior.
+FRAME_TIMEOUT = int(os.environ.get('PLAYWRIGHT_FRAME_TIMEOUT_MS', '25000'))
 SEED = 0x51A7
 RNG = """(() => { let seed = %d; Math.random = () =>
     ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
@@ -167,7 +169,7 @@ class Case:
     def start(self):
         self.page.locator('#launch').click()
         self.page.wait_for_function('() => typeof window.lsDiagnostics === "function" '
-                                    '&& window.lsDiagnostics()?.frames > 0', timeout=25000)
+                                    '&& window.lsDiagnostics()?.frames > 0', timeout=FRAME_TIMEOUT)
         self.page.locator('#home').wait_for(state='hidden')
         self.report['renderer'] = self.page.evaluate("""() => {
             const c=document.querySelector('#game canvas');
@@ -188,7 +190,7 @@ class Case:
     def frames(self, n=5):
         initial = self.diag()['frames']
         self.page.wait_for_function('(n) => window.lsDiagnostics().frames >= n',
-                                    arg=initial+n, timeout=25000)
+                                    arg=initial+n, timeout=FRAME_TIMEOUT)
         return self.diag()
 
     def snapshot(self, label, d=None):

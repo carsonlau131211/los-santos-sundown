@@ -276,7 +276,7 @@ export function makeMotion(scene, camera, world, g) {
     return null;
   }
   function nearVehicle() {
-    if (g.vehicle) return null;
+    if (g.vehicle || g.shopInterior) return null;
     let best = null, distance = 5.4;
     for (const v of vehicles) {
       const dock=atDock(v) && g.pos.y>.3 && Math.abs(surface(g.pos.x,g.pos.z,g.pos.y)-g.pos.y)<.6;
@@ -516,6 +516,12 @@ export function makeMotion(scene, camera, world, g) {
     const air = g.vehicle && isAir(g.vehicle);
     const eye = g.pos.clone().add(new THREE.Vector3(0, g.vehicle ? air ? g.vehicle.type==='airliner' ? 5.4 : 2 : 1.6 : 1.38, 0));
     direction.set(-Math.sin(yaw) * Math.cos(pitch), -Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch));
+    if (g.shopInterior && !g.vehicle) {
+      // Enclosed rooms use an eye-level camera, never a chase camera behind a wall.
+      heroes[active].mesh.visible = false;
+      camera.position.copy(eye); camera.lookAt(eye.clone().add(direction));
+      camera.updateMatrixWorld(); return;
+    }
     const distance = g.vehicle ? air ? g.vehicle.type === 'airliner' ? 34 : ['jet','stunt'].includes(g.vehicle.type) ? 14 : 10 : 7 : 4.3;
     const desired = eye.clone().addScaledVector(direction, -distance);
     if (!g.vehicle) desired.add(new THREE.Vector3(Math.cos(yaw) * .55, .12, -Math.sin(yaw) * .55));
@@ -738,6 +744,17 @@ export function makeMotion(scene, camera, world, g) {
     }
     view(0); saveActive();
   }
+  function placeOnFoot(position, heading = 0, elevation = .035) {
+    if (g.vehicle || !position?.isVector3 || ![position.x,position.y,position.z].every(Number.isFinite)) return false;
+    const h = heroes[active];
+    g.pos.copy(position); h.pos.copy(position); h.vel.set(0,0,0);
+    h.vehicle = null; h.parachute = false; h.falling = 0; h.chute.visible = false;
+    h.mesh.position.copy(position); h.mesh.visible = true;
+    yaw = wrap(finite(heading)); pitch = clamp(finite(elevation,.035),-.85,.9);
+    currentSpeed = 0; lookIdle = 0; transition = null;
+    loadAt(position); camera.position.copy(position).add(new THREE.Vector3(0,1.38,0));
+    view(1); saveActive(); return true;
+  }
   function recoverVehicles(dt) {
     for (const v of vehicles) if (v.wreck) {
       v.wreckAge += dt;
@@ -794,7 +811,7 @@ export function makeMotion(scene, camera, world, g) {
   camera.position.copy(g.pos).add(new THREE.Vector3(.55, 1.6, 4.3));
   streamTraffic(true); view(1); g.aim = aim;
   return { update, interact, switchTo, radar, state, restore, respawn, nearVehicle, aim, look,
-    taxiTo, transitInfo, collisionCars: () => vehicles, reconcile, wreckVehicle, recoverVehicles,
+    taxiTo, transitInfo, placeOnFoot, collisionCars: () => vehicles, reconcile, wreckVehicle, recoverVehicles,
     get yaw() { return yaw; }, get speed() { return currentSpeed; },
     get radio() { return g.vehicle && radioIndex < 3 ? radioIndex : -1; }, cycleRadio };
 }

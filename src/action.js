@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { makePerson, makeVehicle } from './models.js';
 import { personCapsule, rayCapsule, sweepPersonOBB, makeRagdoll } from './ragdoll.js';
 import { roadsIn as atlasRoadsIn } from './atlas.js';
+import { SHOP_SITES } from './shop-layout.js';
 
 // Fictional, non-graphic arcade simulation. All timers use simDt except visual FX.
 export function makeAction(scene, world, g) {
@@ -26,6 +27,8 @@ export function makeAction(scene, world, g) {
   let fireCooldown = 0, spawnCooldown = 2, savePending = false, saving = false;
   let mission = 'ready', hacks = 0, paid = false, hackCooldown = 0;
   let heli = null, lootBag = null, alertCooldown = 0, nextId = 1;
+  const shopRobberies = {};
+  const SHOP_COOLDOWN = 600;
   let guardSetup = false;
   let npcCooldown = 6;
   const hackSequence = [2, 0, 3, 1], symbols = ['●', '▲', '◆', '■'];
@@ -403,6 +406,27 @@ export function makeAction(scene, world, g) {
     stars = Math.max(stars, Math.min(5, tier)); hidden = 0; dirty();
     if (stars > before && alertCooldown <= 0) { sound('alert'); notify(`通緝 ${stars} 星：離開視線、藏入街巷。`); alertCooldown = 3; }
   }
+  function shopRobberyInfo(id) {
+    const entry = shopRobberies[id];
+    return { remaining: Math.max(0,(entry?.readyAt ?? 0)-clock), amount:entry?.amount ?? 0, count:entry?.count ?? 0 };
+  }
+  function robRegister(id) {
+    const shop = SHOP_SITES.find(s=>s.id===id);
+    if (!shop || g.shopInterior!==id || g.vehicle || g.hp<=0) return false;
+    const p = shop.register, o = shop.origin;
+    if (Math.hypot(g.pos.x-o.x-p.x,g.pos.z-o.z-p.z)>shop.registerReach || Math.abs(g.pos.y-o.y)>.6) return false;
+    const info = shopRobberyInfo(id);
+    if (info.remaining>0) { notify(`收銀機已清空　·　${Math.ceil(info.remaining)} 秒後補款。`); return true; }
+    const amount = Math.floor(random(2000,5001));
+    // Consume the register BEFORE callbacks. Reloading, repeating F, or changing
+    // characters cannot duplicate the same payout or reset the bank mission.
+    shopRobberies[id] = {readyAt:clock+SHOP_COOLDOWN,amount,count:Math.min(1000000,info.count+1)};
+    heat = Math.max(heat,6); raiseCrime(0,2); dirty();
+    g.addCash?.(amount); sound('cash');
+    g.event?.('shopRobbery',{id,amount,stars});
+    notify(`${shop.name}　·　取得 $${amount.toLocaleString('en-US')}，通緝 ${stars} 星。`);
+    return true;
+  }
   function makeCash(pos, amount, id = null, body = null) {
     if (cash.length >= 32) { const old = cash.shift(); dispose(old.root); }
     const root = new THREE.Group(); root.position.copy(pos); root.position.y = surface(pos.x,pos.z,pos.y) + .55;
@@ -698,6 +722,7 @@ export function makeAction(scene, world, g) {
     return { terrainVersion:13, stars, hidden, seen, mission, goal: goal(), guardLeft: units.filter(u => u.kind === 'guard').length,
       hacks, hackSymbol: symbols[Math.floor(clock / .95) % 4], hackTarget: symbols[hackSequence[Math.min(hacks, 3)]],
       hackTime: .95 - clock % .95, hackTotal: 4, heat, paid, clock,
+      shopRobberies:Object.fromEntries(Object.entries(shopRobberies).map(([id,entry])=>[id,{...entry}])),
       guards: units.filter(u => u.kind === 'guard').map(u => ({ x: u.pos.x, y:u.pos.y, z: u.pos.z, hp: u.hp })),
       pickups: cash.map(c => ({ x: c.pos.x, y:surface(c.pos.x,c.pos.z,c.pos.y), z: c.pos.z, amount: c.amount, life: c.life, id: c.id })),
       wanted: units.filter(u => u.kind === 'cop').map(u => ({ x: u.pos.x, y:u.pos.y, z: u.pos.z, hp: u.hp, fib: !!u.fib })),
@@ -724,6 +749,13 @@ export function makeAction(scene, world, g) {
     seen = !!data.seen && stars > 0; hacks = THREE.MathUtils.clamp(Math.floor(Number(data.hacks) || 0), 0, 4);
     clock = Math.max(0, Number(data.clock) || 0); paid = mission === 'done' || !!data.paid;
     if (paid && mission === 'escape') mission = 'done';
+    for (const id of Object.keys(shopRobberies)) delete shopRobberies[id];
+    for (const {id} of SHOP_SITES) {
+      const entry = data.shopRobberies?.[id];
+      if (!entry || !Number.isFinite(entry.readyAt) || !Number.isFinite(entry.amount) || !Number.isFinite(entry.count)) continue;
+      shopRobberies[id] = {readyAt:THREE.MathUtils.clamp(entry.readyAt,0,clock+SHOP_COOLDOWN),
+        amount:THREE.MathUtils.clamp(Math.floor(entry.amount),2000,5000),count:THREE.MathUtils.clamp(Math.floor(entry.count),1,1000000)};
+    }
     if (mission === 'vault' && hacks >= 4) mission = 'bag';
     if (mission === 'guards') setupGuards(Array.isArray(data.guards) ? data.guards.filter(p => Number.isFinite(p.x) && Number.isFinite(p.z)) : null);
     for (const item of (Array.isArray(data.pickups) ? data.pickups : []).slice(0, 32)) {
@@ -935,11 +967,11 @@ export function makeAction(scene, world, g) {
     }
   }
   function diagnostics() {
-    return { population: populationInfo(), people: [...people,...units].filter(e=>!e.dead).map(e=>({id:e.id,kind:e.kind,x:e.pos.x,y:e.pos.y,z:e.pos.z,hp:e.hp,capsule:{...e.capsule}})),
+    return { stars,mission,shopRobberies:state().shopRobberies,population: populationInfo(), people: [...people,...units].filter(e=>!e.dead).map(e=>({id:e.id,kind:e.kind,x:e.pos.x,y:e.pos.y,z:e.pos.z,hp:e.hp,capsule:{...e.capsule}})),
       ragdolls: ragdolls.map(b=>({id:b.id,kind:b.kind,x:b.root.position.x,y:b.root.position.y,z:b.root.position.z,sleeping:b.sleeping,age:b.age,
         joints:b.nodes.map(n=>({x:n.p.x,y:n.p.y,z:n.p.z})),constraints:b.constraints.length})),
       cash: cash.map(c=>({id:c.id,amount:c.amount,x:c.pos.x,y:c.pos.y,z:c.pos.z,available:c.root.visible})),
       cars: cars.map(c=>({id:c.id,type:c.type,x:c.pos.x,y:c.pos.y,z:c.pos.z,vel:c.vel.toArray(),hull:c.hull,wreck:c.wreck,crashLock:c.crashLock})), effects:effects.length };
   }
-  return { update, fire, interact, radar, state, restore, resetOnDown, vehicleSweep, blastAt, collisionCars:()=>cars, diagnostics, populationInfo, populateAt };
+  return { update, fire, interact, radar, state, restore, resetOnDown, robRegister, shopRobberyInfo, vehicleSweep, blastAt, collisionCars:()=>cars, diagnostics, populationInfo, populateAt };
 }

@@ -1,0 +1,847 @@
+{
+  "version": "1.3.5",
+  "candidate": {
+    "sha256": "f6ac5967bbf66065b5f5788e6fad30186c1788f448d4d96121bfcda8677c1fd1",
+    "bytes": 1094161
+  },
+  "build": {
+    "command": "npm run build",
+    "status": "passed"
+  },
+  "unitRegression": {
+    "command": "NAV_BROWSER=1 LAP_CHECK=1 npm test",
+    "tests": 165,
+    "passed": 165,
+    "failed": 0,
+    "skipped": 0
+  },
+  "shopPlaywright": {
+    "status": "passed",
+    "command": "python tests/browser-shop-interiors.py --url \"$GAME_URL\" --work \"$SHOP_QA_WORK\"",
+    "checks": 180,
+    "passed": 180,
+    "failures": [],
+    "cases": [
+      "ordinary-v11-unmodified",
+      "lark-bakery",
+      "cove-mart",
+      "ordinary-v11-custom-owners",
+      "lark-bakery-five-stars",
+      "malformed-optional-location"
+    ],
+    "method": "Chromium headless, ANGLE SwiftShader; normal launch, trusted F/W/S/Escape; ordinary localStorage v1 save staging on the home screen and normal reload. Read-only lsDiagnostics() and actual localStorage save snapshots; event-only observer. No runtime teleport, clock/random/scene modifications, hardware-FPS claims, source changes, builds, or server startup.",
+    "harnessSha256": "276b61ed584cb24b17ac623d346849cc74b9c7025d8c50e2fe6a4e1a135695ee",
+    "trustedKeyEvents": 70,
+    "immutableDocumentLoads": 14,
+    "errors": {
+      "pageErrors": [],
+      "consoleErrors": [],
+      "requestFailures": [],
+      "httpErrors": [],
+      "blockedRequests": []
+    },
+    "results": {
+      "ordinary-v11-unmodified original seed has no shop fields": {
+        "passed": true
+      },
+      "ordinary-v11-unmodified version1 and same storage key": {
+        "passed": true
+      },
+      "ordinary-v11-unmodified all three wallets": {
+        "passed": true
+      },
+      "ordinary-v11-unmodified hero": {
+        "passed": true
+      },
+      "ordinary-v11-unmodified weapon": {
+        "passed": true
+      },
+      "ordinary-v11-unmodified ammo": {
+        "passed": true
+      },
+      "ordinary-v11-unmodified waypoint": {
+        "passed": true
+      },
+      "ordinary-v11-unmodified motion radio": {
+        "passed": true
+      },
+      "ordinary-v11-unmodified motion hero": {
+        "passed": true
+      },
+      "ordinary-v11-unmodified motion vehicle": {
+        "passed": true
+      },
+      "ordinary-v11-unmodified hero vehicle ownership": {
+        "passed": true
+      },
+      "ordinary-v11-unmodified all original vehicle ids": {
+        "passed": true
+      },
+      "ordinary-v11-unmodified car paint nitro hull protection": {
+        "passed": true
+      },
+      "ordinary-v11-unmodified bank state": {
+        "passed": true
+      },
+      "ordinary-v11-unmodified remains exterior": {
+        "passed": true
+      },
+      "lark-bakery diagnostics contract": {
+        "passed": true
+      },
+      "lark-bakery two shop ids": {
+        "passed": true
+      },
+      "lark-bakery site contract lark-bakery": {
+        "passed": true
+      },
+      "lark-bakery site contract cove-mart": {
+        "passed": true
+      },
+      "lark-bakery staged on foot entrance": {
+        "passed": true
+      },
+      "lark-bakery entered local [0,0,3]": {
+        "passed": true
+      },
+      "lark-bakery entry wallet unchanged": {
+        "passed": true
+      },
+      "lark-bakery entry save optional indoor location": {
+        "passed": true
+      },
+      "lark-bakery entry save safe exterior motion": {
+        "passed": true
+      },
+      "lark-bakery entry save safe exterior active hero": {
+        "passed": true
+      },
+      "lark-bakery walked customer side": {
+        "passed": true
+      },
+      "lark-bakery immediate integer payout 2000..5000": {
+        "passed": true,
+        "detail": 4267
+      },
+      "lark-bakery only active wallet credited": {
+        "passed": true
+      },
+      "lark-bakery wanted at least two without reset": {
+        "passed": true,
+        "detail": 2
+      },
+      "lark-bakery per-id cooldown ledger": {
+        "passed": true
+      },
+      "lark-bakery robbery does not mutate bank": {
+        "passed": true
+      },
+      "lark-bakery immediate repeat no duplicate gain": {
+        "passed": true
+      },
+      "lark-bakery counter blocks walking through register": {
+        "passed": true
+      },
+      "lark-bakery Escape save optional indoor location": {
+        "passed": true
+      },
+      "lark-bakery Escape save safe exterior motion": {
+        "passed": true
+      },
+      "lark-bakery Escape save safe exterior active hero": {
+        "passed": true
+      },
+      "lark-bakery preserved inside version1 and same storage key": {
+        "passed": true
+      },
+      "lark-bakery preserved inside all three wallets": {
+        "passed": true
+      },
+      "lark-bakery preserved inside hero": {
+        "passed": true
+      },
+      "lark-bakery preserved inside weapon": {
+        "passed": true
+      },
+      "lark-bakery preserved inside ammo": {
+        "passed": true
+      },
+      "lark-bakery preserved inside waypoint": {
+        "passed": true
+      },
+      "lark-bakery preserved inside motion radio": {
+        "passed": true
+      },
+      "lark-bakery preserved inside motion hero": {
+        "passed": true
+      },
+      "lark-bakery preserved inside motion vehicle": {
+        "passed": true
+      },
+      "lark-bakery preserved inside hero vehicle ownership": {
+        "passed": true
+      },
+      "lark-bakery preserved inside all original vehicle ids": {
+        "passed": true
+      },
+      "lark-bakery preserved inside car paint nitro hull protection": {
+        "passed": true
+      },
+      "lark-bakery preserved inside bank state": {
+        "passed": true
+      },
+      "lark-bakery reload same indoor id": {
+        "passed": true
+      },
+      "lark-bakery reload same local position": {
+        "passed": true
+      },
+      "lark-bakery reload wallet ledger retained": {
+        "passed": true
+      },
+      "lark-bakery reload repeat still no gain": {
+        "passed": true
+      },
+      "lark-bakery walked to exit": {
+        "passed": true
+      },
+      "lark-bakery returned safe exterior": {
+        "passed": true
+      },
+      "lark-bakery exit no wallet ledger change": {
+        "passed": true
+      },
+      "lark-bakery no stale optional location outside": {
+        "passed": true
+      },
+      "lark-bakery preserved after exit version1 and same storage key": {
+        "passed": true
+      },
+      "lark-bakery preserved after exit all three wallets": {
+        "passed": true
+      },
+      "lark-bakery preserved after exit hero": {
+        "passed": true
+      },
+      "lark-bakery preserved after exit weapon": {
+        "passed": true
+      },
+      "lark-bakery preserved after exit ammo": {
+        "passed": true
+      },
+      "lark-bakery preserved after exit waypoint": {
+        "passed": true
+      },
+      "lark-bakery preserved after exit motion radio": {
+        "passed": true
+      },
+      "lark-bakery preserved after exit motion hero": {
+        "passed": true
+      },
+      "lark-bakery preserved after exit motion vehicle": {
+        "passed": true
+      },
+      "lark-bakery preserved after exit hero vehicle ownership": {
+        "passed": true
+      },
+      "lark-bakery preserved after exit all original vehicle ids": {
+        "passed": true
+      },
+      "lark-bakery preserved after exit car paint nitro hull protection": {
+        "passed": true
+      },
+      "lark-bakery preserved after exit bank state": {
+        "passed": true
+      },
+      "cove-mart diagnostics contract": {
+        "passed": true
+      },
+      "cove-mart two shop ids": {
+        "passed": true
+      },
+      "cove-mart site contract lark-bakery": {
+        "passed": true
+      },
+      "cove-mart site contract cove-mart": {
+        "passed": true
+      },
+      "cove-mart staged on foot entrance": {
+        "passed": true
+      },
+      "cove-mart entered local [0,0,3]": {
+        "passed": true
+      },
+      "cove-mart entry wallet unchanged": {
+        "passed": true
+      },
+      "cove-mart entry save optional indoor location": {
+        "passed": true
+      },
+      "cove-mart entry save safe exterior motion": {
+        "passed": true
+      },
+      "cove-mart entry save safe exterior active hero": {
+        "passed": true
+      },
+      "cove-mart walked customer side": {
+        "passed": true
+      },
+      "cove-mart immediate integer payout 2000..5000": {
+        "passed": true,
+        "detail": 4098
+      },
+      "cove-mart only active wallet credited": {
+        "passed": true
+      },
+      "cove-mart wanted at least two without reset": {
+        "passed": true,
+        "detail": 2
+      },
+      "cove-mart per-id cooldown ledger": {
+        "passed": true
+      },
+      "cove-mart robbery does not mutate bank": {
+        "passed": true
+      },
+      "cove-mart immediate repeat no duplicate gain": {
+        "passed": true
+      },
+      "cove-mart counter blocks walking through register": {
+        "passed": true
+      },
+      "cove-mart Escape save optional indoor location": {
+        "passed": true
+      },
+      "cove-mart Escape save safe exterior motion": {
+        "passed": true
+      },
+      "cove-mart Escape save safe exterior active hero": {
+        "passed": true
+      },
+      "cove-mart preserved inside version1 and same storage key": {
+        "passed": true
+      },
+      "cove-mart preserved inside all three wallets": {
+        "passed": true
+      },
+      "cove-mart preserved inside hero": {
+        "passed": true
+      },
+      "cove-mart preserved inside weapon": {
+        "passed": true
+      },
+      "cove-mart preserved inside ammo": {
+        "passed": true
+      },
+      "cove-mart preserved inside waypoint": {
+        "passed": true
+      },
+      "cove-mart preserved inside motion radio": {
+        "passed": true
+      },
+      "cove-mart preserved inside motion hero": {
+        "passed": true
+      },
+      "cove-mart preserved inside motion vehicle": {
+        "passed": true
+      },
+      "cove-mart preserved inside hero vehicle ownership": {
+        "passed": true
+      },
+      "cove-mart preserved inside all original vehicle ids": {
+        "passed": true
+      },
+      "cove-mart preserved inside car paint nitro hull protection": {
+        "passed": true
+      },
+      "cove-mart preserved inside bank state": {
+        "passed": true
+      },
+      "cove-mart reload same indoor id": {
+        "passed": true
+      },
+      "cove-mart reload same local position": {
+        "passed": true
+      },
+      "cove-mart reload wallet ledger retained": {
+        "passed": true
+      },
+      "cove-mart reload repeat still no gain": {
+        "passed": true
+      },
+      "cove-mart walked to exit": {
+        "passed": true
+      },
+      "cove-mart returned safe exterior": {
+        "passed": true
+      },
+      "cove-mart exit no wallet ledger change": {
+        "passed": true
+      },
+      "cove-mart no stale optional location outside": {
+        "passed": true
+      },
+      "cove-mart preserved after exit version1 and same storage key": {
+        "passed": true
+      },
+      "cove-mart preserved after exit all three wallets": {
+        "passed": true
+      },
+      "cove-mart preserved after exit hero": {
+        "passed": true
+      },
+      "cove-mart preserved after exit weapon": {
+        "passed": true
+      },
+      "cove-mart preserved after exit ammo": {
+        "passed": true
+      },
+      "cove-mart preserved after exit waypoint": {
+        "passed": true
+      },
+      "cove-mart preserved after exit motion radio": {
+        "passed": true
+      },
+      "cove-mart preserved after exit motion hero": {
+        "passed": true
+      },
+      "cove-mart preserved after exit motion vehicle": {
+        "passed": true
+      },
+      "cove-mart preserved after exit hero vehicle ownership": {
+        "passed": true
+      },
+      "cove-mart preserved after exit all original vehicle ids": {
+        "passed": true
+      },
+      "cove-mart preserved after exit car paint nitro hull protection": {
+        "passed": true
+      },
+      "cove-mart preserved after exit bank state": {
+        "passed": true
+      },
+      "ordinary-v11-custom-owners original seed has no shop fields": {
+        "passed": true
+      },
+      "ordinary-v11-custom-owners version1 and same storage key": {
+        "passed": true
+      },
+      "ordinary-v11-custom-owners all three wallets": {
+        "passed": true
+      },
+      "ordinary-v11-custom-owners hero": {
+        "passed": true
+      },
+      "ordinary-v11-custom-owners weapon": {
+        "passed": true
+      },
+      "ordinary-v11-custom-owners ammo": {
+        "passed": true
+      },
+      "ordinary-v11-custom-owners waypoint": {
+        "passed": true
+      },
+      "ordinary-v11-custom-owners motion radio": {
+        "passed": true
+      },
+      "ordinary-v11-custom-owners motion hero": {
+        "passed": true
+      },
+      "ordinary-v11-custom-owners motion vehicle": {
+        "passed": true
+      },
+      "ordinary-v11-custom-owners hero vehicle ownership": {
+        "passed": true
+      },
+      "ordinary-v11-custom-owners all original vehicle ids": {
+        "passed": true
+      },
+      "ordinary-v11-custom-owners car paint nitro hull protection": {
+        "passed": true
+      },
+      "ordinary-v11-custom-owners bank state": {
+        "passed": true
+      },
+      "ordinary-v11-custom-owners remains exterior": {
+        "passed": true
+      },
+      "lark-bakery-five-stars diagnostics contract": {
+        "passed": true
+      },
+      "lark-bakery-five-stars two shop ids": {
+        "passed": true
+      },
+      "lark-bakery-five-stars site contract lark-bakery": {
+        "passed": true
+      },
+      "lark-bakery-five-stars site contract cove-mart": {
+        "passed": true
+      },
+      "lark-bakery-five-stars staged on foot entrance": {
+        "passed": true
+      },
+      "lark-bakery-five-stars entered local [0,0,3]": {
+        "passed": true
+      },
+      "lark-bakery-five-stars entry wallet unchanged": {
+        "passed": true
+      },
+      "lark-bakery-five-stars entry save optional indoor location": {
+        "passed": true
+      },
+      "lark-bakery-five-stars entry save safe exterior motion": {
+        "passed": true
+      },
+      "lark-bakery-five-stars entry save safe exterior active hero": {
+        "passed": true
+      },
+      "lark-bakery-five-stars walked customer side": {
+        "passed": true
+      },
+      "lark-bakery-five-stars immediate integer payout 2000..5000": {
+        "passed": true,
+        "detail": 2269
+      },
+      "lark-bakery-five-stars only active wallet credited": {
+        "passed": true
+      },
+      "lark-bakery-five-stars wanted at least two without reset": {
+        "passed": true,
+        "detail": 5
+      },
+      "lark-bakery-five-stars per-id cooldown ledger": {
+        "passed": true
+      },
+      "lark-bakery-five-stars robbery does not mutate bank": {
+        "passed": true
+      },
+      "lark-bakery-five-stars immediate repeat no duplicate gain": {
+        "passed": true
+      },
+      "lark-bakery-five-stars five stars persisted": {
+        "passed": true
+      },
+      "malformed-optional-location ignored safely": {
+        "passed": true
+      },
+      "malformed-optional-location discarded malformed location": {
+        "passed": true
+      },
+      "malformed-optional-location version1 and same storage key": {
+        "passed": true
+      },
+      "malformed-optional-location all three wallets": {
+        "passed": true
+      },
+      "malformed-optional-location hero": {
+        "passed": true
+      },
+      "malformed-optional-location weapon": {
+        "passed": true
+      },
+      "malformed-optional-location ammo": {
+        "passed": true
+      },
+      "malformed-optional-location waypoint": {
+        "passed": true
+      },
+      "malformed-optional-location motion radio": {
+        "passed": true
+      },
+      "malformed-optional-location motion hero": {
+        "passed": true
+      },
+      "malformed-optional-location motion vehicle": {
+        "passed": true
+      },
+      "malformed-optional-location hero vehicle ownership": {
+        "passed": true
+      },
+      "malformed-optional-location all original vehicle ids": {
+        "passed": true
+      },
+      "malformed-optional-location car paint nitro hull protection": {
+        "passed": true
+      },
+      "malformed-optional-location bank state": {
+        "passed": true
+      },
+      "immutable HTTP document across every load/reload": {
+        "passed": true
+      },
+      "no browser page errors": {
+        "passed": true
+      },
+      "no browser console errors": {
+        "passed": true
+      },
+      "no failed requests": {
+        "passed": true
+      },
+      "no HTTP error responses": {
+        "passed": true
+      },
+      "no external requests needed": {
+        "passed": true
+      },
+      "actual trusted F W S Escape events": {
+        "passed": true
+      }
+    }
+  },
+  "existingPlaywright": {
+    "status": "passed",
+    "command": "PLAYWRIGHT_FRAME_TIMEOUT_MS=120000 python tests/browser-impacts.py --executable /usr/bin/chromium --url \"$GAME_URL\"",
+    "cases": {
+      "graphics": {
+        "status": "passed",
+        "seconds": 155.424,
+        "renderer": {
+          "unmaskedRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 16.0.0) (0x0000C0DE)), SwiftShader driver)",
+          "unmaskedVendor": "Google Inc. (Google)",
+          "renderer": "WebKit WebGL",
+          "vendor": "WebKit",
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "contextLost": false
+        },
+        "consoleErrors": [],
+        "pageErrors": [],
+        "networkErrors": [],
+        "testedDocuments": [
+          {
+            "url": "http://127.0.0.1:8205/game.html?telemetry=1",
+            "sha256": "f6ac5967bbf66065b5f5788e6fad30186c1788f448d4d96121bfcda8677c1fd1",
+            "bytes": 1094161
+          },
+          {
+            "url": "http://127.0.0.1:8205/game.html?telemetry=1",
+            "sha256": "f6ac5967bbf66065b5f5788e6fad30186c1788f448d4d96121bfcda8677c1fd1",
+            "bytes": 1094161
+          }
+        ]
+      },
+      "controls": {
+        "status": "passed",
+        "seconds": 24.183,
+        "renderer": {
+          "unmaskedRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 16.0.0) (0x0000C0DE)), SwiftShader driver)",
+          "unmaskedVendor": "Google Inc. (Google)",
+          "renderer": "WebKit WebGL",
+          "vendor": "WebKit",
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "contextLost": false
+        },
+        "consoleErrors": [],
+        "pageErrors": [],
+        "networkErrors": [],
+        "testedDocuments": [
+          {
+            "url": "http://127.0.0.1:8205/game.html?telemetry=1",
+            "sha256": "f6ac5967bbf66065b5f5788e6fad30186c1788f448d4d96121bfcda8677c1fd1",
+            "bytes": 1094161
+          },
+          {
+            "url": "http://127.0.0.1:8205/game.html?telemetry=1",
+            "sha256": "f6ac5967bbf66065b5f5788e6fad30186c1788f448d4d96121bfcda8677c1fd1",
+            "bytes": 1094161
+          }
+        ]
+      },
+      "fixture": {
+        "status": "passed",
+        "seconds": 38.296,
+        "renderer": {
+          "unmaskedRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 16.0.0) (0x0000C0DE)), SwiftShader driver)",
+          "unmaskedVendor": "Google Inc. (Google)",
+          "renderer": "WebKit WebGL",
+          "vendor": "WebKit",
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "contextLost": false
+        },
+        "consoleErrors": [],
+        "pageErrors": [],
+        "networkErrors": [],
+        "testedDocuments": [
+          {
+            "url": "http://127.0.0.1:8205/game.html?telemetry=1",
+            "sha256": "f6ac5967bbf66065b5f5788e6fad30186c1788f448d4d96121bfcda8677c1fd1",
+            "bytes": 1094161
+          },
+          {
+            "url": "http://127.0.0.1:8205/game.html?telemetry=1",
+            "sha256": "f6ac5967bbf66065b5f5788e6fad30186c1788f448d4d96121bfcda8677c1fd1",
+            "bytes": 1094161
+          },
+          {
+            "url": "http://127.0.0.1:8205/game.html?telemetry=1",
+            "sha256": "f6ac5967bbf66065b5f5788e6fad30186c1788f448d4d96121bfcda8677c1fd1",
+            "bytes": 1094161
+          }
+        ]
+      },
+      "person": {
+        "status": "passed",
+        "seconds": 110.594,
+        "renderer": {
+          "unmaskedRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 16.0.0) (0x0000C0DE)), SwiftShader driver)",
+          "unmaskedVendor": "Google Inc. (Google)",
+          "renderer": "WebKit WebGL",
+          "vendor": "WebKit",
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "contextLost": false
+        },
+        "consoleErrors": [],
+        "pageErrors": [],
+        "networkErrors": [],
+        "testedDocuments": [
+          {
+            "url": "http://127.0.0.1:8205/game.html?telemetry=1",
+            "sha256": "f6ac5967bbf66065b5f5788e6fad30186c1788f448d4d96121bfcda8677c1fd1",
+            "bytes": 1094161
+          },
+          {
+            "url": "http://127.0.0.1:8205/game.html?telemetry=1",
+            "sha256": "f6ac5967bbf66065b5f5788e6fad30186c1788f448d4d96121bfcda8677c1fd1",
+            "bytes": 1094161
+          },
+          {
+            "url": "http://127.0.0.1:8205/game.html?telemetry=1",
+            "sha256": "f6ac5967bbf66065b5f5788e6fad30186c1788f448d4d96121bfcda8677c1fd1",
+            "bytes": 1094161
+          },
+          {
+            "url": "http://127.0.0.1:8205/game.html?telemetry=1",
+            "sha256": "f6ac5967bbf66065b5f5788e6fad30186c1788f448d4d96121bfcda8677c1fd1",
+            "bytes": 1094161
+          },
+          {
+            "url": "http://127.0.0.1:8205/game.html?telemetry=1",
+            "sha256": "f6ac5967bbf66065b5f5788e6fad30186c1788f448d4d96121bfcda8677c1fd1",
+            "bytes": 1094161
+          }
+        ]
+      },
+      "vehicle": {
+        "status": "passed",
+        "seconds": 33.716,
+        "renderer": {
+          "unmaskedRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 16.0.0) (0x0000C0DE)), SwiftShader driver)",
+          "unmaskedVendor": "Google Inc. (Google)",
+          "renderer": "WebKit WebGL",
+          "vendor": "WebKit",
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "contextLost": false
+        },
+        "consoleErrors": [],
+        "pageErrors": [],
+        "networkErrors": [],
+        "testedDocuments": [
+          {
+            "url": "http://127.0.0.1:8205/game.html?telemetry=1",
+            "sha256": "f6ac5967bbf66065b5f5788e6fad30186c1788f448d4d96121bfcda8677c1fd1",
+            "bytes": 1094161
+          },
+          {
+            "url": "http://127.0.0.1:8205/game.html?telemetry=1",
+            "sha256": "f6ac5967bbf66065b5f5788e6fad30186c1788f448d4d96121bfcda8677c1fd1",
+            "bytes": 1094161
+          },
+          {
+            "url": "http://127.0.0.1:8205/game.html?telemetry=1",
+            "sha256": "f6ac5967bbf66065b5f5788e6fad30186c1788f448d4d96121bfcda8677c1fd1",
+            "bytes": 1094161
+          }
+        ]
+      }
+    }
+  },
+  "legacySavePlaywright": {
+    "v1.0": "passed",
+    "v1.1": "passed",
+    "scope": "Actual stable fixtures; wallets, hero, bank, waypoint, radio and original vehicle records."
+  },
+  "offlinePlaywright": {
+    "sha256": "f6ac5967bbf66065b5f5788e6fad30186c1788f448d4d96121bfcda8677c1fd1",
+    "worldSize": 50000,
+    "districts": 6,
+    "mapOpened": true,
+    "errors": [],
+    "networkRequests": [],
+    "renderer": "Chromium ANGLE SwiftShader (software)",
+    "quality": "low",
+    "resolution": [
+      640,
+      360
+    ],
+    "situation": "stationary at initial downtown spawn; 30 consecutive animation-frame intervals, no HTTP access",
+    "intervalsMs": [
+      333.2,
+      333.3,
+      333.4,
+      366.7,
+      333.2,
+      333.3,
+      333.3,
+      650.1,
+      350,
+      333.3,
+      333.3,
+      333.3,
+      700,
+      350,
+      333.3,
+      350,
+      333.3,
+      350,
+      350,
+      333.2,
+      350.1,
+      333.3,
+      350,
+      333.3,
+      366.6,
+      350,
+      350,
+      650,
+      333.3,
+      333.4
+    ],
+    "medianMs": 333.4,
+    "p95Ms": 650.1,
+    "populationNear": 43,
+    "gps": {
+      "selected": {
+        "id": "downtown-cove-mart",
+        "name": "海灣便利店入口",
+        "x": -59.5,
+        "z": 20.5
+      },
+      "routeLength": 104,
+      "routePoints": 6,
+      "meshVertices": 216
+    }
+  },
+  "notes": [
+    "Graphics retains all original assertions and starts at default Ultra. A configurable frame-wait allowance of 120 seconds was used for software rendering, not lower graphics quality.",
+    "AI vehicle hull and ambient ragdoll pickup lifetime can change during gameplay. Shop preservation checks retain exact customization, ownership and parked/owned-car state; bank checks compare bank progress rather than ambient pickups.",
+    "Chromium software rendering is functional evidence, not RTX 5070 hardware performance evidence."
+  ],
+  "screenshots": {
+    "bakery-indoor.png": {
+      "sha256": "a04ff3dbb5f642116a0be57535378af804d82a4ca3587df3847e24433043a7a4",
+      "capture": "Actual Chromium gameplay; unaltered pixels."
+    },
+    "bakery-robbery.png": {
+      "sha256": "3b95ed004cccac136c4ab36d0b0c832cb9980318ceddc4b2bb07aff56bf45419",
+      "capture": "Actual Chromium gameplay; unaltered pixels."
+    },
+    "convenience-indoor.png": {
+      "sha256": "35eeb0d94765bd4dfb7555165af24f31052054622492cb4e033f94a99696b237",
+      "capture": "Actual Chromium gameplay; unaltered pixels."
+    },
+    "convenience-robbery.png": {
+      "sha256": "84f68df17329cca9d3a1d58272a69e61e665e9afcae5051b27adecfe89ae341e",
+      "capture": "Actual Chromium gameplay; unaltered pixels."
+    }
+  }
+}
