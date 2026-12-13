@@ -1,0 +1,222 @@
+[
+  {
+    "name": "city-bird",
+    "pos": [
+      1050,
+      800,
+      600
+    ],
+    "yaw": 0,
+    "pitch": 0.9,
+    "vehicle": "v2"
+  },
+  {
+    "name": "hills-bird",
+    "pos": [
+      -1650,
+      1000,
+      -2050
+    ],
+    "yaw": 0,
+    "pitch": 0.9,
+    "vehicle": "v2"
+  },
+  {
+    "name": "desert-bird",
+    "pos": [
+      3650,
+      650,
+      -1350
+    ],
+    "yaw": 0,
+    "pitch": 0.9,
+    "vehicle": "v2"
+  },
+  {
+    "name": "beach-bird",
+    "pos": [
+      -4250,
+      650,
+      2000
+    ],
+    "yaw": 0,
+    "pitch": 0.9,
+    "vehicle": "v2"
+  },
+  {
+    "name": "airport-bird",
+    "pos": [
+      -1750,
+      800,
+      5000
+    ],
+    "yaw": 0,
+    "pitch": 0.9,
+    "vehicle": "v2"
+  },
+  {
+    "name": "chiliad-bird",
+    "pos": [
+      5100,
+      900,
+      -4550
+    ],
+    "yaw": 0,
+    "pitch": 0.9,
+    "vehicle": "v2"
+  },
+  {
+    "name": "city-junction",
+    "pos": [
+      1380,
+      21.930547538287314,
+      300
+    ],
+    "yaw": -1.5707963267948966,
+    "pitch": 0.035,
+    "vehicle": "v0"
+  },
+  {
+    "name": "hills-junction",
+    "pos": [
+      -2190,
+      145.18,
+      -2450
+    ],
+    "yaw": 0,
+    "pitch": 0.035,
+    "vehicle": "v0"
+  },
+  {
+    "name": "desert-junction",
+    "pos": [
+      3110,
+      48.18,
+      -1800
+    ],
+    "yaw": 0,
+    "pitch": 0.035,
+    "vehicle": "v0"
+  },
+  {
+    "name": "beach-junction",
+    "pos": [
+      -4250,
+      5.404276785914602,
+      1600
+    ],
+    "yaw": 0,
+    "pitch": 0.035,
+    "vehicle": "v0"
+  },
+  {
+    "name": "airport-junction",
+    "pos": [
+      -1600,
+      34.11954466282127,
+      4800
+    ],
+    "yaw": 0,
+    "pitch": 0.035,
+    "vehicle": "v0"
+  },
+  {
+    "name": "chiliad-junction",
+    "pos": [
+      5080,
+      20.67842980625193,
+      -4955.7
+    ],
+    "yaw": -1.5707963267948966,
+    "pitch": 0.035,
+    "vehicle": "v0"
+  },
+  {
+    "name": "east-ring-mouth",
+    "pos": [
+      5712,
+      40,
+      -200
+    ],
+    "yaw": 1.5707963267948966,
+    "pitch": 0.035,
+    "vehicle": "v0"
+  },
+  {
+    "name": "airport-ring-mouth",
+    "pos": [
+      -1900,
+      27.407591362725057,
+      5000
+    ],
+    "yaw": 0,
+    "pitch": 0.035,
+    "vehicle": "v0"
+  },
+  {
+    "name": "core-east-mouth",
+    "pos": [
+      300,
+      0.18,
+      -54
+    ],
+    "yaw": -1.5707963267948966,
+    "pitch": 0.035,
+    "vehicle": "v0"
+  },
+  {
+    "name": "bakery-door",
+    "pos": [
+      -5,
+      0.18,
+      39
+    ],
+    "yaw": 1.5707963267948966,
+    "pitch": 0.035,
+    "vehicle": null
+  },
+  {
+    "name": "mart-door",
+    "pos": [
+      -54,
+      0.18,
+      28
+    ],
+    "yaw": 1.5707963267948966,
+    "pitch": 0.035,
+    "vehicle": null
+  },
+  {
+    "name": "cove-deck",
+    "pos": [
+      54,
+      12.775,
+      202
+    ],
+    "yaw": 0,
+    "pitch": 0.035,
+    "vehicle": "v0"
+  },
+  {
+    "name": "cove-underpass",
+    "pos": [
+      54,
+      0.18,
+      202
+    ],
+    "yaw": -1.5707963267948966,
+    "pitch": 0.035,
+    "vehicle": null
+  },
+  {
+    "name": "fib-front",
+    "pos": [
+      500,
+      0.18,
+      162
+    ],
+    "yaw": -1.5707963267948966,
+    "pitch": 0.035,
+    "vehicle": null
+  }
+]

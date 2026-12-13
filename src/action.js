@@ -670,7 +670,8 @@ export function makeAction(scene, world, g) {
         candidates.push({pos,yaw:Math.atan2(-dx*direction,-dz*direction),road,distance});
       }
     }
-    candidates.sort((a,b)=>a.distance-b.distance);
+    const anchorRoute=nearestRoad(anchor.x,anchor.z,anchor.y)?.segment.route;
+    candidates.sort((a,b)=>Number(b.road.route===anchorRoute)-Number(a.road.route===anchorRoute)||a.distance-b.distance);
     const ambient=g.nearbyCars?.() || [];
     for (const candidate of candidates) {
       if (cars.length>=POLICE_CAR_LIMIT) break;
@@ -699,6 +700,7 @@ export function makeAction(scene, world, g) {
     // Legacy pursuit saves may start off the asphalt. Return only through a
     // clear, dry, same-height corridor; do not teleport or consume another slot.
     const road=nearestRoad(car.pos.x,car.pos.z,car.pos.y);
+    if(road&&road.distance<=road.segment.width/2-car.width/2&&Math.abs(road.y-car.pos.y)<1)car.routeName=road.segment.route;
     const returning=!pavement(car.pos.x,car.pos.z,car.pos.y,car.width/2+.15);
     const goal=returning && road && road.distance<35 && Math.abs(road.y-car.pos.y)<2 ? road : car.path[car.pathIndex];
     if (!goal || dist(car.pos,goal)<(returning?.2:3)) return false;

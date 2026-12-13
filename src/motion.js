@@ -58,6 +58,7 @@ export function makeMotion(scene, camera, world, g) {
   let active = clamp(Math.floor(finite(g.hero)), 0, 2);
   let yaw = 0, pitch = .035, lookIdle = 0, clock = 0, aiClock = 0;
   let currentSpeed = 0, radioIndex = 0, transition = null, damageCooldown = 0;
+  let cameraView = 'third';
   const vehicles = [];
   const vehicleNames = { sport: '跑車', taxi: '計程車', police: '警車', boat: '快艇', heli: '直升機', jet: '噴射機', airliner: '商用客機', stunt: '特技螺旋槳機', tank: '裝甲履帶車' };
   const defaultPaint = { sport: '#d54943', taxi: '#f4c329', police: '#17222e', boat: '#efefe2', heli: '#496c55', jet: '#b3bdc5', airliner: '#ecebe3', stunt: '#e95432', tank: '#687553' };
@@ -516,6 +517,13 @@ export function makeMotion(scene, camera, world, g) {
     const air = g.vehicle && isAir(g.vehicle);
     const eye = g.pos.clone().add(new THREE.Vector3(0, g.vehicle ? air ? g.vehicle.type==='airliner' ? 5.4 : 2 : 1.6 : 1.38, 0));
     direction.set(-Math.sin(yaw) * Math.cos(pitch), -Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch));
+    if(cameraView==='first'&&!g.shopInterior){
+      // Vehicle render visibility stays intact for the existing collision path.
+      heroes[active].mesh.visible=false;
+      if(g.vehicle){eye.y+=.5;eye.addScaledVector(direction,.9);}
+      camera.position.copy(eye);camera.lookAt(eye.clone().add(direction));camera.updateMatrixWorld();return;
+    }
+    if(!g.shopInterior)heroes[active].mesh.visible=!g.vehicle;
     if (g.shopInterior && !g.vehicle) {
       // Enclosed rooms use an eye-level camera, never a chase camera behind a wall.
       heroes[active].mesh.visible = false;
@@ -582,7 +590,7 @@ export function makeMotion(scene, camera, world, g) {
   function state() {
     saveActive();
     return { version: 2, terrainVersion: 13, roadRevision:1, pos: g.pos.toArray(), yaw, pitch, hero: active,
-      vehicle: g.vehicle?.id || null, speed: currentSpeed, radio: radioIndex,
+      vehicle: g.vehicle?.id || null, speed: currentSpeed, radio: radioIndex, cameraView,
       heroes: heroes.map(h => ({ pos: h.pos.toArray(), yaw: h.yaw, pitch: h.pitch, vehicle: h.vehicle?.id || null,
         vel: h.vel.toArray(), parachute: h.parachute, falling: h.falling })),
       vehicles: vehicles.map(v => ({ id: v.id, type: v.type, pos: v.pos.toArray(), yaw: v.yaw,
@@ -623,6 +631,7 @@ export function makeMotion(scene, camera, world, g) {
     const restoreData = data.terrainVersion === 13 || /^1\.(?:[3-9]|\d{2,})\./.test(worldRelease || '') ?
       { ...data, terrainVersion:13 } : data;
     active = clamp(Math.floor(finite(g.hero, active)), 0, 2); transition = null;
+    cameraView=data.cameraView==='first'?'first':'third';
     const focusHero=Array.isArray(data.heroes)?data.heroes[active]:data;
     const focusVehicle=Array.isArray(data.vehicles)?data.vehicles.find((v,i)=>v?.id===focusHero?.vehicle || Number.isInteger(focusHero?.vehicle)&&i===focusHero.vehicle):null;
     loadAt(vector(focusVehicle?.pos || focusHero?.pos,g.pos));
@@ -666,6 +675,16 @@ export function makeMotion(scene, camera, world, g) {
       if (typeof saved.paint === 'string' && /^#[0-9a-f]{6}$/i.test(saved.paint)) { v.paint = saved.paint; v.mesh.userData.paint(v.paint); }
       if (v.wreck) { v.hull = 0; v.mesh.userData.paint?.('#25282b'); }
       v.roadId=roadById.has(saved.roadId)?saved.roadId:null; v.roadDirection=saved.roadDirection===-1?-1:1;
+      if(expedition&&saved.ai===true&&saved.roadId){
+        // A new intersection may shorten .j without changing its raw ID. Bind
+        // only stale ambient references to the live road at the saved XYZ.
+        const r=roadById.get(v.roadId),dx=r?r.bx-r.ax:0,dz=r?r.bz-r.az:0;
+        const t=r?clamp(((v.pos.x-r.ax)*dx+(v.pos.z-r.az)*dz)/(dx*dx+dz*dz),0,1):0;
+        if(!r||Math.hypot(v.pos.x-r.ax-dx*t,v.pos.z-r.az-dz*t)>r.width/2+4||Math.abs(r.ay+(r.by-r.ay)*t-v.pos.y)>2){
+          const live=nearestRoad(v.pos.x,v.pos.z,v.pos.y);
+          if(live&&drivableRoad(live.segment)&&live.distance<=live.segment.width/2+4&&Math.abs(live.y-v.pos.y)<2)v.roadId=live.segment.id;
+        }
+      }
       v.ai = saved.ai === true && (!!v.route || !!v.roadId); v.owner = null;
       v.protected=saved.protected===true; v.lastOwned=finite(saved.lastOwned,-1000);
       if (expedition) { v.home.copy(vector(saved.home,v.home)); v.homeYaw=finite(saved.homeYaw,v.homeYaw); v.homeAI=saved.homeAI===true; v.cruise=finite(saved.cruise,v.cruise); }
@@ -815,6 +834,7 @@ export function makeMotion(scene, camera, world, g) {
   streamTraffic(true); view(1); g.aim = aim;
   return { update, interact, switchTo, radar, state, restore, respawn, nearVehicle, aim, look,
     taxiTo, transitInfo, placeOnFoot, collisionCars: () => vehicles, reconcile, wreckVehicle, recoverVehicles,
+    setCameraView(value){cameraView=value==='first'?'first':'third';view(1);return cameraView;},get cameraView(){return cameraView;},
     get yaw() { return yaw; }, get speed() { return currentSpeed; },
     get radio() { return g.vehicle && radioIndex < 3 ? radioIndex : -1; }, cycleRadio };
 }

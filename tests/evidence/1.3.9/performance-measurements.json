@@ -1,0 +1,225 @@
+{
+  "method": "Observed actual stationary third-view Chromium/SwiftShader captures, low preset and radius 1. Simulation times and traffic differ; no hardware FPS or strict isolated benchmark claim.",
+  "rows": [
+    {
+      "case": "city-bird",
+      "beforeCalls": 224,
+      "afterCalls": 274,
+      "beforeTriangles": 487738,
+      "afterTriangles": 594918,
+      "prepareMs": 535.2000000029802,
+      "lastJobMs": 0.4000000059604645,
+      "loaded": 9,
+      "sharedFixtureGeometries": 9
+    },
+    {
+      "case": "hills-bird",
+      "beforeCalls": 185,
+      "afterCalls": 147,
+      "beforeTriangles": 287401,
+      "afterTriangles": 399556,
+      "prepareMs": 486.30000000447035,
+      "lastJobMs": 0.3999999985098839,
+      "loaded": 9,
+      "sharedFixtureGeometries": 11
+    },
+    {
+      "case": "desert-bird",
+      "beforeCalls": 223,
+      "afterCalls": 182,
+      "beforeTriangles": 243969,
+      "afterTriangles": 309777,
+      "prepareMs": 482.69999999552965,
+      "lastJobMs": 1,
+      "loaded": 9,
+      "sharedFixtureGeometries": 11
+    },
+    {
+      "case": "beach-bird",
+      "beforeCalls": 185,
+      "afterCalls": 376,
+      "beforeTriangles": 237491,
+      "afterTriangles": 302761,
+      "prepareMs": 496.19999999552965,
+      "lastJobMs": 0.8999999985098839,
+      "loaded": 9,
+      "sharedFixtureGeometries": 11
+    },
+    {
+      "case": "airport-bird",
+      "beforeCalls": 310,
+      "afterCalls": 324,
+      "beforeTriangles": 236632,
+      "afterTriangles": 299362,
+      "prepareMs": 496.30000000447035,
+      "lastJobMs": 0.29999999701976776,
+      "loaded": 9,
+      "sharedFixtureGeometries": 11
+    },
+    {
+      "case": "chiliad-bird",
+      "beforeCalls": 134,
+      "afterCalls": 154,
+      "beforeTriangles": 195658,
+      "afterTriangles": 264851,
+      "prepareMs": 492.5,
+      "lastJobMs": 0.20000000298023224,
+      "loaded": 9,
+      "sharedFixtureGeometries": 11
+    },
+    {
+      "case": "city-junction",
+      "beforeCalls": 94,
+      "afterCalls": 150,
+      "beforeTriangles": 171084,
+      "afterTriangles": 246378,
+      "prepareMs": 504.3999999985099,
+      "lastJobMs": 0.3999999985098839,
+      "loaded": 9,
+      "sharedFixtureGeometries": 9
+    },
+    {
+      "case": "hills-junction",
+      "beforeCalls": 279,
+      "afterCalls": 355,
+      "beforeTriangles": 314208,
+      "afterTriangles": 403385,
+      "prepareMs": 500.70000000298023,
+      "lastJobMs": 2.2000000029802322,
+      "loaded": 9,
+      "sharedFixtureGeometries": 11
+    },
+    {
+      "case": "desert-junction",
+      "beforeCalls": 144,
+      "afterCalls": 208,
+      "beforeTriangles": 237609,
+      "afterTriangles": 314340,
+      "prepareMs": 501.6000000014901,
+      "lastJobMs": 0.8999999985098839,
+      "loaded": 9,
+      "sharedFixtureGeometries": 11
+    },
+    {
+      "case": "beach-junction",
+      "beforeCalls": 196,
+      "afterCalls": 324,
+      "beforeTriangles": 252749,
+      "afterTriangles": 323172,
+      "prepareMs": 493,
+      "lastJobMs": 0.5,
+      "loaded": 9,
+      "sharedFixtureGeometries": 11
+    },
+    {
+      "case": "airport-junction",
+      "beforeCalls": 321,
+      "afterCalls": 366,
+      "beforeTriangles": 539032,
+      "afterTriangles": 584280,
+      "prepareMs": 510.79999999701977,
+      "lastJobMs": 0.3999999985098839,
+      "loaded": 9,
+      "sharedFixtureGeometries": 11
+    },
+    {
+      "case": "chiliad-junction",
+      "beforeCalls": 186,
+      "afterCalls": 176,
+      "beforeTriangles": 188380,
+      "afterTriangles": 234557,
+      "prepareMs": 493.1000000014901,
+      "lastJobMs": 0.19999999552965164,
+      "loaded": 9,
+      "sharedFixtureGeometries": 11
+    },
+    {
+      "case": "east-ring-mouth",
+      "beforeCalls": 393,
+      "afterCalls": 414,
+      "beforeTriangles": 516951,
+      "afterTriangles": 535636,
+      "prepareMs": 496.29999999701977,
+      "lastJobMs": 0.30000000447034836,
+      "loaded": 9,
+      "sharedFixtureGeometries": 9
+    },
+    {
+      "case": "airport-ring-mouth",
+      "beforeCalls": 409,
+      "afterCalls": 457,
+      "beforeTriangles": 547354,
+      "afterTriangles": 595850,
+      "prepareMs": 505.3999999985099,
+      "lastJobMs": 0.29999999701976776,
+      "loaded": 9,
+      "sharedFixtureGeometries": 11
+    },
+    {
+      "case": "core-east-mouth",
+      "beforeCalls": 146,
+      "afterCalls": 162,
+      "beforeTriangles": 417200,
+      "afterTriangles": 508592,
+      "prepareMs": 487.70000000298023,
+      "lastJobMs": 3.7999999970197678,
+      "loaded": 9,
+      "sharedFixtureGeometries": 11
+    },
+    {
+      "case": "bakery-door",
+      "beforeCalls": 303,
+      "afterCalls": 307,
+      "beforeTriangles": 498579,
+      "afterTriangles": 500638,
+      "prepareMs": 492.30000000447035,
+      "lastJobMs": 0.3999999985098839,
+      "loaded": 9,
+      "sharedFixtureGeometries": 11
+    },
+    {
+      "case": "mart-door",
+      "beforeCalls": 231,
+      "afterCalls": 243,
+      "beforeTriangles": 486192,
+      "afterTriangles": 489467,
+      "prepareMs": 504.79999999701977,
+      "lastJobMs": 0.3999999985098839,
+      "loaded": 9,
+      "sharedFixtureGeometries": 11
+    },
+    {
+      "case": "cove-deck",
+      "beforeCalls": 480,
+      "afterCalls": 490,
+      "beforeTriangles": 518590,
+      "afterTriangles": 587514,
+      "prepareMs": 515.5,
+      "lastJobMs": 0.5,
+      "loaded": 9,
+      "sharedFixtureGeometries": 11
+    },
+    {
+      "case": "cove-underpass",
+      "beforeCalls": 172,
+      "afterCalls": 221,
+      "beforeTriangles": 477589,
+      "afterTriangles": 572057,
+      "prepareMs": 506.20000000298023,
+      "lastJobMs": 0.6000000014901161,
+      "loaded": 9,
+      "sharedFixtureGeometries": 11
+    },
+    {
+      "case": "fib-front",
+      "beforeCalls": 130,
+      "afterCalls": 175,
+      "beforeTriangles": 209270,
+      "afterTriangles": 323581,
+      "prepareMs": 502.3999999985099,
+      "lastJobMs": 0.29999999701976776,
+      "loaded": 9,
+      "sharedFixtureGeometries": 11
+    }
+  ]
+}

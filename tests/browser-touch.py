@@ -31,7 +31,7 @@ class QA:
   self.p.evaluate('s=>{localStorage.setItem("ls-sundown:v1",JSON.stringify(s));localStorage.setItem("ls-sundown:settings",JSON.stringify({quality:"low",muted:true,touch:true}));}',seed)
   self.p.reload(wait_until='load');self.p.evaluate(OBS)
   self.p.locator('#launch').tap();self.p.wait_for_function('()=>window.lsDiagnostics()?.frames>0')
-  self.check(self.d()['build']=='1.3.8','candidate version')
+  self.check(self.d()['build']=='1.3.9','candidate version')
   self.r['chromium']=self.cdp.send('Browser.getVersion')['product']
   self.r['viewport']=size
  def check(self,ok,msg):

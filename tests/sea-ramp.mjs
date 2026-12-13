@@ -22,8 +22,12 @@ const B=await import(`data:text/javascript;base64,${Buffer.from(baselineSource).
 test('One direct mainland ramp replaces the old plateau; all unrelated roads and IDs stay exact',()=>{
   const cityLeadIn=r=>r.route==='beach-bay-bridge'&&r.ax===0&&r.bx===0&&Math.min(r.az,r.bz)>=0&&Math.max(r.az,r.bz)<=700;
   const retired=['desert-arterial','east-local','east-flyover','east-interchange'];
-  const unchanged=r=>!retired.includes(r.route)&&!cityLeadIn(r)&&r.route!=='sea-bridge-mainland-approach';
-  assert.deepEqual(A.ROADS.filter(unchanged).map(signature),B.ROADS.filter(unchanged).map(signature));
+  const unchanged=r=>!r.urban&&!retired.includes(r.route)&&!cityLeadIn(r)&&r.route!=='sea-bridge-mainland-approach';
+  const raw=roads=>{const map=new Map();for(const r of roads.filter(unchanged)){
+    const id=r.id.replace(/\.\d+$/,'');if(!map.has(id))map.set(id,[id,r.route,r.ax,r.az,r.ay,r.bx,r.bz,r.by,r.width,r.kind]);
+    else map.get(id).splice(5,3,r.bx,r.bz,r.by);
+  }return [...map.values()];};
+  assert.deepEqual(raw(A.ROADS),raw(B.ROADS),'original raw XYZ/width/kind/route retained; urban nodes only subdivide segments');
   assert.deepEqual(A.SEA_BRIDGE_ENDPOINTS,B.SEA_BRIDGE_ENDPOINTS);
   near(A.ROADS.filter(r=>r.route===A.SEA_BRIDGE_ROUTE).reduce((sum,r)=>sum+Math.hypot(r.dx,r.dz),0),12000);
   const poi=A.POIS.find(p=>p.id==='sea-bridge-ramp');

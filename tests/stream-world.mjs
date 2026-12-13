@@ -73,7 +73,8 @@ test('stationary paused and low quality frames do not override chosen radius or 
   world.setLoadRadius(5);let s=settle(-1650,-2450,'low');assert.equal(s.loaded,121);
   const builds=s.builds;for(let i=0;i<30;i++)world.update(0,-1650,-2450,null,'low');
   s=world.streamInfo();assert.equal(s.builds,builds);assert.equal(s.radius,5);
-  assert.ok(s.sharedFixtureGeometries<=4);
+  assert.equal(s.urban.signalDrawsPerDetailedChunk,7);
+  assert.ok(s.sharedFixtureGeometries<=4+7,'four existing shared fixture batches plus seven signal materials, not per pole');
   scene.traverse(o=>{if(o.isMesh&&o.name.startsWith('chunk/'))assert.equal(o.frustumCulled,true);});
   world.setLoadRadius(1);
 });

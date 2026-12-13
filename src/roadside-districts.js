@@ -60,7 +60,7 @@ function candidatesIn(x0,z0,x1,z1){
       const groundHighway=r.kind==='highway'&&r.route!=='ring';
       if((r.kind!=='street'&&!groundHighway)||/^legacy-|fib-access|base-access/.test(r.route))continue;
       if(groundHighway&&Math.abs(r.ay+(r.by-r.ay)*s.t-groundAt(rx,rz))>1)continue;
-      const region=regionAt(rx,rz)?.id;if(!['beach','hills','desert','airport','downtown'].includes(region))continue;
+      const region=regionAt(rx,rz)?.id;if(!['beach','hills','desert','airport','downtown','chiliad'].includes(region))continue;
       const town=/avenue|street/.test(r.route),u=hash(rid,Math.floor(n/5),71);
       // Five-station neighbourhoods share one density decision. Quiet gaps,
       // rather than independent random boxes: desert services remain sparse.

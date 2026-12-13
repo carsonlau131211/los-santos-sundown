@@ -1,0 +1,231 @@
+{
+  "release": "v1.3.9",
+  "baseline": "v1.3.8",
+  "status": "passed",
+  "html": {
+    "sha256": "fbe83877001084828b74c3a05c7302f54ac5fe76cfe56c2451474958750ff476",
+    "bytes": 1129747
+  },
+  "network": {
+    "routes": 84,
+    "segments": 742,
+    "totalSegments": 4282,
+    "lengthMetres": 45183.419472075926,
+    "maxGrade": 0.10024352365996379,
+    "regionRoutes": {
+      "downtown": 7,
+      "hills": 32,
+      "desert": 32,
+      "beach": 5,
+      "airport": 5,
+      "chiliad": 3
+    }
+  },
+  "visual": {
+    "status": "passed",
+    "checks": 543,
+    "failures": [],
+    "cases": {
+      "before": 20,
+      "after": 20
+    },
+    "summary": "visual/summary.json"
+  },
+  "newRoadDrivingGpsPursuit": {
+    "status": "passed",
+    "checks": 155,
+    "failures": [],
+    "cases": {
+      "before": 0,
+      "after": 7
+    },
+    "summary": "accept/summary.json"
+  },
+  "manualVisualReview": {
+    "status": "passed",
+    "cases": 27,
+    "record": "manual-review.json"
+  },
+  "observedPerformance": {
+    "record": "performance-measurements.json",
+    "method": "Observed actual stationary third-view Chromium/SwiftShader captures, low preset and radius 1. Simulation times and traffic differ; no hardware FPS or strict isolated benchmark claim.",
+    "maximumAfterDrawCalls": 490,
+    "launchPreparationMs": [
+      482.69999999552965,
+      535.2000000029802
+    ],
+    "maximumLastStreamingJobMs": 3.7999999970197678
+  },
+  "node": {
+    "command": "NAV_BROWSER=1 LAP_CHECK=1 npm test",
+    "tests": 281,
+    "passed": 281,
+    "failed": 0,
+    "skipped": 0
+  },
+  "touch": {
+    "checks": 222,
+    "passed": 222,
+    "viewports": {
+      "phone": [
+        844,
+        390
+      ],
+      "tablet": [
+        1024,
+        768
+      ],
+      "portrait": [
+        390,
+        844
+      ]
+    },
+    "fourFingerOwnershipPreserved": true
+  },
+  "browser": {
+    "engine": "Chromium /usr/bin/chromium, ANGLE SwiftShader",
+    "impacts": {
+      "status": "passed",
+      "cases": [
+        "graphics",
+        "controls",
+        "fixture",
+        "person",
+        "vehicle"
+      ]
+    },
+    "wanted": {
+      "status": "passed",
+      "checks": 94,
+      "failures": [],
+      "sameFrozenDocument": true
+    },
+    "shops": {
+      "status": "passed",
+      "checks": 180,
+      "failures": [],
+      "sameFrozenDocument": true
+    },
+    "authenticSaves": [
+      "v1.0",
+      "v1.1"
+    ],
+    "offline": {
+      "sha256": "fbe83877001084828b74c3a05c7302f54ac5fe76cfe56c2451474958750ff476",
+      "worldSize": 50000,
+      "districts": 6,
+      "mapOpened": true,
+      "errors": [],
+      "networkRequests": [],
+      "gps": {
+        "selected": {
+          "id": "spawn-flyover-ramp",
+          "name": "出生區高架匝道",
+          "x": 54,
+          "z": 68
+        },
+        "routeLength": 98,
+        "routePoints": 6,
+        "meshVertices": 210
+      }
+    }
+  },
+  "preservedFiles": [
+    {
+      "path": "src/wanted-policy.js",
+      "sha256": "47918bdef0b3bd81744eb0eb7725bc631122eb96d235e024f84dcd552da0c921"
+    },
+    {
+      "path": "src/traffic-physics.js",
+      "sha256": "9462ffd531464b023307eaeb75767e6e07546f0f89878c2775ea5edc8c2a5c43"
+    },
+    {
+      "path": "src/street-physics.js",
+      "sha256": "aab6af4f9dda8e7e251fe59f2a95ce92fe4906a93ed6245381b4d4487c812c52"
+    },
+    {
+      "path": "src/shop-interiors.js",
+      "sha256": "89b725206d7e28f7aeb0c8497aa8913a014473a6640dadb3421a6545bd352b03"
+    },
+    {
+      "path": "src/shop-layout.js",
+      "sha256": "402b871b9c7bde06a9587f7d04a1293810e3d7557250c9bb7636879c54fdb672"
+    },
+    {
+      "path": "src/shop-interior-models.js",
+      "sha256": "7e16ee1bcd0ef3367bbf7084f0ff26ce96d38f5bb6c8852d59751acae939efd6"
+    },
+    {
+      "path": "src/held-input.js",
+      "sha256": "07c6b81951c63d8f2cddc90a19c863af65e0c2b3fd70b44a1b8f824e002cdca4"
+    },
+    {
+      "path": "src/touch-viewport.js",
+      "sha256": "edc3f351fb89a692445e77f76151c164bde6346ffcbc3311da6031bc0e3069d0"
+    },
+    {
+      "path": "src/style.css",
+      "sha256": "3653f4e2565fcfe042301fc9b5c692a0e88ae69cce13e81efeb719b7df28f8b9"
+    },
+    {
+      "path": "src/world.js",
+      "sha256": "3b7f6e0eed5499384ace96315199280185545d4bcf745579b280c4db0645aaa1"
+    },
+    {
+      "path": "src/cove-ramp.js",
+      "sha256": "5905b28ee20611a05d1e8c91a0bd47b758f216f64c8ce197077298cd82ec3726"
+    },
+    {
+      "path": "src/city-frontages.js",
+      "sha256": "01576514fee32027f238e52716cba6834e65a8d0abbf9849c94c5f073bcf5e75"
+    },
+    {
+      "path": "src/landmarks.js",
+      "sha256": "1c8f4d05a83c39eea477728a308cd98167a68cbf139d3209f5c37b638f38bcc8"
+    },
+    {
+      "path": "art/cover.svg",
+      "sha256": "e14006f2608d4e425f2e4cdfe368279b278f45439ed26ea00dba440f659d5f77"
+    },
+    {
+      "path": "art/franklin.svg",
+      "sha256": "e04a98e5c4ad9bdaa8fbc634cf2ba6e646afeca1e98aa010b36d974438e1e5db"
+    },
+    {
+      "path": "art/michael.svg",
+      "sha256": "8a45eb42a24f7cfb3f6cd591d5670cb07a30a2f5e2d1850ac2020a6a8ee6d638"
+    },
+    {
+      "path": "art/trevor.svg",
+      "sha256": "c945b28e1b1f9adbb98e27bddbe8696e120851d5f132e5ee9ae57e5372039b35"
+    }
+  ],
+  "batching": {
+    "newStaticDetails": "existing single merged colored mesh per chunk",
+    "signals": "at most seven material InstancedMesh batches per detailed chunk",
+    "sharedFixtureGeometryCap": 11,
+    "residentChunksCap": 121,
+    "detailedMarkingsCap": 800,
+    "detailedSidewalkPartsCap": 1200,
+    "signalJunctionCapPerChunk": 8,
+    "signalPoleCapPerChunk": 32,
+    "preparation": "cached data plans at launch, not whole-network work in driving frames"
+  },
+  "fixes": [
+    "graded true-junction ownership preserves old hills-arterial .18 top at (2.7,-407)",
+    "fair complete-glyph paint budgets across runs",
+    "long exact-grade centerline/walk spans",
+    "precise airport belt-height locks",
+    "stale ambient child-road references rebound at original saved XYZ"
+  ],
+  "limits": [
+    "Hardware iPad Safari was not tested; SwiftShader frame times are not iPad/RTX FPS guarantees.",
+    "Before/after third-view fixtures share saved XZ/yaw/pitch. Actual capture brackets and simulation differences are recorded, not clock-written.",
+    "Before 1.3.8 has no first-person feature; after ground cases use trusted V.",
+    "High-altitude ordinary HELI hover is bird-view evidence, not flight-operation acceptance.",
+    "Traffic signals visually cycle; no new stop-on-red AI rule.",
+    "Pursuit checks observe same IDs for at least five actual simulation seconds, preserve two-car/two-officer caps; normal arrival within 12m is not reported as stuck.",
+    "Only HOME normal save staging and trusted input; no runtime position, scene, RNG or clock mutation."
+  ],
+  "publication": "After atomic push, compare no-query permanent Pages URL, both raw branches, annotated tag, committed HTML and offline download to the tested frozen SHA."
+}

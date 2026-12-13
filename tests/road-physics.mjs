@@ -42,7 +42,15 @@ test('Every atlas segment supports center, both traffic lanes and narrow pavemen
 
 test('Measured unequal-tier cuts persist; all surviving roads except the two repaired approaches match the release',()=>{
   const retired=['desert-arterial','east-local','east-flyover','east-interchange'];
-  const unaffected=rs=>rs.filter(s=>!retired.includes(s.route) && s.route!=='sea-bridge-mainland-approach' && !(s.route==='beach-bay-bridge'&&s.ax===0&&s.bx===0&&Math.max(s.az,s.bz)<=700)).map(s=>[s.id,s.ax,s.az,s.ay,s.bx,s.bz,s.by,s.width,s.kind]);
+  // New at-grade intersections split old children; compare each original raw
+  // centreline envelope, not the incidental .j count. Width/kind/XYZ stay exact.
+  const unaffected=rs=>{
+    const groups=new Map();
+    for(const s of rs.filter(s=>!s.urban&&!retired.includes(s.route)&&s.route!=='sea-bridge-mainland-approach'&&!(s.route==='beach-bay-bridge'&&s.ax===0&&s.bx===0&&Math.max(s.az,s.bz)<=700))){
+      const id=s.id.replace(/\.\d+$/,'');if(!groups.has(id))groups.set(id,[id,s.ax,s.az,s.ay,s.bx,s.bz,s.by,s.width,s.kind]);
+      else groups.get(id).splice(4,3,s.bx,s.bz,s.by);
+    }return [...groups.values()];
+  };
   assert.deepEqual(unaffected(A.ROADS),unaffected(B.ROADS));
   for(const site of gradeSites){
     const q=routeAt(site.route,site.x,site.z);

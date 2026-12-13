@@ -25,7 +25,9 @@ test('connected realistic regional clusters cover all five types, not wilderness
   assert.equal(planRoadsideDistricts({x0:12000,z0:-12000}).length,0,'unroaded wilderness');
   assert.equal(planRoadsideDistricts({x0:2000,z0:-5000}).length,0,'mountain / trails');
   assert.equal(planRoadsideDistricts({x0:-3000,z0:4000}).length,0,'airport apron');
-  assert.equal(planRoadsideDistricts({x0:0,z0:0}).length,0,'original preserved city');
+  const expandedCity=planRoadsideDistricts({x0:0,z0:0});
+  assert.ok(expandedCity.length>0,'new streets populate the outer portion of the same 1km chunk');
+  assert.ok(expandedCity.every(b=>b.route.startsWith('urban-')&&!overlapsRoadside(b,ROADSIDE_RESERVATIONS[0],6)),'original city reservation stays empty');
   assert.ok(all.some(b=>Math.abs(b.tx)>.15&&Math.abs(b.tz)>.15),'diagonal frontage coverage');
 });
 

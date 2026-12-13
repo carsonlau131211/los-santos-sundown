@@ -1,0 +1,15 @@
+{
+  "routes": 84,
+  "segments": 742,
+  "totalSegments": 4282,
+  "lengthMetres": 45183.419472075926,
+  "maxGrade": 0.10024352365996379,
+  "regionRoutes": {
+    "downtown": 7,
+    "hills": 32,
+    "desert": 32,
+    "beach": 5,
+    "airport": 5,
+    "chiliad": 3
+  }
+}

@@ -3,6 +3,7 @@ import { groundAt, surfaceAt, isWater, regionAt, roadsIn, POIS } from './atlas.j
 import * as atlas from './atlas.js';
 import { createStreetPhysics } from './street-physics.js';
 import { makeStreamLife, planChunkLife } from './stream-life.js';
+import { makeUrbanDetails } from './urban-details.js';
 import { makeRoadRibbons, clipToRect, subtractPolygon, triangulate, cutTerrainJob } from './road-mesh.js';
 import { planGradeSpans, splitSpanPolygon, safeSpanFooting, SPAN_DEPTH } from './grade-span.js';
 import { planRoadsideDistricts, roadsideParts, roadsidePartWorld, overlapsRoadside } from './roadside-districts.js';
@@ -42,6 +43,25 @@ const tunnelKind = r => /tunnel/.test(r.kind||'');
 // Reserve its ground approach and north launch corridor, not just the POI point.
 const summitCorridor = (x,z,pad=0) => Math.abs(x-2400)<12+pad && z>-5200-pad && z<-4830+pad;
 
+// Data plans are shared across world instances and prepared at launch, never
+// in a driving-frame streaming job. Resident meshes are still strictly bounded.
+let urbanModel=null,urbanPrepareMs=0;
+const urbanPlans=new Map(),urbanLampCells=new Map();
+function prepareUrban(){
+  if(urbanModel)return urbanModel;
+  const start=now();urbanModel=makeUrbanDetails(atlas.ROADS);const cells=new Set();
+  for(const r of atlas.ROADS.filter(r=>r.urban))for(let ix=gridAt(Math.min(r.ax,r.bx)-20);ix<=gridAt(Math.max(r.ax,r.bx)+20);ix++)
+    for(let iz=gridAt(Math.min(r.az,r.bz)-20);iz<=gridAt(Math.max(r.az,r.bz)+20);iz++)cells.add(keyOf(ix,iz));
+  for(const key of cells){const [ix,iz]=key.split(',').map(Number);for(const detail of [false,true])urbanPlans.set(`${key}/${detail}`,urbanModel.plan(origin(ix),origin(iz),CHUNK_SIZE,detail));}
+  for(const route of atlas.URBAN_NETWORK){let distance=0,next=36;
+    for(let i=1;i<route.points.length;i++){const a=route.points[i-1],b=route.points[i],dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);
+      for(;next<distance+len;next+=72){const t=(next-distance)/len,side=Math.floor(next/72)%2?1:-1;
+        const x=a.x+dx*t+dz/len*side*(route.width/2+route.sidewalk/2+.24),z=a.z+dz*t-dx/len*side*(route.width/2+route.sidewalk/2+.24),y=a.y+(b.y-a.y)*t+.25;
+        const key=keyOf(gridAt(x),gridAt(z));if(!urbanLampCells.has(key))urbanLampCells.set(key,[]);urbanLampCells.get(key).push({x,y,z,route:route.route});
+      }distance+=len;
+    }
+  }urbanPrepareMs=now()-start;return urbanModel;
+}
 export function makeStreamWorld(scene, core) {
   const root=new THREE.Group();root.name='Atlas / bounded chunk streaming';scene.add(root);
   const life=makeStreamLife(root);
@@ -52,6 +72,12 @@ export function makeStreamWorld(scene, core) {
     materials[name]=new THREE.MeshStandardMaterial({color,roughness:.84});
   }
   materials.lamp.emissive.set('#ffd49a');materials.lamp.emissiveIntensity=.9;
+  for(const axis of ['NS','EW'])for(const [light,color] of [['Red','#ff4436'],['Amber','#ffc64f'],['Green','#62f596']])materials[`signal${light}${axis}`]=new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.1,roughness:.6});
+  let signalPhase=-1;
+  function updateSignals(t){const phase=Math.floor((t%24)/2);if(phase===signalPhase)return;signalPhase=phase;
+    for(const axis of ['NS','EW'])for(const light of ['Red','Amber','Green']){const n=axis==='NS'?t%24:(t+12)%24,lit=light==='Green'?n<10:light==='Amber'?n>=10&&n<12:n>=12;
+      const m=materials[`signal${light}${axis}`];m.emissiveIntensity=lit?1.8:0;m.color.set(lit?(light==='Red'?'#ff4436':light==='Amber'?'#ffc64f':'#62f596'):'#283a38');}
+  }
   materials.terrain=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.96,flatShading:true});
   materials.water=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.48,metalness:.12,flatShading:true});
   // A small ambient floor keeps the concrete underside legible even in Low.
@@ -72,7 +98,7 @@ export function makeStreamWorld(scene, core) {
   materials.rampGuide=rampSign('跨海大橋','↗  上橋匝道','PACIFIC BRIDGE  /  WEST','#13594e');
   materials.coveGuide=rampSign('出生區高架','↑  上橋匝道','COVE  /  DOWNTOWN','#19527a');
   const dummy=new THREE.Object3D(),q=new THREE.Quaternion(),mat=new THREE.Matrix4();
-  const ribbons=makeRoadRibbons(atlas.ROADS);
+  const ribbons=makeRoadRibbons(atlas.ROADS),urban=prepareUrban();
   const spanCache=new Map();
   const spansFor=r=>{
     if(!spanCache.has(r))spanCache.set(r,planGradeSpans(r,roadsIn(Math.min(r.ax,r.bx)-64,Math.min(r.az,r.bz)-64,Math.max(r.ax,r.bx)+64,Math.max(r.az,r.bz)+64),groundAt));
@@ -251,7 +277,16 @@ export function makeStreamWorld(scene, core) {
     else {add('metal',0,.22,0,.48,.44,.48);add('metal',0,3.95,0,.16,7.5,.16);add('metal',.8,7.68,0,1.7,.16,.18);add('metal',1.58,7.6,0,.74,.24,.4);add('lamp',1.58,7.46,0,.65,.04,.32,false);}
     return result;
   }
-  const designs={streetlight:parts('streetlight'),hydrant:parts('hydrant')};
+  const signal=[];
+  const signalPart=(material,x,y,z,w,h,d,shadow=true)=>{const matrix=new THREE.Matrix4().makeScale(w,h,d);matrix.setPosition(x,y,z);signal.push({kind:'box',material,matrix,shadow});};
+  signalPart('metal',0,.18,0,.5,.36,.5);signalPart('metal',0,2.6,0,.22,5.2,.22);signalPart('metal',0,5.65,0,.64,1.85,.64);
+  // Four-facing head: ONE shared physical design, seven material instance batches
+  // regardless of the number or angle of signal poles. No per-pole draw calls.
+  for(const side of [-1,1])for(const [light,y] of [['Red',6.22],['Amber',5.65],['Green',5.08]]){
+    signalPart(`signal${light}NS`,0,y,side*.335,.32,.32,.03,false);
+    signalPart(`signal${light}EW`,side*.335,y,0,.03,.32,.32,false);
+  }
+  const designs={streetlight:parts('streetlight'),hydrant:parts('hydrant'),signal};
   function* buildJob(ix,iz,detailed=false) {
     const key=keyOf(ix,iz),x0=origin(ix),z0=origin(iz);
     const group=new THREE.Group();group.name=`chunk/${key}`;root.add(group);
@@ -297,6 +332,22 @@ export function makeStreamWorld(scene, core) {
       for(let i=0;i<index.count;i++){v.fromBufferAttribute(p,index.getX(i)).applyMatrix4(dummy.matrix);spanPositions.push(v.x,v.y,v.z);}
     };
     let roadSegments=0,fixtureCount=0;
+    const urbanPlan=urbanPlans.get(`${key}/${detailed}`)||{parts:[],fixtures:[],counts:{parts:0,markings:0,sidewalkParts:0,signals:0,urbanJunctions:0}};
+    for(const part of urbanPlan.parts){yield;
+      const b=part.basis,rotation=b?new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(...b.x),new THREE.Vector3(...b.y),new THREE.Vector3(...b.z))):new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),part.yaw);
+      // The original shops/sidewalk own their flat core pixels.
+      if(originalPavement.some(poly=>part.x>poly[0][0]&&part.x<poly[2][0]&&part.z>poly[0][2]&&part.z<poly[2][2]&&part.y<.5))continue;
+      box(part.material,part.x,part.y,part.z,part.w,part.h,part.d,rotation);
+    }
+    const fixtureClear=(f,radius=1)=>!frontageOccupied(f.x,f.z,radius*2)&&!(landmarkSolids()||[]).concat(core.solids).some(b=>Math.abs(f.x-b.x)<b.w/2+radius&&Math.abs(f.z-b.z)<b.d/2+radius&&(b.y||0)<f.y+6&&(b.y||0)+b.h>f.y+.2);
+    if(detailed){
+      for(const f of urbanPlan.fixtures){yield;if(!fixtureClear(f))continue;street.register('urban/traffic-signal','trafficSignal',f.x,f.y+.25,f.z,designs.signal);fixtureCount++;}
+      for(const f of urbanLampCells.get(key)||[]){yield;if(fixtureCount>=96)break;
+        if(urban.clearAt(f.x,f.z,f.y,5)||isWater(f.x,f.z)||!fixtureClear(f)||urbanPlan.fixtures.some(s=>Math.hypot(s.x-f.x,s.z-f.z)<8))continue;
+        const road=atlas.nearestRoad(f.x,f.z,f.y);if(road&&spansFor(road.segment).some(([a,b])=>road.t>=a&&road.t<=b))continue;
+        street.register('atlas/streetlight','streetlight',f.x,f.y,f.z,designs.streetlight);fixtureCount++;realLamps.add(`${f.x.toFixed(4)},${f.z.toFixed(4)}`);
+      }
+    }
     for(const r of rs) {
       yield;
       if(r.route===bridgeRoute)continue;
@@ -305,7 +356,7 @@ export function makeStreamWorld(scene, core) {
       const thick=deckKind(r)?.65:.15,color=materials[/pier/.test(r.kind||'')?'trunk':'asphalt'].color;
       const spans=spansFor(r);
       let rendered=false;
-      for(const triangle of ribbon.triangles){const owned=clipToRect(triangle,x0,z0,x0+CHUNK_SIZE,z0+CHUNK_SIZE);
+      for(const triangle of (r.urban?urban.surfacePolygons(r):ribbon.triangles)){const owned=clipToRect(triangle,x0,z0,x0+CHUNK_SIZE,z0+CHUNK_SIZE);
         const polygons=ownedRoadPolygons(r,owned);
         for(const poly of polygons){if(poly.length<3)continue;rendered=true;triangulate(poly,p=>roadPush(p,color));
           for(const piece of splitSpanPolygon(poly,r,spans)){
@@ -359,13 +410,14 @@ export function makeStreamWorld(scene, core) {
           }
         }
       }
+      if(r.urban)continue; // The cached urban planner exclusively owns new paint/walks/lamps.
       const count=Math.max(1,Math.ceil((interval[1]-interval[0])*len/(detailed?32:160)));
       for(let i=0;i<count;i++) {
         const t0=interval[0]+(interval[1]-interval[0])*i/count,t1=interval[0]+(interval[1]-interval[0])*(i+1)/count,t=(t0+t1)/2;
         const x=r.ax+dx*t,z=r.az+dz*t,y=r.ay+dy*t;
         if(inLegacy(x,z)&&!roadInCore(r))continue;
         const length=Math.hypot(dx,dy,dz)*(t1-t0)+.04;
-        for(const side of [-1,1])box('white',x+right.x*side*(width/2-.6),y+.025,z+right.z*side*(width/2-.6),.16,.035,length,q);
+        if(!urban.clearAt(x,z,y,length/2))for(const side of [-1,1])box('white',x+right.x*side*(width/2-.6),y+.025,z+right.z*side*(width/2-.6),.16,.035,length,q);
         if(tunnelKind(r)) {
           for(const side of [-1,1])box('rock',x+right.x*side*(width/2+.6),y+3,z+right.z*side*(width/2+.6),1,6,length,q);
           box('concrete',x,y+6,z,width+2,.5,length,q);
@@ -379,7 +431,7 @@ export function makeStreamWorld(scene, core) {
         const t=n*12/len;if(t<0||t>=1)continue;
         const x=r.ax+dx*t,z=r.az+dz*t,y=r.ay+dy*t;
         if(inLegacy(x,z)&&!roadInCore(r))continue;
-        if(detailed||n%3===0)box('yellow',x,y+.04,z,.18,.035,5,q);
+        if((detailed||n%3===0)&&!urban.clearAt(x,z,y,3))box('yellow',x,y+.04,z,.18,.035,5,q);
         if(deckKind(r)&&n%7===0&&y-groundAt(x,z)>3&&!tunnelKind(r)) {
           const gy=groundAt(x,z),h=y-gy-.5;box('concrete',x,gy+h/2,z,2.2,h,2.2);addSolid(x,z,2.2,2.2,gy,h);
         }
@@ -388,7 +440,7 @@ export function makeStreamWorld(scene, core) {
         // No ground-planted lamp/hydrant props on a suspended roadside slope.
         if(spans.some(([a,b])=>t>=a&&t<=b))continue;
         if(fx<x0||fx>=x0+CHUNK_SIZE||fz<z0||fz>=z0+CHUNK_SIZE||fixtureLegacy(fx,fz)||fixtureCount>=96)continue;
-        if(summitCorridor(fx,fz,3)||frontageOccupied(fx,fz))continue;
+        if(summitCorridor(fx,fz,3)||frontageOccupied(fx,fz)||urban.clearAt(fx,fz,y,6))continue;
         const gy=deckKind(r)?y:surfaceAt(fx,fz,y+1);
         if(isWater(fx,fz)&&!deckKind(r))continue;
         street.register('atlas/streetlight','streetlight',fx,gy,fz,designs.streetlight);fixtureCount++;
@@ -444,7 +496,7 @@ export function makeStreamWorld(scene, core) {
       const dx=r.bx-r.ax,dz=r.bz-r.az,t=((lamp.x-r.ax)*dx+(lamp.z-r.az)*dz)/(dx*dx+dz*dz);
       return projection(r,lamp.x,lamp.z).d<(r.width||12)/2+3&&spans.some(([a,b])=>t>=a&&t<=b);
     }));
-    if(detailed)for(const lamp of lifePlan.lamps)if(!realLamps.has(`${lamp.x.toFixed(4)},${lamp.z.toFixed(4)}`)){
+    if(detailed)for(const lamp of lifePlan.lamps)if((!rs.some(r=>r.urban)||fixtureCount<96)&&!urban.clearAt(lamp.x,lamp.z,lamp.y,5)&&!urbanPlan.fixtures.some(f=>Math.hypot(f.x-lamp.x,f.z-lamp.z)<8)&&!realLamps.has(`${lamp.x.toFixed(4)},${lamp.z.toFixed(4)}`)){
       street.register('atlas/streetlight','streetlight',lamp.x,lamp.y,lamp.z,designs.streetlight);fixtureCount++;
     }
     yield;street.finalize();
@@ -477,7 +529,7 @@ export function makeStreamWorld(scene, core) {
     if(chunks.has(key))unload(key);
     const snapshot=saved.get(key);if(snapshot&&detailed){street.restoreState(snapshot.state,clock-snapshot.time);saved.delete(key);}
     group.visible=true;
-    const chunk={key,ix,iz,group,solids,solidGrid,street,vertices,roadSegments,fixtureCount,detailed,roadside};chunks.set(key,chunk);builds++;
+    const chunk={key,ix,iz,group,solids,solidGrid,street,vertices,roadSegments,fixtureCount,detailed,roadside,urbanCounts:urbanPlan.counts};chunks.set(key,chunk);builds++;
     setFarResident(key,true);
     life.add(lifePlan,detailed);
     if(street.hasActive())activeChunks.add(chunk);
@@ -598,13 +650,14 @@ export function makeStreamWorld(scene, core) {
     // tiles remain beneath local terrain, never a horizon plane or fake count.
     for(const tile of farRoot.children)tile.visible=Math.hypot(tile.userData.cx-x,tile.userData.cz-z)<vista+1768;
     for(const s of skylines) {const distance=Math.hypot(x-s.x,z-s.z);s.group.visible=distance>1700&&distance<vista;}
-    lastTime=Number.isFinite(t)?t:lastTime;
+    lastTime=Number.isFinite(t)?t:lastTime;updateSignals(lastTime);
     life.update(lastTime,focus);
   }
   function streamInfo() {return {radius,chunkSize:CHUNK_SIZE,gridCount:GRID_COUNT,maxGrid:GRID_COUNT-1,capacity:STREAM_MAX,
     target:target.length,detailPending:detailPending.length,detailed:[...chunks.values()].filter(c=>c.detailed).length,
     bounds:{minX:-HALF_BOUND,maxX:HALF_BOUND,minZ:-HALF_BOUND,maxZ:HALF_BOUND},lastJobMs,maxJobMs,loaded:chunks.size,loadedCount:chunks.size,keys:[...chunks.keys()],max:STREAM_MAX,center:{...center},focus:{...focus},builds,evictions,
     localFixtures:stats.localFixtures,cachedChunks:saved.size,activeFixtureChunks:activeChunks.size,pending:pending.length+(currentJob&&!chunks.has(currentJob.key)?1:0),building:currentJob?{key:currentJob.key,detail:!!currentJob.detail}:null,terrainVertices:stats.terrainVertices,roadSegments:stats.roadSegments,
+    urban:{...urban.stats,preparedCells:urbanPlans.size/2,prepareMs:urbanPrepareMs,batched:true,signalDrawsPerDetailedChunk:7,counts:[...chunks.values()].reduce((a,c)=>{for(const k of ['parts','markings','sidewalkParts','centerline','laneDashes','arrows','turnArrows','crosswalks','signals','urbanJunctions'])a[k]=(a[k]||0)+(c.urbanCounts[k]||0);return a;},{})},
     roadside:{buildings:[...chunks.values()].reduce((n,c)=>n+c.roadside.length,0),regions:[...new Set([...chunks.values()].flatMap(c=>c.roadside.map(b=>b.region)))],batched:true},
     life:life.info(),lod:{tiles:farRoot.children.length,meshes:farMeshes,step:312.5,extent:HALF_BOUND},bridge:{route:bridgeRoute,length:12000,sections:bridgeRoot.children.length},sharedFixtureGeometries:batchCache.size};}
   function dispose() {

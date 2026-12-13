@@ -16,7 +16,7 @@ function harness(){
 }
 
 test('Circled northeast spur and attached demo roads are absent from every live road query',()=>{
-  assert.equal(A.ROADS.length,3529);
+  assert.equal(A.ROADS.length,4282);
   assert.ok(A.ROADS.every(r=>!removed.includes(r.route)));
   assert.ok(A.roadsIn(-100,-2000,3700,100).every(r=>!removed.includes(r.route)));
   for(const [x,z,old] of [[27,-21.6,.66114],[500,-400,9.09],[1500,-800,18],[1500,-800,38],[2000,-300,38]]){
@@ -24,7 +24,8 @@ test('Circled northeast spur and attached demo roads are absent from every live 
     assert.notEqual(A.retiredRoadHeightAt(x,z,old),null);
   }
   near(A.groundAt(27,-21.6),.18);
-  near(A.groundAt(500,-400),1.9422312504141093);
+  const north=A.nearestRoad(500,-400);assert.equal(north.segment.route,'urban-downtown-north-boulevard');
+  near(A.groundAt(500,-400),north.y);
   near(A.groundAt(1500,-800),35.60916598173159);
   near(A.legacyGroundAt(500,-400),9.09);
   near(A.legacyGroundAt(1500,-800),18);
@@ -32,7 +33,7 @@ test('Circled northeast spur and attached demo roads are absent from every live 
 
 test('Desert stays connected via the existing belt without the retired diagonal; city bridge remains',()=>{
   const p=A.routeBetween({x:0,y:.18,z:24},A.ZONES.find(z=>z.id==='desert'));
-  assert.ok(p.length>100);assert.ok(length(p)>15000&&length(p)<20000);
+  assert.ok(p.length>20);assert.ok(length(p)>6000&&length(p)<15000,'new connected streets shorten the old 15–20km detour');
   near(p.at(-1).x,3650);near(p.at(-1).z,-1800);
   assert.ok(A.ROADS.some(r=>r.route==='desert-belt-ramp'));
   assert.ok(A.ROADS.some(r=>r.route==='base-arterial'));

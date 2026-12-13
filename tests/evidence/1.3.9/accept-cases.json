@@ -1,0 +1,222 @@
+[
+  {
+    "name": "city-pursuit",
+    "pos": [
+      1300,
+      21.45685664440404,
+      300
+    ],
+    "yaw": -1.5707963267948966,
+    "pitch": 0.035,
+    "vehicle": "v0",
+    "chase": true,
+    "drive": false,
+    "waypoint": {
+      "x": 1400,
+      "y": 22.048970261758132,
+      "z": 300
+    },
+    "gpsNear": [
+      1300,
+      300
+    ],
+    "gpsTolerance": 30
+  },
+  {
+    "name": "hills-pursuit",
+    "pos": [
+      -2190,
+      145.18,
+      -2450
+    ],
+    "yaw": 0,
+    "pitch": 0.035,
+    "vehicle": "v0",
+    "chase": true,
+    "drive": false,
+    "waypoint": {
+      "x": -2190,
+      "y": 145.18,
+      "z": -2650
+    },
+    "gpsNear": [
+      -2190,
+      -2450
+    ],
+    "gpsTolerance": 30
+  },
+  {
+    "name": "desert-pursuit",
+    "pos": [
+      3110,
+      48.18,
+      -1800
+    ],
+    "yaw": 0,
+    "pitch": 0.035,
+    "vehicle": "v0",
+    "chase": true,
+    "drive": false,
+    "waypoint": {
+      "x": 3110,
+      "y": 48.18,
+      "z": -2000
+    },
+    "gpsNear": [
+      3110,
+      -1800
+    ],
+    "gpsTolerance": 30
+  },
+  {
+    "name": "beach-pursuit",
+    "pos": [
+      -4250,
+      5.404276785914602,
+      1600
+    ],
+    "yaw": 0,
+    "pitch": 0.035,
+    "vehicle": "v0",
+    "chase": true,
+    "drive": false,
+    "waypoint": {
+      "x": -4250,
+      "y": 4.908219830935458,
+      "z": 1500
+    },
+    "gpsNear": [
+      -4250,
+      1600
+    ],
+    "gpsTolerance": 30
+  },
+  {
+    "name": "airport-pursuit",
+    "pos": [
+      -1600,
+      19.728103927223515,
+      4550
+    ],
+    "yaw": 0,
+    "pitch": 0.035,
+    "vehicle": "v0",
+    "chase": true,
+    "drive": false,
+    "waypoint": {
+      "x": -1600,
+      "y": 14.745213347538908,
+      "z": 4300
+    },
+    "gpsNear": [
+      -1600,
+      4550
+    ],
+    "gpsTolerance": 30,
+    "pursuitCars": [
+      {
+        "id": "pursuit-101",
+        "x": -1603.6,
+        "y": 30.089941256853876,
+        "z": 4730,
+        "yaw": 0,
+        "vel": [
+          0,
+          0,
+          0
+        ],
+        "target": [
+          -1600,
+          19.728103927223515,
+          4550
+        ],
+        "roadblock": false,
+        "fib": true,
+        "hull": 100,
+        "hp": 180,
+        "burn": 0,
+        "burnBlame": false,
+        "wreck": false,
+        "crashLock": 0,
+        "yawRate": 0,
+        "spin": 0,
+        "age": 0,
+        "wreckAge": 0
+      },
+      {
+        "id": "pursuit-102",
+        "x": -1603.6,
+        "y": 31.241256515701696,
+        "z": 4750,
+        "yaw": 0,
+        "vel": [
+          0,
+          0,
+          0
+        ],
+        "target": [
+          -1600,
+          19.728103927223515,
+          4550
+        ],
+        "roadblock": false,
+        "fib": false,
+        "hull": 100,
+        "hp": 180,
+        "burn": 0,
+        "burnBlame": false,
+        "wreck": false,
+        "crashLock": 0,
+        "yawRate": 0,
+        "spin": 0,
+        "age": 0,
+        "wreckAge": 0
+      }
+    ]
+  },
+  {
+    "name": "chiliad-pursuit",
+    "pos": [
+      5080,
+      20.67842980625193,
+      -4955.7
+    ],
+    "yaw": -1.5707963267948966,
+    "pitch": 0.035,
+    "vehicle": "v0",
+    "chase": true,
+    "drive": false,
+    "waypoint": {
+      "x": 5300,
+      "y": 24.02933071033032,
+      "z": -4950
+    },
+    "gpsNear": [
+      5080,
+      -4955.7
+    ],
+    "gpsTolerance": 30
+  },
+  {
+    "name": "city-drive",
+    "pos": [
+      1200,
+      20.86474302704995,
+      300
+    ],
+    "yaw": -1.5707963267948966,
+    "pitch": 0.035,
+    "vehicle": "v0",
+    "drive": true,
+    "waypoint": {
+      "x": 1400,
+      "y": 22.048970261758132,
+      "z": 300
+    },
+    "gpsNear": [
+      1200,
+      300
+    ],
+    "gpsTolerance": 30
+  }
+]

@@ -33,7 +33,7 @@ test('coastline and inland terrain transitions are continuous',()=>{
 });
 
 test('all roads are finite straight shared segments inside the world',()=>{
-  assert.ok(A.ROADS.length>1000&&A.ROADS.length<4000);
+  assert.ok(A.ROADS.length>4000&&A.ROADS.length<4500,'84 urban routes stay within the expanded segment budget');
   const ids=new Set();for(const s of A.ROADS){assert.ok(!ids.has(s.id));ids.add(s.id);for(const k of ['ax','az','ay','bx','bz','by','width'])assert.ok(Number.isFinite(s[k]));assert.ok(s.width>0);assert.ok(Math.hypot(s.bx-s.ax,s.bz-s.az)>.00001);for(const k of ['ax','az','bx','bz'])assert.ok(Math.abs(s[k])<=A.HALF_BOUND);}
   const local=A.roadsIn(-400,-400,400,400);assert.ok(local.length>80);for(const s of local)assert.ok(A.ROADS.includes(s));
   assert.deepEqual(A.roadsIn(400,400,-400,-400),local);

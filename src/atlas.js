@@ -2,6 +2,7 @@
  * Heights are absolute Y-up metres. Only equal-level intersections join the graph.
  * Water is at WATER_LEVEL; groundAt preserves the entire legacy square at .18.
  */
+import { planUrbanNetwork } from './urban-network.js';
 export const WORLD_SIZE = 50000;
 export const HALF_BOUND = WORLD_SIZE / 2;
 export const CHUNK_METRES = 1000;
@@ -133,10 +134,10 @@ export const ROADS=[];
 const raw=[];
 let serial=0;
 const p=(x,z,y=naturalGround(x,z))=>({x,z,y});
-function path(id,points,width=14,kind='street',maxStep=130) {
+function path(id,points,width=14,kind='street',maxStep=130,metadata={}) {
   for(let i=1;i<points.length;i++) {
     const a=points[i-1],b=points[i],n=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/maxStep));
-    for(let j=0;j<n;j++)raw.push({id:`${id}:${serial++}`,ax:lerp(a.x,b.x,j/n),az:lerp(a.z,b.z,j/n),ay:lerp(a.y,b.y,j/n),bx:lerp(a.x,b.x,(j+1)/n),bz:lerp(a.z,b.z,(j+1)/n),by:lerp(a.y,b.y,(j+1)/n),width,kind,route:id});
+    for(let j=0;j<n;j++)raw.push({id:`${id}:${serial++}`,ax:lerp(a.x,b.x,j/n),az:lerp(a.z,b.z,j/n),ay:lerp(a.y,b.y,j/n),bx:lerp(a.x,b.x,(j+1)/n),bz:lerp(a.z,b.z,(j+1)/n),by:lerp(a.y,b.y,(j+1)/n),width,kind,route:id,...metadata});
   }
 }
 // Legacy street coordinates and all original service positions are unchanged.
@@ -274,6 +275,11 @@ path('sea-bridge-island-approach',[p(-16800,10500,65),p(-18000,10500,65),p(-1930
 interstate('island-lighthouse-road',[[-19300,10500],[-20500,10500]],18);
 interstate('island-coast-road',[[-19300,6500],[-19300,10500],[-19300,14500]],20);
 
+// Append only after every historical raw route. New same-level junctions are
+// split by the same graph pipeline used by GPS, ambient traffic and police.
+export const URBAN_NETWORK=planUrbanNetwork({roads:raw.filter(s=>!['desert-arterial','east-local','east-flyover','east-interchange'].includes(s.route)),ground:naturalGround,zones:ZONES,ring,ascent});
+for(const r of URBAN_NETWORK)path(r.route,r.points,r.width,r.kind,100,{urban:true,lanes:r.lanes,sidewalk:r.sidewalk,roadClass:r.roadClass});
+
 const CELL=240;
 const key=(x,z)=>`${x},${z}`;
 function indexSegments(segments,pad=0) {
@@ -348,6 +354,7 @@ export function roadsIn(x0,z0,x1,z1) {
 function terrainSample(x,z,cell,summitHeight=SUMMIT_HEIGHT) {
   if(core(x,z))return .18;
   const h=naturalGround(x,z,summitHeight);if(isWater(x,z))return h;
+  if(Math.hypot(x-2400,z+4950)<=2300&&cell.some(s=>s.urban))cell=cell.filter(s=>!s.urban);
   let best=0,target=h;
   for(const s of cell){if(!s.fillsGround)continue;
     const t=clamp(((x-s.ax)*s.dx+(z-s.az)*s.dz)*s.invLen2),dx=x-s.ax-t*s.dx,dz=z-s.az-t*s.dz,d2=dx*dx+dz*dz;

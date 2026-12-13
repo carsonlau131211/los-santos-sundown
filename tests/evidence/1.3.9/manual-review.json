@@ -1,0 +1,260 @@
+{
+  "release": "v1.3.9",
+  "frozenHTMLSHA256": "fbe83877001084828b74c3a05c7302f54ac5fe76cfe56c2451474958750ff476",
+  "method": "Parent agent directly viewed unedited Chromium PNG files with the image reader. These observations complement geometry, physics, navigation and per-frame pursuit tests; static PNGs alone do not measure hardware FPS or prove the absence of temporal flicker.",
+  "reviewed": [
+    {
+      "case": "city-bird",
+      "views": [
+        "before-bird-third",
+        "after-bird-third"
+      ],
+      "observation": "New outer boulevards and local connections appear east of the original core. Original FIB/core towers remain outside the new road footprints. No new road through the visible fixed buildings."
+    },
+    {
+      "case": "hills-bird",
+      "views": [
+        "before-bird-third",
+        "after-bird-third"
+      ],
+      "observation": "New perimeter and narrow community connections surround the original grid. Original VINEWOOD landmark and diagonal arterial remain. New visible building rows are set back from road edges."
+    },
+    {
+      "case": "desert-bird",
+      "views": [
+        "before-bird-third",
+        "after-bird-third"
+      ],
+      "observation": "Expanded outer grid is connected at real intersections. Original runway/hangar apron at the right is not cut by a new public street."
+    },
+    {
+      "case": "beach-bird",
+      "views": [
+        "before-bird-third",
+        "after-bird-third"
+      ],
+      "observation": "New streets stay inland of the original coastal settlement. Visible shoreline, water and pier remain free of new road fill."
+    },
+    {
+      "case": "airport-bird",
+      "views": [
+        "before-bird-third",
+        "after-bird-third"
+      ],
+      "observation": "New public/cargo street loop lies east of the runway area and meets the ring and original airport access road. No new road through the terminal or visible hangars."
+    },
+    {
+      "case": "chiliad-bird",
+      "views": [
+        "before-bird-third",
+        "after-bird-third"
+      ],
+      "observation": "New foothill village loop and west connection meet the original diagonal road. Visible new road junctions show a connected surface without an obvious suspended new deck."
+    },
+    {
+      "case": "city-junction",
+      "views": [
+        "before-ground-third",
+        "after-ground-third",
+        "after-ground-first"
+      ],
+      "observation": "New junction has readable double centre lines, zebra crossings, stop lines and a signal. Sidewalk corners stop outside the open driving intersection; nearby building is set back. Player car remains fully above the road with hull 100%."
+    },
+    {
+      "suite": "visual",
+      "case": "hills-junction",
+      "views": [
+        "before-ground-third",
+        "after-ground-third",
+        "after-ground-first"
+      ],
+      "observation": "New zebra crossings and double centre lines are visible on the graded junction. Sidewalks terminate at corner openings rather than crossing the lane. Player car is above the new road."
+    },
+    {
+      "suite": "visual",
+      "case": "desert-junction",
+      "views": [
+        "before-ground-third",
+        "after-ground-third",
+        "after-ground-first"
+      ],
+      "observation": "New junction surface, crossings and signal are readable. Adjacent houses stand behind sidewalks and no visible new road enters the house footprint."
+    },
+    {
+      "suite": "visual",
+      "case": "beach-junction",
+      "views": [
+        "before-ground-third",
+        "after-ground-third",
+        "after-ground-first"
+      ],
+      "observation": "New graded street and corner sidewalk connect continuously. The foreground driving lane remains open; the visible market building is set back."
+    },
+    {
+      "suite": "visual",
+      "case": "airport-junction",
+      "views": [
+        "before-ground-third",
+        "after-ground-third",
+        "after-ground-first"
+      ],
+      "observation": "The new airport road has readable lane/crosswalk markings and a continuous graded surface. New logistics buildings are outside the lane; no floating new curb across the car."
+    },
+    {
+      "suite": "visual",
+      "case": "east-ring-mouth",
+      "views": [
+        "before-ground-third",
+        "after-ground-third",
+        "after-ground-first"
+      ],
+      "observation": "The original elevated ring remains at its original height. New connection is visible across the carriageway with no new asphalt covering the ring surface or parked shoulder car."
+    },
+    {
+      "suite": "visual",
+      "case": "airport-ring-mouth",
+      "views": [
+        "before-ground-third",
+        "after-ground-third",
+        "after-ground-first"
+      ],
+      "observation": "New airport/ring connection has a continuous graded roadway and corner markings. Original ring edge remains visible with no duplicated deck covering the car."
+    },
+    {
+      "suite": "visual",
+      "case": "core-east-mouth",
+      "views": [
+        "before-ground-third",
+        "after-ground-third",
+        "after-ground-first"
+      ],
+      "observation": "Original core street and shops are unchanged. The new east street continues beyond the old road end with a wider approach; no new road cuts the nearby original buildings."
+    },
+    {
+      "suite": "visual",
+      "case": "bakery-door",
+      "views": [
+        "before-ground-third",
+        "after-ground-third",
+        "after-ground-first"
+      ],
+      "observation": "Original LARK storefront, door, awning and palm remain in both views. First-person view shows the door unobstructed by any new road or sidewalk."
+    },
+    {
+      "suite": "visual",
+      "case": "mart-door",
+      "views": [
+        "before-ground-third",
+        "after-ground-third",
+        "after-ground-first"
+      ],
+      "observation": "Original storefront and street approach remain unchanged. No new asphalt or sidewalk covers the shop wall/portal approach. Interior interaction is verified separately by the existing shop suite."
+    },
+    {
+      "suite": "visual",
+      "case": "cove-deck",
+      "views": [
+        "before-ground-third",
+        "after-ground-third",
+        "after-ground-first"
+      ],
+      "observation": "Original upper deck and parapets remain above the city street, with the car fully on the deck. No new road covers the bridge."
+    },
+    {
+      "suite": "visual",
+      "case": "cove-underpass",
+      "views": [
+        "before-ground-third",
+        "after-ground-third",
+        "after-ground-first"
+      ],
+      "observation": "Original lower street remains below the upper bridge. First-person view shows bridge underside overhead, not a new road plane intersecting the player."
+    },
+    {
+      "suite": "visual",
+      "case": "fib-front",
+      "views": [
+        "before-ground-third",
+        "after-ground-third",
+        "after-ground-first"
+      ],
+      "observation": "Original FIB street approach and facade remain intact. New distant buildings stay outside the access street, with no new road or curb across the entrance approach."
+    },
+    {
+      "suite": "visual",
+      "case": "chiliad-junction",
+      "views": [
+        "before-ground-third",
+        "after-ground-third",
+        "after-ground-first"
+      ],
+      "observation": "Re-captured on the same street edge, away from crossing traffic. New arrow, zebra crossings and open junction are visible. Sidewalk remains outside the lane; car hull stays 100% in the picture. The same-XZ/yaw/pitch pair now passes."
+    },
+    {
+      "suite": "accept",
+      "case": "city-pursuit",
+      "views": [
+        "after-gps-map",
+        "after-chase-end"
+      ],
+      "observation": "First-person chase-end shows a police/FIB car on the new street and purple GPS ribbon on asphalt. The map shows the active 100m custom route. Player remains alive with hull 100%."
+    },
+    {
+      "suite": "accept",
+      "case": "hills-pursuit",
+      "views": [
+        "after-gps-map",
+        "after-chase-end"
+      ],
+      "observation": "Police car is on the graded new street, not in a sidewalk/building. Purple route follows the street through the marked junction; map confirms 200m GPS route."
+    },
+    {
+      "suite": "accept",
+      "case": "desert-pursuit",
+      "views": [
+        "after-gps-map",
+        "after-chase-end"
+      ],
+      "observation": "Police car visibly approaches on the new desert street. Purple ribbon lies on the road and the map confirms 200m active route. New buildings remain set back."
+    },
+    {
+      "suite": "accept",
+      "case": "beach-pursuit",
+      "views": [
+        "after-gps-map",
+        "after-chase-end"
+      ],
+      "observation": "Chase-end shows normal three-star damage with player still alive, two-car observations in the report, and an open new coastal street with the purple ribbon. Map confirms 100m active route."
+    },
+    {
+      "suite": "accept",
+      "case": "chiliad-pursuit",
+      "views": [
+        "after-gps-map",
+        "after-chase-end"
+      ],
+      "observation": "Actual chase-end shows a FIB vehicle and officer at the new foothill crossing. Purple GPS turns through the junction, and the map confirms an active custom route. Vehicle and people remain above the road; no new curb crosses the open lane."
+    },
+    {
+      "suite": "accept",
+      "case": "city-drive",
+      "views": [
+        "after-gps-map",
+        "after-drive-end"
+      ],
+      "observation": "Actual drive-end is on the new city street at the next marked junction with hull 100%. Genuine W moved 96.343m. Independent immutable native-rAF audit covers 39 contiguous frames, maximum movement 5.25m/frame, HP100 and vehicle v0 throughout; original delayed-poll failure is retained separately."
+    },
+    {
+      "suite": "accept",
+      "case": "airport-pursuit",
+      "views": [
+        "after-gps-map",
+        "after-chase-end"
+      ],
+      "observation": "Repaired normal-save pursuit keeps the player at the airport on the new graded road with HP/hull100. GPS map confirms the actual 250m airport route. Two healthy restored pursuit IDs are tracked on the new road; the initial officer-caused death and failed GPS capture are preserved."
+    }
+  ],
+  "remaining": [],
+  "fixtureRepairs": "The original failed baseline centre-lane parked ring capture and two obstructed baseline close-camera captures are retained separately. Three normal HOME save fixture positions were changed and re-captured before pairing. Product damage, collisions, buildings, clocks and runtime state were not overridden.",
+  "status": "passed"
+}

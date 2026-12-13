@@ -6,6 +6,30 @@
 
 `index.html` 就是整款遊戲。Three.js、向量封面、人物肖像、字體、音效合成器和場景程式都嵌在檔內；沒有 CDN、遠端素材或後端帳號。下載後可直接在支援 **WebGL 2** 的桌面瀏覽器開啟。手機建議使用系統瀏覽器橫向遊玩。若 App 預覽不執行 JavaScript，請使用線上版。
 
+**1.3.9 城市路網：** 六區新增 84 條道路路線，合計約 45 公里。市中心補上北側與東側大道、東環接駁和南端支線；山莊及沙漠小鎮增加外圍大道、社區接路與小巷。海灘新路留在乾地，機場公共及貨運路避開跑道、航廈與機庫，乞力耶德新路位於山腳村落。原本移除的東北斜路不會復活，出生街 COVE 高架及唯一匝道、跨海大橋與原盤山道保留。
+
+雙向四線大道有車道虛線與導向箭頭，真實十字／T 字路口安排斑馬線、停止線與號誌；路旁補上人行道和可撞斷路燈。轉彎箭頭只放在確有側向道路的接近路口位置。新路全部進入同一份三維路網，GPS 與警車追逐共同使用；號誌依南北／東西方向循環顯示，這次沒有新增車流遵守紅燈的停車規則。
+
+新增路面按單一所有權裁切：同層舊路優先，新路坡面在真實共用接點局部避讓；不同高度的橋、隧道不會被當作平面交叉口剪掉。標線使用抬高的獨立幾何，坡面採精確平面基底。原有商店街和固定建物的保護區不改動。按 **V** 或暫停選單的視角按鈕，可切換第一／第三人稱；`cameraView` 為選填存檔欄位，`ls-sundown:v1` 和存檔版本不變。
+
+道路細節進入每區塊原有的合併模型，路燈與號誌用 InstancedMesh。每個詳細區塊的號誌最多增加七個材質批次；世界最多仍保留 121 個常駐區塊。每個詳細區塊的標線部件上限為 800，人行道／路緣部件上限為 1,200；預算按類別與路段公平分配，不讓前幾條中心線吃光箭頭和斑馬線。新路資料在啟動時預備並共用快取，不在駕駛影格重新規劃整份路網。
+
+本次 [驗收與保留模組紀錄](tests/evidence/1.3.9/checks.json)保存同一份 HTML 的雜湊、六區導航與追逐、前後鳥瞰、第一／第三人稱貼地視角及既有玩法回歸。Chromium 使用 SwiftShader；實體學校 iPad／Safari 尚未實測，iPad 建議從低畫質開始。鳥瞰使用普通存檔中的直升機懸停位置，不宣稱它是飛行操作驗收；1.3.8 尚無第一人稱，前後配對使用第三人稱，更新後另驗證真正的 V 鍵切換。
+
+視覺工具的 **543 項檢查**通過，涵蓋 20 組相同普通存檔的前後拍攝點。六區各有鳥瞰，14 個地面點另拍新版第一／第三人稱。已親自檢查 [市中心鳥瞰更新前](tests/evidence/1.3.9/visual/before-city-bird-bird-third.png)／[更新後](tests/evidence/1.3.9/visual/after-city-bird-bird-third.png)、[新路口第一人稱](tests/evidence/1.3.9/visual/after-city-junction-ground-first.png)、[山腳路口箭頭](tests/evidence/1.3.9/visual/after-chiliad-junction-ground-third.png)、[機場環線接駁](tests/evidence/1.3.9/visual/after-airport-ring-mouth-ground-first.png)與 [COVE 橋下道路](tests/evidence/1.3.9/visual/after-cove-underpass-ground-first.png)。
+
+東環與山腳的初次停車拍攝被正常車流撞擊／推移，改到路肩重拍；便利店與 FIB 的初次近鏡被既有門面／底座遮擋，改到街道接近點。前後版本使用相同的新點，沒有改碰撞、免傷或時鐘。[視覺摘要](tests/evidence/1.3.9/visual/summary.json)保留原始失敗檢查、報告雜湊與重拍來源。每次截圖均先等待實際區塊串流完成；實際模擬時間差另行記錄，不偽造相同時鐘。
+
+新路行車／GPS／追逐的 **155 項檢查**通過。六區都觀察同 ID 健康追兵至少五秒的實際模擬時間，原生逐幀監測維持兩輛追兵與兩名警員上限；GPS 光帶與真實地圖路線均有記錄。[市中心追逐](tests/evidence/1.3.9/accept/after-city-pursuit-chase-end.png)與[山腳路口追逐](tests/evidence/1.3.9/accept/after-chiliad-pursuit-chase-end.png)來自實際 Chromium。機場初次拍攝被正常警員擊倒，補測採用原 schema 的兩輛健康還原追兵，不放入警員記錄；其他五區使用正常新生成車隊。這項機場補測驗證新路追逐與舊追逐存檔，正常六區出生另由純物理測試驗證。
+
+實際 **W** 油門行駛約 96 公尺，生命值與車況維持 100%。外部低頻取樣曾把一次正常的大步進誤判為重生；[獨立逐幀稽核](tests/audit-urban-drive.py)核對原本已記錄的 39 個連續原生影格，最大位移為每幀 5.25 公尺，沒有重生、改位置或免傷。原取樣失敗保留在[行車與追逐摘要](tests/evidence/1.3.9/accept/summary.json)的 `supersededChecks`，並附原生影格。重跑後先將工具原始報告另存為 `/tmp/ls139/accept-first-attempt.json`，再用 `python3 tests/audit-urban-drive.py --report /tmp/ls139/accept-first-attempt.json --output /tmp/ls139/accept-native-audited-new.json` 產生獨立報告。輸出必須是尚不存在的新檔；已合併／已稽核的摘要不能當作原始輸入。
+
+同一份最終 HTML 的完整 `NAV_BROWSER=1 LAP_CHECK=1 npm test` **281／281** 通過，沒有跳過。四指觸控 **222 項**與既有通緝 **94 項**全數通過。商店室內 **180 項**和五個碰撞／畫質案例通過；v1.0／v1.1 真實舊存檔及完全離線 GPS 也通過。17 份原玩法模組與插畫已逐檔核對，與 v1.3.8 雜湊相同。
+
+[實際效能計數](tests/evidence/1.3.9/performance-measurements.json)採低畫質與半徑 1，記錄 20 個配對點的 Draw Calls／三角形與串流資料。新路快取於啟動預備約半秒，不在駕駛影格重跑。配對案例最高觀測為 490 Draw Calls；原 COVE 同點為 480。這包含原場景車流與行人，拍攝時刻不同，屬於實測紀錄而非隔離效能基準。
+
+重跑路網視覺驗收：將 `git show v1.3.8:index.html` 保存為 `/tmp/ls139/freeze/before.html`，建置後把 `index.html` 保存為同目錄的 `game.html`，並寫入 `/tmp/ls139/CANDIDATE_READY` 的版本與 SHA256。另開終端執行 `python3 -m http.server 8211 --bind 127.0.0.1 --directory /tmp/ls139/freeze`，再執行 `python3 tests/browser-urban-roads.py --cases tests/evidence/1.3.9/visual-cases.json --phase both --out /tmp/ls139/visual`。行車、GPS 與追逐使用同工具及 `accept-cases.json`，加上 `--phase after --out /tmp/ls139/accept`。案例只在 HOME 寫入普通存檔，再正常重讀與啟動；沒有運行中改位置、場景、亂數或時鐘。
+
 **1.3.8 觸控與視口：** 全頁設定 `touch-action: none`，關閉瀏覽器雙擊縮放、長按選字與觸控呼叫選單。搖桿及「加速、攻擊、互動 F（上車／下車）」的透明感應熱區，寬高各為原本的 120%；圖示尺寸及搖桿的轉向半徑不變。搖桿原為 88×88 px（短橫屏 75×75 px），熱區為 105.6×105.6 px（90×90 px）；45×32 px 按鈕的熱區為 54×38.4 px。右側按鈕間距略增，避免擴大的熱區互相搶觸控，空隙仍可拖曳視角。
 
 每根手指分開持有輸入，可以同時操作搖桿、加速、攻擊與視角。後來落在搖桿／街景的另一指不會搶走首指；放開某一指不會取消其他仍按著的同鍵或攻擊。鍵盤與觸控也能共存。互動 F 在觸控按下時執行一次，鬆手不重複上下車。加速仍沿用原本 Shift 的奔跑／已改裝載具氮氣規則。取消觸控、失去捕捉、暫停、背景切換與旋轉畫面會清除輸入；地圖的自訂雙指縮放、拖曳、設定滑桿與選單垂直捲動保留。
