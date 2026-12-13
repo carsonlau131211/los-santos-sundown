@@ -11,7 +11,7 @@ import {makeImpactFX} from './impact-fx.js';
 import {makeGraphics} from './graphics.js';
 import {presetOptions,normalizeOptions} from './graphics-options.js';
 import {mountSettings} from './settings-panel.js';
-const BUILD='1.3.6';
+const BUILD='1.3.7';
 const instrumented = new URLSearchParams(location.search).get('telemetry') === '1';
 let shops,graphics,traffic,impact,navigation,skyDome,frameCount=0,carry=0,eventSeq=0;
 const events=[];
@@ -33,6 +33,9 @@ let settingsView=null, previewDirty=false, panelTick=0;
 const cadence={last:0,elapsed:0,count:0,fps:null};
 let renderer,scene,camera,sun,world,motion,action,loaded=false,started=false,waypoint=null,stats=H.map(h=>({cash:h[4],hp:100,cool:0}));const keys=new Set(),stick={x:0,z:0},audio=makeAudio();let dragFallback=false,shooting=false,jump=false,switchEnd=0,hitEnd=0,joyId=null,lookId=null,lastX=0,lastY=0,mouseWheelX=0,mouseWheelY=0,loading=false;
 const g={pos:new THREE.Vector3(0,0,24),hero:selected,skill:0,weapon:1,ammo:[0,96,150,150,20,6],vehicle:null,hp:100,notify,event,impactFX:(...args)=>impact?.emit(...args),radialBlast:(...args)=>traffic?.blast(...args),sfx:(...args)=>audio.sfx(...args),aim:()=>motion?.aim()||new THREE.Vector3(0,0,-1),addCash(n){stats[g.hero].cash=Math.max(0,stats[g.hero].cash+n)},damage(n){if(dead||g.hp<=0)return;g.hp=clamp(g.hp-n*(g.hero===2&&g.skill>0?.2:1),0,100);stats[g.hero].hp=g.hp;hitEnd=wallTime+.19;if(g.hp<=0)dead=true;},save};
+g.crimeImpact=(speed,playerSpeed)=>action?.reportImpact(speed,playerSpeed);
+g.nearbyCars=()=>motion?.collisionCars()||[];
+g.deferWantedSettlement=true;
 function prefsSave(){put(PREF,{quality,muted,touch,rendererVersion:3,graphics:{...options}});audio.setMuted(muted);$('sound').innerHTML=icon(muted?'mute':'volume');$('sound').setAttribute('aria-pressed',String(!muted))}prefsSave();
 function cards(){ $('crew').innerHTML=H.map((h,i)=>`<button class="card ${selected===i?'selected':''}" data-hero="${i}" aria-pressed="${selected===i}" aria-label="選擇${h[0]}，${h[2]}，起始資金 ${money(h[4])}" title="${h[0]}・${h[2]}・${money(h[4])}"><span class="portrait"><img src="${portraits[i]}" alt=""></span><span class="bio"><small>0${i+1}　/　${h[1]}</small><strong>${h[0]}</strong><span class="trait">${icon(h[3])}${h[2]}</span></span><span class="radioDot">${icon('check')}</span></button>`).join('');$('heroIndex').textContent='0'+(selected+1);$('crew').querySelectorAll('button').forEach(b=>b.onclick=()=>{selected=+b.dataset.hero;cards();audio.unlock();audio.sfx('switch')})}
 cards();function homeSave(){if(!storageOK){$('saveline').textContent='瀏覽器未開放本機存檔';return}if(snap){$('launch').querySelector('span').textContent='繼續遊戲';$('saveline').textContent=`本機存檔　·　${new Date(snap.date).toLocaleString('zh-Hant',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}`}}homeSave();
@@ -109,7 +112,7 @@ function frame(now){
  const input={x:clamp((keys.has('KeyD')?1:0)-(keys.has('KeyA')?1:0)+stick.x,-1,1),z:clamp((keys.has('KeyW')?1:0)-(keys.has('KeyS')?1:0)+stick.z,-1,1),up:keys.has('Space'),down:keys.has('KeyC'),boost:keys.has('ShiftLeft')||keys.has('ShiftRight'),jumpPressed:false};
  while(carry+1e-8>=HSTEP){carry-=HSTEP;stepped+=HSTEP;elapsed+=HSTEP;
   stats.forEach(s=>s.cool=Math.max(0,s.cool-HSTEP));g.skill=Math.max(0,g.skill-HSTEP);const sim=HSTEP*(g.hero===0&&g.skill>0?.32:1);
-  input.jumpPressed=jump;jump=false;traffic.before();motion.update(HSTEP,sim,elapsed,input);if(shooting)action.fire();action.update(HSTEP,sim,elapsed);traffic.step(HSTEP,sim);world.street.step(sim,camera,g.pos);tireFX(input);impact.update(sim);
+  input.jumpPressed=jump;jump=false;traffic.before();motion.update(HSTEP,sim,elapsed,input);if(shooting)action.fire();action.update(HSTEP,sim,elapsed);traffic.step(HSTEP,sim);world.street.step(sim,camera,g.pos);action.finishFrame();tireFX(input);impact.update(sim);
   if(dead)break;
  }
  world.update(elapsed,g.pos.x,g.pos.z,camera,quality);navigation.update(stepped);skyDome.position.copy(camera.position);applyAtmosphere();sun.target.position.copy(g.pos);sun.position.copy(g.pos).add(lightOffset);audio.update(stepped,{vehicle:g.vehicle,speed:motion.speed,radio:g.vehicle?motion.radio:-1,stars:action.state().stars});

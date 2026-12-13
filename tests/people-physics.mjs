@@ -34,7 +34,7 @@ try {
   const impact = f.events.find(e=>e.kind==='npc' && e.id===victim.id);
   assert.equal(impact.event,'personImpact');
   assert.ok(impact && impact.amount>=50 && impact.amount<=250 && impact.velocity.z>0 && impact.speed>=200);
-  assert.ok(f.action.state().stars>=1 && f.action.state().stars<=2,'first civilian crime stays one or two stars');
+  assert.equal(f.action.state().stars,5,'a 240m/s player impact reaches the five-star severity cap');
   assert.equal(f.action.diagnostics().cash.find(p=>p.id===victim.id).available,false,'airborne cash starts unavailable');
   f.g.pos.set(victim.x,0,victim.z); f.advance(.1);
   assert.equal(f.credits.length,0,'no premature impact-location redemption');

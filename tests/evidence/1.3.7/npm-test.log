@@ -1,0 +1,1459 @@
+
+> los-santos-sundown@1.3.7 test
+> node --test tests/*.mjs
+
+TAP version 13
+# RESTORED checkpoint: same organically triggered guards state; no stage skipped
+# ORGANIC: bank trigger -> 4 aimed guard defeats -> vault
+# RESTORED checkpoint: same organically unlocked bag state; tests reconstruction
+# ORGANIC: timed vault sequence -> bag pickup -> five-star escape
+# ORGANIC: wanted 5 -> 0 after 15.00s concealed
+# RESTORED checkpoint: completed/paid save; must never replay payout
+# PASS: full heist, one 15s all-star clearance, one reentrancy-safe payout (1 concealment teleports)
+# RESTORED checkpoint: nearby wanted officer for health/visibility test
+# RESTORED checkpoint: paid escape normalization and wanted/hidden clamping
+# PASS: save/restore, ammo/cooldowns, wanted visibility, incoming health damage and downed gates
+# LIMITS: no shell movement/input/rendering/storage tested; player teleports are explicit. Only the incoming-damage fixture skips to a harder-to-reach state.
+# Subtest: tests/action-smoke.mjs
+ok 1 - tests/action-smoke.mjs
+  ---
+  duration_ms: 12249.038492
+  type: 'test'
+  ...
+# Subtest: six exact district centers and named legacy services
+ok 2 - six exact district centers and named legacy services
+  ---
+  duration_ms: 3.596838
+  type: 'test'
+  ...
+# Subtest: legacy ±360 square is exactly flat with unchanged ocean cutoff
+ok 3 - legacy ±360 square is exactly flat with unchanged ocean cutoff
+  ---
+  duration_ms: 3.61872
+  type: 'test'
+  ...
+# Subtest: coastline and inland terrain transitions are continuous
+ok 4 - coastline and inland terrain transitions are continuous
+  ---
+  duration_ms: 1.642285
+  type: 'test'
+  ...
+# Subtest: all roads are finite straight shared segments inside the world
+ok 5 - all roads are finite straight shared segments inside the world
+  ---
+  duration_ms: 19.85573
+  type: 'test'
+  ...
+# Subtest: entire endpoint graph is one connected accessible component
+ok 6 - entire endpoint graph is one connected accessible component
+  ---
+  duration_ms: 16.281998
+  type: 'test'
+  ...
+# Subtest: roads have workable grades, real tops, and level runway pavement
+ok 7 - roads have workable grades, real tops, and level runway pavement
+  ---
+  duration_ms: 6.364172
+  type: 'test'
+  ...
+# Subtest: summit is an actual 1200m launch platform with winding accessible ascent
+ok 8 - summit is an actual 1200m launch platform with winding accessible ascent
+  ---
+  duration_ms: 7.519949
+  type: 'test'
+  ...
+# Subtest: outer belt is a closed 33–38km lap taking 6–8 minutes
+ok 9 - outer belt is a closed 33–38km lap taking 6–8 minutes
+  ---
+  duration_ms: 1.417123
+  type: 'test'
+  ...
+# Subtest: finite hints respect underpasses; a mere crossing does not connect levels
+ok 10 - finite hints respect underpasses; a mere crossing does not connect levels
+  ---
+  duration_ms: 1.901753
+  type: 'test'
+  ...
+# Subtest: all district pairs and every landmark have routes, access, and valid endpoint heights
+ok 11 - all district pairs and every landmark have routes, access, and valid endpoint heights
+  ---
+  duration_ms: 138.293073
+  type: 'test'
+  ...
+# Subtest: specialist vehicle spawns and boarding stops are coherent
+ok 12 - specialist vehicle spawns and boarding stops are coherent
+  ---
+  duration_ms: 15.490181
+  type: 'test'
+  ...
+# Subtest: nearby road shoulders are smoothly graded and atlas results deterministic
+ok 13 - nearby road shoulders are smoothly graded and atlas results deterministic
+  ---
+  duration_ms: 3.563181
+  type: 'test'
+  ...
+# Subtest: 50,000 metre bounds use exactly fifty 1km grid cells, with center cell 25
+ok 14 - 50,000 metre bounds use exactly fifty 1km grid cells, with center cell 25
+  ---
+  duration_ms: 16.661768
+  type: 'test'
+  ...
+# Subtest: all six original sites, airstrips, boarding coordinates and belt remain unscaled
+ok 15 - all six original sites, airstrips, boarding coordinates and belt remain unscaled
+  ---
+  duration_ms: 4.102768
+  type: 'test'
+  ...
+# Subtest: legacy shore function is identical throughout the old 15km square
+ok 16 - legacy shore function is identical throughout the old 15km square
+  ---
+  duration_ms: 2.282368
+  type: 'test'
+  ...
+# Subtest: Pacific sea bridge is one contiguous true 12km elevated water crossing
+ok 17 - Pacific sea bridge is one contiguous true 12km elevated water crossing
+  ---
+  duration_ms: 11.122661
+  type: 'test'
+  ...
+# Subtest: new western island is dry, connected and not a rescaled old beach
+ok 18 - new western island is dry, connected and not a rescaled old beach
+  ---
+  duration_ms: 27.469331
+  type: 'test'
+  ...
+# Subtest: six districts extend into reachable outlying territories across most mainland
+ok 19 - six districts extend into reachable outlying territories across most mainland
+  ---
+  duration_ms: 39.584833
+  type: 'test'
+  ...
+# Subtest: actual new interstates run tens of kilometres, with dense terrain-aware paving
+ok 20 - actual new interstates run tens of kilometres, with dense terrain-aware paving
+  ---
+  duration_ms: 20.235788
+  type: 'test'
+  ...
+# Subtest: same summit becomes a genuine 1200m highest terrain, with winding climb and jump drop
+ok 21 - same summit becomes a genuine 1200m highest terrain, with winding climb and jump drop
+  ---
+  duration_ms: 46.522995
+  type: 'test'
+  ...
+# Subtest: FIB entry is safely beyond the unchanged legacy building core and joins existing streets
+ok 22 - FIB entry is safely beyond the unchanged legacy building core and joins existing streets
+  ---
+  duration_ms: 1.363618
+  type: 'test'
+  ...
+# Subtest: long mainland/island GPS routes remain fast, connected and continuous without teleports
+ok 23 - long mainland/island GPS routes remain fast, connected and continuous without teleports
+  ---
+  duration_ms: 211.666142
+  type: 'test'
+  ...
+# Subtest: migration-only legacy ground preserves old summit, base fields and grounded saves
+ok 24 - migration-only legacy ground preserves old summit, base fields and grounded saves
+  ---
+  duration_ms: 1.100836
+  type: 'test'
+  ...
+# Subtest: FIB entrance, forecourt and lobby share the access road level without rewriting legacy heights
+ok 25 - FIB entrance, forecourt and lobby share the access road level without rewriting legacy heights
+  ---
+  duration_ms: 0.316345
+  type: 'test'
+  ...
+# Subtest: both bridgeheads and mid-span belong to the coastal district, not the airport
+ok 26 - both bridgeheads and mid-span belong to the coastal district, not the airport
+  ---
+  duration_ms: 0.192974
+  type: 'test'
+  ...
+# Subtest: City additions preserve all 104 original solids byte-for-byte and 337 breakable fixtures
+ok 27 - City additions preserve all 104 original solids byte-for-byte and 337 breakable fixtures
+  ---
+  duration_ms: 6.294807
+  type: 'test'
+  ...
+# Subtest: Four real new volumes plus four differentiated original frontages have stable IDs and original readable signs
+ok 28 - Four real new volumes plus four differentiated original frontages have stable IDs and original readable signs
+  ---
+  duration_ms: 0.670999
+  type: 'test'
+  ...
+# Subtest: Every sign uses the street viewer right-vector, never mirrored east/west text
+ok 29 - Every sign uses the street viewer right-vector, never mirrored east/west text
+  ---
+  duration_ms: 0.556251
+  type: 'test'
+  ...
+# Subtest: Every new visual envelope clears atlas pavement, including diagonal airport/hills approaches and all projections
+ok 30 - Every new visual envelope clears atlas pavement, including diagonal airport/hills approaches and all projections
+  ---
+  duration_ms: 2.108035
+  type: 'test'
+  ...
+# Subtest: New lots are empty in the actual legacy inventory, grounded, and match rendered body footprints
+ok 31 - New lots are empty in the actual legacy inventory, grounded, and match rendered body footprints
+  ---
+  duration_ms: 107.15922
+  type: 'test'
+  ...
+# Subtest: Queries deliver all local city colliders without duplication and do not leak them into distant regions
+ok 32 - Queries deliver all local city colliders without duplication and do not leak them into distant regions
+  ---
+  duration_ms: 6.627389
+  type: 'test'
+  ...
+# Subtest: Actual default Michael sightline sees complete SUNUP and DINER corner lettering in the first block
+ok 33 - Actual default Michael sightline sees complete SUNUP and DINER corner lettering in the first block
+  ---
+  duration_ms: 28.064147
+  type: 'test'
+  ...
+# Subtest: Live pedestrian motion cannot walk into new LARK BAKERY volume
+ok 34 - Live pedestrian motion cannot walk into new LARK BAKERY volume
+  ---
+  duration_ms: 1927.611354
+  type: 'test'
+  ...
+# Subtest: Live CCD vehicle collision stops a car at the new north-approach record shop
+ok 35 - Live CCD vehicle collision stops a car at the new north-approach record shop
+  ---
+  duration_ms: 1972.605673
+  type: 'test'
+  ...
+# Single x54 ramp: 110m climb, 17.17% max grade; flat crest 24m wide
+# Lane -3: position 51,12.775,202.10197448256375; max height step 0.0388m; max actual tire error 0.0155m
+# Lane 3: position 57,12.775,202.10197448256375; max height step 0.0388m; max actual tire error 0.0155m
+# Flat crest turn completes; max lateral error 0.693m
+# Subtest: One ground-accessible ascent, real broad flat crest, original inventory preserved
+ok 36 - One ground-accessible ascent, real broad flat crest, original inventory preserved
+  ---
+  duration_ms: 4.311832
+  type: 'test'
+  ...
+# Subtest: Dense ramp surface, both lanes and edges exactly match visible triangle rays
+ok 37 - Dense ramp surface, both lanes and edges exactly match visible triangle rays
+  ---
+  duration_ms: 332.411131
+  type: 'test'
+  ...
+# Subtest: Cross streets and COVE lower road retain their own floor and visible headroom
+ok 38 - Cross streets and COVE lower road retain their own floor and visible headroom
+  ---
+  duration_ms: 2.777853
+  type: 'test'
+  ...
+# Subtest: Actual makeMotion + CCD car attaches from either ground lane and crosses rail gap without height jumps
+ok 39 - Actual makeMotion + CCD car attaches from either ground lane and crosses rail gap without height jumps
+  ---
+  duration_ms: 11753.188796
+  type: 'test'
+  ...
+# Subtest: Actual lower-road car crosses beneath entry and COVE in both directions
+ok 40 - Actual lower-road car crosses beneath entry and COVE in both directions
+  ---
+  duration_ms: 10366.896738
+  type: 'test'
+  ...
+# Subtest: Actual steering makes a broad flat-crest turn onto original deck, not a precision jump
+ok 41 - Actual steering makes a broad flat-crest turn onto original deck, not a precision jump
+  ---
+  duration_ms: 4273.297205
+  type: 'test'
+  ...
+# Subtest: Six recognizable districts, batched geometry and fully finite transforms
+ok 42 - Six recognizable districts, batched geometry and fully finite transforms
+  ---
+  duration_ms: 90.262575
+  type: 'test'
+  ...
+# Subtest: Runways match atlas aircraft lanes and walkable summit is exposed
+ok 43 - Runways match atlas aircraft lanes and walkable summit is exposed
+  ---
+  duration_ms: 47.86204
+  type: 'test'
+  ...
+# Subtest: Ferris is animated and district visibility culls distance without allocation
+ok 44 - Ferris is animated and district visibility culls distance without allocation
+  ---
+  duration_ms: 53.471792
+  type: 'test'
+  ...
+# Subtest: Static architectural walls leave all atlas roads and the boat berth clear
+ok 45 - Static architectural walls leave all atlas roads and the boat berth clear
+  ---
+  duration_ms: 20.760605
+  type: 'test'
+  ...
+# Subtest: FIB has real upper solids, an open collision-backed lobby, and emissive geometric lettering
+ok 46 - FIB has real upper solids, an open collision-backed lobby, and emissive geometric lettering
+  ---
+  duration_ms: 33.70813
+  type: 'test'
+  ...
+# Subtest: Sea bridge viewing floor is near the 12km approach and terrace diagnostics expose real floors
+ok 47 - Sea bridge viewing floor is near the 12km approach and terrace diagnostics expose real floors
+  ---
+  duration_ms: 24.168801
+  type: 'test'
+  ...
+# Subtest: Marked 1200m ledge permits physical platform walk and natural parachute; south stairs stay usable
+ok 48 - Marked 1200m ledge permits physical platform walk and natural parachute; south stairs stay usable
+  ---
+  duration_ms: 31350.070347
+  type: 'test'
+  ...
+# Subtest: Production solids allow street-to-FIB lobby entry and real terrace stair climbing
+ok 49 - Production solids allow street-to-FIB lobby entry and real terrace stair climbing
+  ---
+  duration_ms: 17447.118299
+  type: 'test'
+  ...
+# LAP_REPORT {"evidence":"Node simulation only; no browser/GPU claim","completed":true,"failure":null,"simulationSeconds":401.267,"wallSeconds":8.108,"ringLengthM":34242.552,"designSpeedMps":86,"actualUnwrappedProgressM":34243.151,"actualPathM":34242.831,"ringTrajectoryFraction":1,"ringCoverageFraction":1,"maxSpeedMps":86.005,"secondsNearDesignSpeed":392.317,"maxRoadOffsetM":0.408,"maxTickTravelM":1.433,"kinds":{"highway":19819,"bridge":1755,"tunnel":2502},"trafficPhysics":{"cars":1,"pairs":0,"samples":6,"contacts":0,"ignitions":0,"explosions":0,"burning":0,"wrecks":0,"maxRelative":0},"finalPosition":[5699.550391532197,40,-155.22569544317685],"nearestRoadShape":{"kind":null,"segmentKind":"highway"},"samples":[{"seconds":0.02,"progressM":0.01,"speedMps":0.5,"roadOffsetM":0,"kind":"highway"},{"seconds":10.02,"progressM":715.82,"speedMps":86,"roadOffsetM":0.33,"kind":"highway"},{"seconds":20.02,"progressM":1575.84,"speedMps":86,"roadOffsetM":0.22,"kind":"highway"},{"seconds":30.02,"progressM":2435.85,"speedMps":86,"roadOffsetM":0.16,"kind":"highway"},{"seconds":40.02,"progressM":3295.86,"speedMps":86,"roadOffsetM":0.03,"kind":"highway"},{"seconds":50.02,"progressM":4155.88,"speedMps":86,"roadOffsetM":0.16,"kind":"highway"},{"seconds":60.02,"progressM":5015.89,"speedMps":86,"roadOffsetM":0.29,"kind":"highway"},{"seconds":70.02,"progressM":5875.91,"speedMps":86,"roadOffsetM":0.36,"kind":"highway"},{"seconds":80.02,"progressM":6735.92,"speedMps":86,"roadOffsetM":0.05,"kind":"highway"},{"seconds":90.02,"progressM":7595.94,"speedMps":86,"roadOffsetM":0,"kind":"highway"},{"seconds":100.02,"progressM":8455.95,"speedMps":86,"roadOffsetM":0.16,"kind":"highway"},{"seconds":110.02,"progressM":9315.97,"speedMps":86,"roadOffsetM":0.32,"kind":"highway"},{"seconds":120.02,"progressM":10175.98,"speedMps":86,"roadOffsetM":0.3,"kind":"highway"},{"seconds":130.02,"progressM":11036,"speedMps":86,"roadOffsetM":0.17,"kind":"highway"},{"seconds":140.02,"progressM":11856.89,"speedMps":79.53,"roadOffsetM":0.05,"kind":"highway"},{"seconds":150.02,"progressM":12715.78,"speedMps":86,"roadOffsetM":0.37,"kind":"highway"},{"seconds":160.02,"progressM":13575.79,"speedMps":86,"roadOffsetM":0.31,"kind":"highway"},{"seconds":170.02,"progressM":14435.81,"speedMps":86,"roadOffsetM":0.02,"kind":"highway"},{"seconds":180.02,"progressM":15295.82,"speedMps":86,"roadOffsetM":0.07,"kind":"highway"},{"seconds":190.02,"progressM":16115.58,"speedMps":86,"roadOffsetM":0.27,"kind":"bridge"},{"seconds":200.02,"progressM":16975.6,"speedMps":86,"roadOffsetM":0.34,"kind":"bridge"},{"seconds":210.02,"progressM":17835.61,"speedMps":86,"roadOffsetM":0.32,"kind":"bridge"},{"seconds":220.02,"progressM":18695.63,"speedMps":86,"roadOffsetM":0.19,"kind":"highway"},{"seconds":230.02,"progressM":19555.65,"speedMps":86,"roadOffsetM":0.19,"kind":"highway"},{"seconds":240.02,"progressM":20415.66,"speedMps":86,"roadOffsetM":0,"kind":"highway"},{"seconds":250.02,"progressM":21275.67,"speedMps":86,"roadOffsetM":0.16,"kind":"highway"},{"seconds":260.02,"progressM":22104.91,"speedMps":66.89,"roadOffsetM":0.13,"kind":"highway"},{"seconds":270.02,"progressM":22955.45,"speedMps":86,"roadOffsetM":0.02,"kind":"highway"},{"seconds":280.02,"progressM":23815.46,"speedMps":86,"roadOffsetM":0.01,"kind":"highway"},{"seconds":290.02,"progressM":24675.48,"speedMps":86,"roadOffsetM":0.23,"kind":"highway"},{"seconds":300.02,"progressM":25535.49,"speedMps":86,"roadOffsetM":0.33,"kind":"highway"},{"seconds":310.02,"progressM":26395.51,"speedMps":86,"roadOffsetM":0.27,"kind":"tunnel"},{"seconds":320.02,"progressM":27255.52,"speedMps":86,"roadOffsetM":0.22,"kind":"tunnel"},{"seconds":330.02,"progressM":28115.54,"speedMps":86,"roadOffsetM":0.05,"kind":"tunnel"},{"seconds":340.02,"progressM":28975.55,"speedMps":86,"roadOffsetM":0.24,"kind":"tunnel"},{"seconds":350.02,"progressM":29835.57,"speedMps":86,"roadOffsetM":0.35,"kind":"highway"},{"seconds":360.02,"progressM":30695.59,"speedMps":86,"roadOffsetM":0.28,"kind":"highway"},{"seconds":370.02,"progressM":31555.61,"speedMps":86,"roadOffsetM":0.02,"kind":"highway"},{"seconds":380.02,"progressM":32415.62,"speedMps":86,"roadOffsetM":0.07,"kind":"highway"},{"seconds":390.02,"progressM":33275.63,"speedMps":86,"roadOffsetM":0.11,"kind":"highway"},{"seconds":400.02,"progressM":34135.65,"speedMps":86,"roadOffsetM":0.24,"kind":"highway"}]}
+# Subtest: sport car completes the actual atlas ring through throttle/steering and traffic physics
+ok 50 - sport car completes the actual atlas ring through throttle/steering and traffic physics
+  ---
+  duration_ms: 8111.051869
+  type: 'test'
+  ...
+# CHECKPOINT BEFORE real-world scenic integration: browser evidence had observatory=0, summit=0
+# CHECKPOINT AFTER real-world observatory: 16 lane cars, 4+ moving, safe F steal/exit
+# CHECKPOINT AFTER real-world summit: 13 lane cars, 4+ moving, safe F steal/exit
+# Subtest: Legacy mocks retain original IDs, three heroes and v1 defaults without the expedition fleet
+ok 51 - Legacy mocks retain original IDs, three heroes and v1 defaults without the expedition fleet
+  ---
+  duration_ms: 100.362291
+  type: 'test'
+  ...
+# Subtest: Distinct fictional jet, prop and tank use automotive PBR and full-size collision metadata
+ok 52 - Distinct fictional jet, prop and tank use automotive PBR and full-size collision metadata
+  ---
+  duration_ms: 36.649969
+  type: 'test'
+  ...
+# Subtest: Far JSON saves retain every vehicle, ownership, paint, velocity and burning state
+ok 53 - Far JSON saves retain every vehicle, ownership, paint, velocity and burning state
+  ---
+  duration_ms: 60.219565
+  type: 'test'
+  ...
+# Subtest: Taxi safely reaches loaded terrain and over-water piers without touching hero stats or burning cars
+ok 54 - Taxi safely reaches loaded terrain and over-water piers without touching hero stats or burning cars
+  ---
+  duration_ms: 140.438908
+  type: 'test'
+  ...
+# Subtest: Marked pier arrival can board a docked boat with F and return to the supported deck
+ok 55 - Marked pier arrival can board a docked boat with F and return to the supported deck
+  ---
+  duration_ms: 106.088292
+  type: 'test'
+  ...
+# Subtest: Underpasses and overpasses retain separate elevations through motion plus OBB CCD solver
+ok 56 - Underpasses and overpasses retain separate elevations through motion plus OBB CCD solver
+  ---
+  duration_ms: 360.496937
+  type: 'test'
+  ...
+# Subtest: Summit walking, jumping and automatic parachute use mountain height, not the legacy street floor
+ok 57 - Summit walking, jumping and automatic parachute use mountain height, not the legacy street floor
+  ---
+  duration_ms: 169.316427
+  type: 'test'
+  ...
+# Subtest: Passenger jet taxis, takes off only above speed threshold, and supports 1400m+ saved flight
+ok 58 - Passenger jet taxis, takes off only above speed threshold, and supports 1400m+ saved flight
+  ---
+  duration_ms: 788.777514
+  type: 'test'
+  ...
+# Subtest: Highway has useful ring-lap target, and graph traffic streams densely after regional transitions
+ok 59 - Highway has useful ring-lap target, and graph traffic streams densely after regional transitions
+  ---
+  duration_ms: 312.332099
+  type: 'test'
+  ...
+# Subtest: Stealing streamed cars never recycles owned or burning state on distant revisits
+ok 60 - Stealing streamed cars never recycles owned or burning state on distant revisits
+  ---
+  duration_ms: 21.958835
+  type: 'test'
+  ...
+# Subtest: Exact UI observatory and summit POIs stream safe, unseen, moving and stealable real-world lane traffic
+ok 61 - Exact UI observatory and summit POIs stream safe, unseen, moving and stealable real-world lane traffic
+  ---
+  duration_ms: 3637.874256
+  type: 'test'
+  ...
+# Subtest: Camera clips against live queried landmarks, and CCD query cost is per frame rather than substep
+ok 62 - Camera clips against live queried landmarks, and CCD query cost is per frame rather than substep
+  ---
+  duration_ms: 36.95458
+  type: 'test'
+  ...
+# Subtest: All three heroes and full vehicle XYZ/home/flight states round-trip beyond the obsolete 20km vector limit
+ok 63 - All three heroes and full vehicle XYZ/home/flight states round-trip beyond the obsolete 20km vector limit
+  ---
+  duration_ms: 15.246696
+  type: 'test'
+  ...
+# Subtest: Actual 1.2 ground summit saves migrate, but airborne, boat, road and tunnel XYZ remain untouched
+ok 64 - Actual 1.2 ground summit saves migrate, but airborne, boat, road and tunnel XYZ remain untouched
+  ---
+  duration_ms: 31.052056
+  type: 'test'
+  ...
+# Subtest: Every exact outer land/bridge window loads moving stealable lane traffic and supports F at >20km
+ok 65 - Every exact outer land/bridge window loads moving stealable lane traffic and supports F at >20km
+  ---
+  duration_ms: 9348.089246
+  type: 'test'
+  ...
+# Subtest: Active far 1km chunk details provide genuinely destructible physical fixtures, not visual props
+ok 66 - Active far 1km chunk details provide genuinely destructible physical fixtures, not visual props
+  ---
+  duration_ms: 1627.48884
+  type: 'test'
+  ...
+# Subtest: saved traffic ID with different autogenerated body restores the correct model, paint and hull
+ok 67 - saved traffic ID with different autogenerated body restores the correct model, paint and hull
+  ---
+  duration_ms: 21.335188
+  type: 'test'
+  ...
+# Subtest: map projection is reversible across negative coordinates and zoom levels
+ok 68 - map projection is reversible across negative coordinates and zoom levels
+  ---
+  duration_ms: 1.927418
+  type: 'test'
+  ...
+# Subtest: wheel/pinch zoom preserves the world point under its anchor and bounds zoom
+ok 69 - wheel/pinch zoom preserves the world point under its anchor and bounds zoom
+  ---
+  duration_ms: 0.575895
+  type: 'test'
+  ...
+# Subtest: closest route segment is elevation-aware at an overpass
+ok 70 - closest route segment is elevation-aware at an overpass
+  ---
+  duration_ms: 0.658609
+  type: 'test'
+  ...
+# Subtest: resampling preserves ramp elevation and limits segment length
+ok 71 - resampling preserves ramp elevation and limits segment length
+  ---
+  duration_ms: 2.084791
+  type: 'test'
+  ...
+# Subtest: pedestrian approach goes around solids; an enclosed target is not fabricated
+ok 72 - pedestrian approach goes around solids; an enclosed target is not fabricated
+  ---
+  duration_ms: 15.611385
+  type: 'test'
+  ...
+# Subtest: graph route follows sampled atlas road heights across bridge and interchange
+ok 73 - graph route follows sampled atlas road heights across bridge and interchange
+  ---
+  duration_ms: 23.1729
+  type: 'test'
+  ...
+# Subtest: all landmark route requests return graph data or honest disconnected status
+ok 74 - all landmark route requests return graph data or honest disconnected status
+  ---
+  duration_ms: 125.9721
+  type: 'test'
+  ...
+# Subtest: saved legacy waypoint survives routing and vertical mismatch; actual arrival clears once
+ok 75 - saved legacy waypoint survives routing and vertical mismatch; actual arrival clears once
+  ---
+  duration_ms: 1.253638
+  type: 'test'
+  ...
+# Subtest: real emissive ribbon is nearby, finite, bounded and disposed on teardown
+ok 76 - real emissive ribbon is nearby, finite, bounded and disposed on teardown
+  ---
+  duration_ms: 4.296924
+  type: 'test'
+  ...
+# Subtest: off-course reroute refreshes geometry without leaking meshes
+ok 77 - off-course reroute refreshes geometry without leaking meshes
+  ---
+  duration_ms: 8.905622
+  type: 'test'
+  ...
+# Subtest: legacy radar keeps feed colors, cash/cops/guards and mission target
+ok 78 - legacy radar keeps feed colors, cash/cops/guards and mission target
+  ---
+  duration_ms: 9.206771
+  type: 'test'
+  ...
+# Subtest: Chromium UI: desktop/mobile zoom, POI, arbitrary point and authorized taxi
+ok 79 - Chromium UI: desktop/mobile zoom, POI, arbitrary point and authorized taxi
+  ---
+  duration_ms: 13467.409388
+  type: 'test'
+  ...
+# Subtest: streaming querySolids is used for foot approach and local ribbon clipping
+ok 80 - streaming querySolids is used for foot approach and local ribbon clipping
+  ---
+  duration_ms: 3.960747
+  type: 'test'
+  ...
+# Subtest: 50x50 cells use real zero-based coordinates, including all four exact corners
+ok 81 - 50x50 cells use real zero-based coordinates, including all four exact corners
+  ---
+  duration_ms: 3.226512
+  type: 'test'
+  ...
+# Subtest: overview labels are bounded axis indices, not 2500 text labels; zoom increases scale detail
+ok 82 - overview labels are bounded axis indices, not 2500 text labels; zoom increases scale detail
+  ---
+  duration_ms: 2.409817
+  type: 'test'
+  ...
+# Subtest: current grid highlight stays visible at all world corners after zoom/pan
+ok 83 - current grid highlight stays visible at all world corners after zoom/pan
+  ---
+  duration_ms: 0.568838
+  type: 'test'
+  ...
+# Subtest: scale bars adapt to a 50km fit and still show metre-scale detail when zoomed
+ok 84 - scale bars adapt to a 50km fit and still show metre-scale detail when zoomed
+  ---
+  duration_ms: 0.278552
+  type: 'test'
+  ...
+# Subtest: water sampling supports two shores, island land, and non-divisible canvas widths
+ok 85 - water sampling supports two shores, island land, and non-divisible canvas widths
+  ---
+  duration_ms: 0.681895
+  type: 'test'
+  ...
+# Subtest: route clipping preserves sea bridge elevation and drops remote minimap geometry
+ok 86 - route clipping preserves sea bridge elevation and drops remote minimap geometry
+  ---
+  duration_ms: 0.593937
+  type: 'test'
+  ...
+# Subtest: expanded atlas key POIs and remote GPS routes remain connected, sparse, and bounded
+ok 87 - expanded atlas key POIs and remote GPS routes remain connected, sparse, and bounded
+  ---
+  duration_ms: 67.71101
+  type: 'test'
+  ...
+# Subtest: new 12km sea crossing uses deck all the way; nearby ribbon and radar never drop to seabed
+ok 88 - new 12km sea crossing uses deck all the way; nearby ribbon and radar never drop to seabed
+  ---
+  duration_ms: 6.437074
+  type: 'test'
+  ...
+# Subtest: Chromium 50km map: remote POIs, actual highway/sea-deck clicks, axes and cursor cells
+ok 89 - Chromium 50km map: remote POIs, actual highway/sea-deck clicks, axes and cursor cells
+  ---
+  duration_ms: 4845.212961
+  type: 'test'
+  ...
+# PASS expedition population: 35 protected originals + bounded supplements, dense startup/core/regions, legacy compatibility, flight, impacts/cash and police
+# PASS exact real pier taxi: dense supported spread, walking, clear berth, deck ragdoll/cash, no open-sea spawning
+# PASS optional real atlas density, road-edge people, coast and mountain terrain
+# Subtest: tests/expedition-people.mjs
+ok 11 - tests/expedition-people.mjs
+  ---
+  duration_ms: 34898.3426
+  type: 'test'
+  ...
+# Subtest: A grounded legacy player in a new storefront returns to nearby clear ground without resetting the save
+ok 91 - A grounded legacy player in a new storefront returns to nearby clear ground without resetting the save
+  ---
+  duration_ms: 193.447493
+  type: 'test'
+  ...
+# Subtest: An owned car retains ownership, custom paint, hull and nitro when the parked ground lot becomes a new building
+ok 92 - An owned car retains ownership, custom paint, hull and nitro when the parked ground lot becomes a new building
+  ---
+  duration_ms: 47.850825
+  type: 'test'
+  ...
+# Subtest: the two reported floating streets have actual light concrete soffits, not lower asphalt
+ok 93 - the two reported floating streets have actual light concrete soffits, not lower asphalt
+  ---
+  duration_ms: 451.817779
+  type: 'test'
+  ...
+# Subtest: both fascia sides and parapets are actual geometry with edge-only collisions
+ok 94 - both fascia sides and parapets are actual geometry with edge-only collisions
+  ---
+  duration_ms: 29.842193
+  type: 'test'
+  ...
+# Subtest: footings are real ground-anchored geometry only outside lower roads and shoulders
+ok 95 - footings are real ground-anchored geometry only outside lower roads and shoulders
+  ---
+  duration_ms: 34.067429
+  type: 'test'
+  ...
+# Subtest: span geometry survives Low detail upgrades and stationary frames without rebuilding
+ok 96 - span geometry survives Low detail upgrades and stationary frames without rebuilding
+  ---
+  duration_ms: 728.980253
+  type: 'test'
+  ...
+# Subtest: four presets are complete, immutable, and independently copied
+ok 97 - four presets are complete, immutable, and independently copied
+  ---
+  duration_ms: 3.36315
+  type: 'test'
+  ...
+# Subtest: legacy quality inputs, corrupt preferences, and quantized fine tuning
+ok 98 - legacy quality inputs, corrupt preferences, and quantized fine tuning
+  ---
+  duration_ms: 1.375014
+  type: 'test'
+  ...
+# Subtest: pixel ratio is a native multiplier with explicit desktop, mobile and GPU caps
+ok 99 - pixel ratio is a native multiplier with explicit desktop, mobile and GPU caps
+  ---
+  duration_ms: 0.912227
+  type: 'test'
+  ...
+# Subtest: independent water, shadow, radius/monitor and ultra light controls with restoration
+ok 100 - independent water, shadow, radius/monitor and ultra light controls with restoration
+  ---
+  duration_ms: 471.021063
+  type: 'test'
+  ...
+# Subtest: AA toggles use one OutputPass, LDR HDR fallback and no radius-only pipeline reinstall
+ok 101 - AA toggles use one OutputPass, LDR HDR fallback and no radius-only pipeline reinstall
+  ---
+  duration_ms: 450.969723
+  type: 'test'
+  ...
+# Subtest: layered smoke, nitro and pressure rings remain bounded and dispose cleanly
+ok 102 - layered smoke, nitro and pressure rings remain bounded and dispose cleanly
+  ---
+  duration_ms: 15.831182
+  type: 'test'
+  ...
+# PASS: v1 ground-car defaults, nitro/paint/radio, character switch, boat, helicopter, jet and exit.
+# Subtest: tests/motion-regression.mjs
+ok 15 - tests/motion-regression.mjs
+  ---
+  duration_ms: 8322.980758
+  type: 'test'
+  ...
+# PASS: continuous OBB sweeps, original articulated mesh, physical tumble/rest, once-only cash, tight capsules/LOS, guard HP, officer crimes, AI blame, pursuit impulse persistence, RPG skipPeople
+# Subtest: tests/people-physics.mjs
+ok 16 - tests/people-physics.mjs
+  ---
+  duration_ms: 873.711576
+  type: 'test'
+  ...
+# Subtest: Circled northeast spur and attached demo roads are absent from every live road query
+ok 105 - Circled northeast spur and attached demo roads are absent from every live road query
+  ---
+  duration_ms: 3.682794
+  type: 'test'
+  ...
+# Subtest: Desert stays connected via the existing belt without the retired diagonal; city bridge remains
+ok 106 - Desert stays connected via the existing belt without the retired diagonal; city bridge remains
+  ---
+  duration_ms: 13.365136
+  type: 'test'
+  ...
+# Subtest: Old grounded actors on removed decks settle at same XZ; ownership and modified car state survive
+ok 107 - Old grounded actors on removed decks settle at same XZ; ownership and modified car state survive
+  ---
+  duration_ms: 203.033786
+  type: 'test'
+  ...
+# Subtest: New XYZ saves and old airborne aircraft are not guessed to be removed pavement
+ok 108 - New XYZ saves and old airborne aircraft are not guessed to be removed pavement
+  ---
+  duration_ms: 34.440775
+  type: 'test'
+  ...
+# Subtest: Real scene no longer generates the diagonal asphalt; original bank, shops, fixtures and COVE survive
+ok 109 - Real scene no longer generates the diagonal asphalt; original bank, shops, fixtures and COVE survive
+  ---
+  duration_ms: 2244.631816
+  type: 'test'
+  ...
+# Subtest: core land, old ocean and both sides of the north exit meet without missing near/distant terrain
+ok 110 - core land, old ocean and both sides of the north exit meet without missing near/distant terrain
+  ---
+  duration_ms: 2584.121639
+  type: 'test'
+  ...
+# Subtest: Cove: upper deck and lower street each match their visible road at the same XZ
+ok 111 - Cove: upper deck and lower street each match their visible road at the same XZ
+  ---
+  duration_ms: 28.157398
+  type: 'test'
+  ...
+# Subtest: Cove: soffit and rails are solid at deck height without closing the streets below
+ok 112 - Cove: soffit and rails are solid at deck height without closing the streets below
+  ---
+  duration_ms: 1.709173
+  type: 'test'
+  ...
+# Subtest: Street curbs end at all 42 junctions; adjoining pavement retains its raised curb
+ok 113 - Street curbs end at all 42 junctions; adjoining pavement retains its raised curb
+  ---
+  duration_ms: 52.266771
+  type: 'test'
+  ...
+# Subtest: Old city decorative hills and skyline do not block the real approach roads
+ok 114 - Old city decorative hills and skyline do not block the real approach roads
+  ---
+  duration_ms: 12.789636
+  type: 'test'
+  ...
+# ROAD_MESH_METRICS {"proxy":{"samples":765,"missingRoad":0,"terrainOverlap":0,"farOverlap":0,"maxTerrainDelta":-0.17998374765761582,"maxRoadError":0.0000705681188719609},"detail":{"samples":765,"missingRoad":0,"terrainOverlap":0,"farOverlap":0,"maxTerrainDelta":-0.17992601144851506,"maxRoadError":0.0000705681188719609},"mid":{"samples":0,"missingRoad":0,"terrainOverlap":0,"farOverlap":0,"maxTerrainDelta":null,"maxRoadError":0}}
+# ROAD_MESH_FINAL_METRICS {"proxy":{"samples":765,"missingRoad":0,"terrainOverlap":0,"farOverlap":0,"maxTerrainDelta":-0.17998374765761582,"maxRoadError":0.0000705681188719609},"detail":{"samples":765,"missingRoad":0,"terrainOverlap":0,"farOverlap":0,"maxTerrainDelta":-0.17992601144851506,"maxRoadError":0.0000705681188719609},"mid":{"samples":45,"missingRoad":0,"terrainOverlap":0,"farOverlap":0,"maxTerrainDelta":-0.17999639294680492,"maxRoadError":0.0000026380561983785356}}
+# ROAD_MESH_ALL_METRICS {"proxy":{"samples":1029,"missingRoad":0,"terrainOverlap":0,"farOverlap":0,"maxTerrainDelta":-0.17998374765761582,"maxRoadError":0.0000705681188719609},"detail":{"samples":765,"missingRoad":0,"terrainOverlap":0,"farOverlap":0,"maxTerrainDelta":-0.17992601144851506,"maxRoadError":0.0000705681188719609},"mid":{"samples":45,"missingRoad":0,"terrainOverlap":0,"farOverlap":0,"maxTerrainDelta":-0.17999639294680492,"maxRoadError":0.0000026380561983785356}}
+# Subtest: actual proxy and near-detail terrain triangles clear reproducible road cross-sections
+ok 115 - actual proxy and near-detail terrain triangles clear reproducible road cross-sections
+  ---
+  duration_ms: 16644.942434
+  type: 'test'
+  ...
+# Subtest: mid-detail owned road proxies are clear while neighboring chunks upgrade
+ok 116 - mid-detail owned road proxies are clear while neighboring chunks upgrade
+  ---
+  duration_ms: 2178.522628
+  type: 'test'
+  ...
+# Subtest: continuous ribbons own exact tile seams and mitered steep ascent joints
+ok 117 - continuous ribbons own exact tile seams and mitered steep ascent joints
+  ---
+  duration_ms: 867.670709
+  type: 'test'
+  ...
+# Subtest: bridges tunnels and unequal-level crossing retain distinct rendered surfaces
+ok 118 - bridges tunnels and unequal-level crossing retain distinct rendered surfaces
+  ---
+  duration_ms: 167.707655
+  type: 'test'
+  ...
+# Subtest: uncovered core approaches render but spawn street and flat original roads do not duplicate
+ok 119 - uncovered core approaches render but spawn street and flat original roads do not duplicate
+  ---
+  duration_ms: 43.329788
+  type: 'test'
+  ...
+# Subtest: resident far ownership restores after eviction and no triangle/vertex budget is disguised
+ok 120 - resident far ownership restores after eviction and no triangle/vertex budget is disguised
+  ---
+  duration_ms: 31.893063
+  type: 'test'
+  ...
+# Subtest: Every atlas segment supports center, both traffic lanes and narrow pavement edges at its authored tier
+ok 121 - Every atlas segment supports center, both traffic lanes and narrow pavement edges at its authored tier
+  ---
+  duration_ms: 873.782583
+  type: 'test'
+  ...
+# Subtest: Measured unequal-tier cuts persist; all surviving roads except the two repaired approaches match the release
+ok 122 - Measured unequal-tier cuts persist; all surviving roads except the two repaired approaches match the release
+  ---
+  duration_ms: 61.461488
+  type: 'test'
+  ...
+# Subtest: Mountain, trail shoulders, launch cut, old-save sampler and established local street datum remain exact
+ok 123 - Mountain, trail shoulders, launch cut, old-save sampler and established local street datum remain exact
+  ---
+  duration_ms: 83.741157
+  type: 'test'
+  ...
+# Subtest: Actual controlled cars and tank drive both directions over buried-road seams with the real motion and CCD solver
+ok 124 - Actual controlled cars and tank drive both directions over buried-road seams with the real motion and CCD solver
+  ---
+  duration_ms: 1754.530789
+  type: 'test'
+  ...
+# Subtest: Actual cars retain road support through every ring tunnel portal and both ocean bridge abutments
+ok 125 - Actual cars retain road support through every ring tunnel portal and both ocean bridge abutments
+  ---
+  duration_ms: 571.494876
+  type: 'test'
+  ...
+# Subtest: connected realistic regional clusters cover all five types, not wilderness grids
+ok 126 - connected realistic regional clusters cover all five types, not wilderness grids
+  ---
+  duration_ms: 33.798813
+  type: 'test'
+  ...
+# Subtest: capsule-rectangle distance catches diagonal crossings and endpoints, not only centre or corners
+ok 127 - capsule-rectangle distance catches diagonal crossings and endpoints, not only centre or corners
+  ---
+  duration_ms: 0.493254
+  type: 'test'
+  ...
+# Subtest: full projection envelopes clear every road tier, protected approach, spawn, shore and landmark
+ok 128 - full projection envelopes clear every road tier, protected approach, spawn, shore and landmark
+  ---
+  duration_ms: 162.63695
+  type: 'test'
+  ...
+# Subtest: neighbour / chunk order cannot duplicate or overlap districts and LOD does not change collisions
+ok 129 - neighbour / chunk order cannot duplicate or overlap districts and LOD does not change collisions
+  ---
+  duration_ms: 502.267111
+  type: 'test'
+  ...
+# Subtest: actual merged chunk meshes have supported roofs, tagged collisions, clear source roads and stable detail upgrades
+ok 130 - actual merged chunk meshes have supported roofs, tagged collisions, clear source roads and stable detail upgrades
+  ---
+  duration_ms: 6648.35209
+  type: 'test'
+  ...
+# Subtest: mainland ground approach, ramp asphalt and sea deck are continuous rendered and supported surfaces
+ok 131 - mainland ground approach, ramp asphalt and sea deck are continuous rendered and supported surfaces
+  ---
+  duration_ms: 2891.849154
+  type: 'test'
+  ...
+# Ramp 1865.17m; maximum grade 3.612%; ground entrance Y42.342
+# Actual drive completed: -5020.870,65.000,10500.000; wheel support error 0.000000m; route projection error 0.508m; lateral 2.977m
+# Subtest: One direct mainland ramp replaces the old plateau; all unrelated roads and IDs stay exact
+ok 132 - One direct mainland ramp replaces the old plateau; all unrelated roads and IDs stay exact
+  ---
+  duration_ms: 35.373447
+  type: 'test'
+  ...
+# Subtest: The distant sea bridge and its entire mainland approach are identical to published v1.3.2
+ok 133 - The distant sea bridge and its entire mainland approach are identical to published v1.3.2
+  ---
+  duration_ms: 94.466404
+  type: 'test'
+  ...
+# Subtest: Level 100m lead-in, gently eased climb and aligned level deck seam have no grade jumps
+ok 134 - Level 100m lead-in, gently eased climb and aligned level deck seam have no grade jumps
+  ---
+  duration_ms: 1.497836
+  type: 'test'
+  ...
+# Subtest: Dense center, both lanes and pavement edges match physical and rendered road heights without terrain penetration
+ok 135 - Dense center, both lanes and pavement edges match physical and rendered road heights without terrain penetration
+  ---
+  duration_ms: 144.599349
+  type: 'test'
+  ...
+# Subtest: Actual public-road lead-in, city and island remain connected through the single entrance
+ok 136 - Actual public-road lead-in, city and island remain connected through the single entrance
+  ---
+  duration_ms: 10.250269
+  type: 'test'
+  ...
+# Subtest: Actual makeMotion + CCD drives from existing ground street, around entry turn, up full ramp and over sea seam without teleport
+ok 137 - Actual makeMotion + CCD drives from existing ground street, around entry turn, up full ramp and over sea seam without teleport
+  ---
+  duration_ms: 6050.959571
+  type: 'test'
+  ...
+# Subtest: Actual car and tank traverse upper physical seam both ways on both lanes
+ok 138 - Actual car and tank traverse upper physical seam both ways on both lanes
+  ---
+  duration_ms: 1202.111693
+  type: 'test'
+  ...
+# Subtest: Register rewards are integers $2000–$5000, raise two stars, and never alter bank mission or double-pay
+ok 139 - Register rewards are integers $2000–$5000, raise two stars, and never alter bank mission or double-pay
+  ---
+  duration_ms: 125.831203
+  type: 'test'
+  ...
+# Subtest: Stores have independent persistent registers; higher wanted stars, invalid IDs and distant/vehicle use are protected
+ok 140 - Stores have independent persistent registers; higher wanted stars, invalid IDs and distant/vehicle use are protected
+  ---
+  duration_ms: 24.761754
+  type: 'test'
+  ...
+# Subtest: Real motion walks in a bounded room, stops at its counter, and saves a safe exterior v1 fallback without mutating car state
+ok 141 - Real motion walks in a bounded room, stops at its counter, and saves a safe exterior v1 fallback without mutating car state
+  ---
+  duration_ms: 420.718436
+  type: 'test'
+  ...
+# Subtest: Shop layout is pure, deeply immutable and uses the contracted stable portal locations
+ok 142 - Shop layout is pure, deeply immutable and uses the contracted stable portal locations
+  ---
+  duration_ms: 3.411224
+  type: 'test'
+  ...
+# Subtest: Every collision volume is finite, positive, bottom-Y, immutable and uniquely shop-tagged
+ok 143 - Every collision volume is finite, positive, bottom-Y, immutable and uniquely shop-tagged
+  ---
+  duration_ms: 59.327932
+  type: 'test'
+  ...
+# Subtest: Entry, exit, and full central aisle clear a radius .37, height 1.85 pedestrian; register is reachable from customer side
+ok 144 - Entry, exit, and full central aisle clear a radius .37, height 1.85 pedestrian; register is reachable from customer side
+  ---
+  duration_ms: 71.93096
+  type: 'test'
+  ...
+# Subtest: Grid flood fill connects playable floor, F exit, and customer-side register without crossing fixtures
+ok 145 - Grid flood fill connects playable floor, F exit, and customer-side register without crossing fixtures
+  ---
+  duration_ms: 38.305759
+  type: 'test'
+  ...
+# Subtest: Four enclosing walls, ceiling, floor, counter and shelf boards raycast at exact bottom-Y collider boundaries
+ok 146 - Four enclosing walls, ceiling, floor, counter and shelf boards raycast at exact bottom-Y collider boundaries
+  ---
+  duration_ms: 51.110081
+  type: 'test'
+  ...
+# Subtest: Room shell and closed exit door block walking out; jumping is capped by the 4.4m ceiling
+ok 147 - Room shell and closed exit door block walking out; jumping is capped by the 4.4m ceiling
+  ---
+  duration_ms: 7.176273
+  type: 'test'
+  ...
+# Subtest: Only one interior is attached; setActive(null) leaves no mesh/light/raycast leaks in the scene
+ok 148 - Only one interior is attached; setActive(null) leaves no mesh/light/raycast leaks in the scene
+  ---
+  duration_ms: 6.488076
+  type: 'test'
+  ...
+# Subtest: Original labels distinguish both shops, fixtures share geometry/materials, and interior materials ignore fog
+ok 149 - Original labels distinguish both shops, fixtures share geometry/materials, and interior materials ignore fog
+  ---
+  duration_ms: 6.669472
+  type: 'test'
+  ...
+# Subtest: Disposal is idempotent, releases shared GPU resources once, and preserves pre-existing scene state
+ok 150 - Disposal is idempotent, releases shared GPU resources once, and preserves pre-existing scene state
+  ---
+  duration_ms: 13.020385
+  type: 'test'
+  ...
+# Subtest: Michael spawn and the entire street behind it share one road layer all the way under the COVE bridge
+ok 151 - Michael spawn and the entire street behind it share one road layer all the way under the COVE bridge
+  ---
+  duration_ms: 2360.408294
+  type: 'test'
+  ...
+# Subtest: spawn map button targets the ground entrance by the downtown garage, not the far sea bridge
+ok 152 - spawn map button targets the ground entrance by the downtown garage, not the far sea bridge
+  ---
+  duration_ms: 1.935418
+  type: 'test'
+  ...
+# Subtest: dry trails, real bridge decks and empty sea; deterministic bounded plans
+ok 153 - dry trails, real bridge decks and empty sea; deterministic bounded plans
+  ---
+  duration_ms: 23.621911
+  type: 'test'
+  ...
+# Subtest: actual animated instance matrices, 8Hz gate, near cull and atomic lamp handoff
+ok 154 - actual animated instance matrices, 8Hz gate, near cull and atomic lamp handoff
+  ---
+  duration_ms: 10.649575
+  type: 'test'
+  ...
+# Subtest: three global draws and at most 726 instance matrices across full active rings
+ok 155 - three global draws and at most 726 instance matrices across full active rings
+  ---
+  duration_ms: 10.562282
+  type: 'test'
+  ...
+# Subtest: stream radius, eviction, bridge breakable-lamp backend and disposal integration
+ok 156 - stream radius, eviction, bridge breakable-lamp backend and disposal integration
+  ---
+  duration_ms: 2450.802823
+  type: 'test'
+  ...
+# Subtest: real metre coordinates preserve the original city inventory and collision rectangles
+ok 157 - real metre coordinates preserve the original city inventory and collision rectangles
+  ---
+  duration_ms: 5.949588
+  type: 'test'
+  ...
+# Subtest: no streamed terrain or distant skyline blankets the original asphalt
+ok 158 - no streamed terrain or distant skyline blankets the original asphalt
+  ---
+  duration_ms: 101.729699
+  type: 'test'
+  ...
+# Subtest: paused 1 → 5 → 1 changes the actual square and disposes the outer ring
+ok 159 - paused 1 → 5 → 1 changes the actual square and disposes the outer ring
+  ---
+  duration_ms: 2660.409021
+  type: 'test'
+  ...
+# Subtest: remote arrivals are immediately collision-backed while details load separately
+ok 160 - remote arrivals are immediately collision-backed while details load separately
+  ---
+  duration_ms: 803.446651
+  type: 'test'
+  ...
+# Subtest: stationary paused and low quality frames do not override chosen radius or allocate
+ok 161 - stationary paused and low quality frames do not override chosen radius or allocate
+  ---
+  duration_ms: 1001.716147
+  type: 'test'
+  ...
+# Subtest: unloading preserves detached fixture pose and removes phantom attached collisions
+ok 162 - unloading preserves detached fixture pose and removes phantom attached collisions
+  ---
+  duration_ms: 1335.093617
+  type: 'test'
+  ...
+# Subtest: legacy debris and building collisions persist independently of streaming focus
+ok 163 - legacy debris and building collisions persist independently of streaming focus
+  ---
+  duration_ms: 9.962659
+  type: 'test'
+  ...
+# Subtest: far jumps clamp each grid axis, remove stale jobs and respect corner economic counts
+ok 164 - far jumps clamp each grid axis, remove stale jobs and respect corner economic counts
+  ---
+  duration_ms: 409.763825
+  type: 'test'
+  ...
+# Subtest: driving across exact 1km seams keeps road surface and collision cells ready
+ok 165 - driving across exact 1km seams keeps road surface and collision cells ready
+  ---
+  duration_ms: 69.511382
+  type: 'test'
+  ...
+# Subtest: summit platforms still contribute actual supported surfaces and solids
+ok 166 - summit platforms still contribute actual supported surfaces and solids
+  ---
+  duration_ms: 319.002727
+  type: 'test'
+  ...
+# Subtest: 12km bridge is visible outside loaded cells and has genuine deck and support collisions
+ok 167 - 12km bridge is visible outside loaded cells and has genuine deck and support collisions
+  ---
+  duration_ms: 40.641789
+  type: 'test'
+  ...
+# Subtest: active debris participates in the local physical broad phase
+ok 168 - active debris participates in the local physical broad phase
+  ---
+  duration_ms: 1072.162528
+  type: 'test'
+  ...
+# PASS Original city retained; 337 typed fixtures, nearby lamps, few draws and no ghost bank collider
+# PASS Slow vehicle contact separates and damps but does not break skinny pole
+# PASS Fast continuous OBB sweep catches skinny pole even when endpoint is far away; emits exactly once
+# PASS OBB fender grazing succeeds, rotated miss succeeds, and sweep rejects above/below props
+# PASS Detached rigid body integrates normalized quaternion, rotates, lands, dissipates and sleeps
+# PASS Blast affects hydrant and repeated radial impulses wake resting debris
+# PASS No reset until 30 simulation seconds, both debris AND origin invisible, plus nearby-player veto
+# PASS A real camera uses full-radius frustum tests, not camera distance
+# PASS Fast-forward dt advances simulation timers without discarding elapsed time
+# PASS Fast flying debris cannot tunnel through a building wall
+# 10/10 street physics tests passed
+# Subtest: tests/street-physics.mjs
+ok 30 - tests/street-physics.mjs
+  ---
+  duration_ms: 2973.127687
+  type: 'test'
+  ...
+# PASS head-on ignition, mass impulses, event before/after, infrastructure and pedestrian sweep counts
+# PASS continuous swept collision at 1,200 m/s
+# PASS vertical bounds reject flying contacts
+# PASS separating overlap only depenetrates
+# PASS offset impact angular momentum
+# PASS exited burn/save/restore, inactive occupant dismount, safe escaped blast, wreck boarding rejection
+# PASS several-second fuse and fatal occupied detonation
+# Subtest: tests/traffic-physics.mjs
+ok 31 - tests/traffic-physics.mjs
+  ---
+  duration_ms: 856.787698
+  type: 'test'
+  ...
+# Subtest: Real world: last sight target survives concealment and save/restore, then pays $1000 at 15s
+ok 171 - Real world: last sight target survives concealment and save/restore, then pays $1000 at 15s
+  ---
+  duration_ms: 4290.086033
+  type: 'test'
+  ...
+# Subtest: Real world: last sight target survives concealment without reload, then pays $1000 at 15s
+ok 172 - Real world: last sight target survives concealment without reload, then pays $1000 at 15s
+  ---
+  duration_ms: 2794.983376
+  type: 'test'
+  ...
+# Subtest: Legacy unseen cars without targets restore their own positions, never the hidden player
+ok 173 - Legacy unseen cars without targets restore their own positions, never the hidden player
+  ---
+  duration_ms: 1331.088505
+  type: 'test'
+  ...
+# Subtest: Saved car target validation rejects nonfinite, malformed and out-of-bounds points; inclusive limits survive
+ok 174 - Saved car target validation rejects nonfinite, malformed and out-of-bounds points; inclusive limits survive
+  ---
+  duration_ms: 15.380439
+  type: 'test'
+  ...
+# Subtest: Zero-star stale hidden/peak/targets never award or synthesize an active pursuit
+ok 175 - Zero-star stale hidden/peak/targets never award or synthesize an active pursuit
+  ---
+  duration_ms: 60.680787
+  type: 'test'
+  ...
+# Subtest: Main explicitly defers settlement and keeps motion -> action -> traffic -> street -> finishFrame order
+ok 176 - Main explicitly defers settlement and keeps motion -> action -> traffic -> street -> finishFrame order
+  ---
+  duration_ms: 1.798214
+  type: 'test'
+  ...
+# Subtest: 15s boundary: accepted real owned 12m/s traffic collision cancels same-frame escape before finishFrame
+ok 177 - 15s boundary: accepted real owned 12m/s traffic collision cancels same-frame escape before finishFrame
+  ---
+  duration_ms: 12.749102
+  type: 'test'
+  ...
+# Subtest: Uncontested boundary settles exactly once at finishFrame, including reentrant finish/save and reload
+ok 178 - Uncontested boundary settles exactly once at finishFrame, including reentrant finish/save and reload
+  ---
+  duration_ms: 38.042215
+  type: 'test'
+  ...
+# Subtest: Death after boundary update but before finishFrame cancels reward/count and never replays after reset
+ok 179 - Death after boundary update but before finishFrame cancels reward/count and never replays after reset
+  ---
+  duration_ms: 38.954302
+  type: 'test'
+  ...
+# Subtest: Deferred bank escape still pays exactly $500000, not generic cash, and finish/save/reload cannot replay it
+ok 180 - Deferred bank escape still pays exactly $500000, not generic cash, and finish/save/reload cannot replay it
+  ---
+  duration_ms: 37.798591
+  type: 'test'
+  ...
+# Subtest: Real world legacy offroad car at x=16 returns through a dry, clear, same-height decreasing-road-distance corridor
+ok 181 - Real world legacy offroad car at x=16 returns through a dry, clear, same-height decreasing-road-distance corridor
+  ---
+  duration_ms: 1498.648755
+  type: 'test'
+  ...
+# Subtest: Saved high-star air pos/target/age survive hidden reload and never retarget or drop onto hidden player
+ok 182 - Saved high-star air pos/target/age survive hidden reload and never retarget or drop onto hidden player
+  ---
+  duration_ms: 1315.851548
+  type: 'test'
+  ...
+# Subtest: Hidden legacy/invalid five-star air saves do not immediately generate new air at the player
+ok 183 - Hidden legacy/invalid five-star air saves do not immediately generate new air at the player
+  ---
+  duration_ms: 1255.755459
+  type: 'test'
+  ...
+# Subtest: Real owned collision at 11.9m/s gives 0 stars with telemetry-independent callback
+ok 184 - Real owned collision at 11.9m/s gives 0 stars with telemetry-independent callback
+  ---
+  duration_ms: 112.025655
+  type: 'test'
+  ...
+# Subtest: Real owned collision at 12m/s gives 1 stars with telemetry-independent callback
+ok 185 - Real owned collision at 12m/s gives 1 stars with telemetry-independent callback
+  ---
+  duration_ms: 13.940423
+  type: 'test'
+  ...
+# Subtest: Real owned collision at 24m/s gives 2 stars with telemetry-independent callback
+ok 186 - Real owned collision at 24m/s gives 2 stars with telemetry-independent callback
+  ---
+  duration_ms: 15.107276
+  type: 'test'
+  ...
+# Subtest: Real owned collision at 36m/s gives 3 stars with telemetry-independent callback
+ok 187 - Real owned collision at 36m/s gives 3 stars with telemetry-independent callback
+  ---
+  duration_ms: 21.779441
+  type: 'test'
+  ...
+# Subtest: Real owned collision at 48m/s gives 4 stars with telemetry-independent callback
+ok 188 - Real owned collision at 48m/s gives 4 stars with telemetry-independent callback
+  ---
+  duration_ms: 13.337591
+  type: 'test'
+  ...
+# Subtest: Real owned collision at 60m/s gives 5 stars with telemetry-independent callback
+ok 189 - Real owned collision at 60m/s gives 5 stars with telemetry-independent callback
+  ---
+  duration_ms: 27.264148
+  type: 'test'
+  ...
+# Subtest: AI-only high-speed collisions do not charge the player
+ok 190 - AI-only high-speed collisions do not charge the player
+  ---
+  duration_ms: 19.351474
+  type: 'test'
+  ...
+# Subtest: An AI ramming a stationary occupied player car does not charge the player
+ok 191 - An AI ramming a stationary occupied player car does not charge the player
+  ---
+  duration_ms: 55.058702
+  type: 'test'
+  ...
+# Subtest: Separating bodies never produce impact crime
+ok 192 - Separating bodies never produce impact crime
+  ---
+  duration_ms: 14.548457
+  type: 'test'
+  ...
+# Subtest: 1.3.7 policy constants are the two-car/two-officer, 15s, $500 rules
+ok 193 - 1.3.7 policy constants are the two-car/two-officer, 15s, $500 rules
+  ---
+  duration_ms: 1.807165
+  type: 'test'
+  ...
+# Subtest: impactCrimeTier tests every 12/24/36/48/60 boundary and clamps to five
+ok 194 - impactCrimeTier tests every 12/24/36/48/60 boundary and clamps to five
+  ---
+  duration_ms: 0.530004
+  type: 'test'
+  ...
+# Subtest: impactCrimeTier uses min(relativeSpeed, playerSpeed), not an AI car speed
+ok 195 - impactCrimeTier uses min(relativeSpeed, playerSpeed), not an AI car speed
+  ---
+  duration_ms: 0.432126
+  type: 'test'
+  ...
+# Subtest: impactCrimeTier rejects nonfinite and nonnumeric values in either argument
+ok 196 - impactCrimeTier rejects nonfinite and nonnumeric values in either argument
+  ---
+  duration_ms: 0.239406
+  type: 'test'
+  ...
+# Subtest: escapeCash floors and bounds a peak to zero through five stars
+ok 197 - escapeCash floors and bounds a peak to zero through five stars
+  ---
+  duration_ms: 0.262717
+  type: 'test'
+  ...
+# Subtest: fresh state exposes revision and clean escape accounting
+ok 198 - fresh state exposes revision and clean escape accounting
+  ---
+  duration_ms: 90.266064
+  type: 'test'
+  ...
+# Subtest: reportImpact defaults player speed and creates exact initial tiers 1..5
+ok 199 - reportImpact defaults player speed and creates exact initial tiers 1..5
+  ---
+  duration_ms: 65.116974
+  type: 'test'
+  ...
+# Subtest: reportImpact invalid/slow/stationary/dead calls do not consume a valid crime
+ok 200 - reportImpact invalid/slow/stationary/dead calls do not consume a valid crime
+  ---
+  duration_ms: 8.699831
+  type: 'test'
+  ...
+# Subtest: impact deduplication is exactly 1.5 simulation seconds, not visual/external time
+ok 201 - impact deduplication is exactly 1.5 simulation seconds, not visual/external time
+  ---
+  duration_ms: 99.278474
+  type: 'test'
+  ...
+# Subtest: successful low-tier impacts escalate 1 -> 2 -> 3 -> 4 -> 5 and stay capped
+ok 202 - successful low-tier impacts escalate 1 -> 2 -> 3 -> 4 -> 5 and stay capped
+  ---
+  duration_ms: 95.580509
+  type: 'test'
+  ...
+# Subtest: a higher impact tier jumps immediately; player speed still limits the jump
+ok 203 - a higher impact tier jumps immediately; player speed still limits the jump
+  ---
+  duration_ms: 36.989805
+  type: 'test'
+  ...
+# Subtest: robRegister invalid player/shop/range/floor gates never award cash or heat
+ok 204 - robRegister invalid player/shop/range/floor gates never award cash or heat
+  ---
+  duration_ms: 5.525151
+  type: 'test'
+  ...
+# Subtest: successful registers add six heat, at least two stars, then escalate; payout stays $2000..5000
+ok 205 - successful registers add six heat, at least two stars, then escalate; payout stays $2000..5000
+  ---
+  duration_ms: 27.594401
+  type: 'test'
+  ...
+# Subtest: later successful register robberies keep escalating to the five-star cap
+ok 206 - later successful register robberies keep escalating to the five-star cap
+  ---
+  duration_ms: 10.883878
+  type: 'test'
+  ...
+# Subtest: a successful register robbery resets a prior unseen streak as a new crime
+ok 207 - a successful register robbery resets a prior unseen streak as a new crime
+  ---
+  duration_ms: 22.209941
+  type: 'test'
+  ...
+# Subtest: register cooldown and consumption survive reentrant callbacks and save/restore
+ok 208 - register cooldown and consumption survive reentrant callbacks and save/restore
+  ---
+  duration_ms: 4.814046
+  type: 'test'
+  ...
+# Subtest: being seen resets hidden time; a new successful crime also resets a hiding streak
+ok 209 - being seen resets hidden time; a new successful crime also resets a hiding streak
+  ---
+  duration_ms: 27.153684
+  type: 'test'
+  ...
+# Subtest: all five stars clear together at 15 sim seconds, not 14.99 or elapsed visual time
+ok 210 - all five stars clear together at 15 sim seconds, not 14.99 or elapsed visual time
+  ---
+  duration_ms: 123.420823
+  type: 'test'
+  ...
+# Subtest: generic escape consumes state/count before addCash, even on reentrant update/save
+ok 211 - generic escape consumes state/count before addCash, even on reentrant update/save
+  ---
+  duration_ms: 83.27854
+  type: 'test'
+  ...
+# Subtest: peak stars determine generic cash and later independent crimes pay once each
+ok 212 - peak stars determine generic cash and later independent crimes pay once each
+  ---
+  duration_ms: 48.540014
+  type: 'test'
+  ...
+# Subtest: zero-star restore never replays an escape from stale peak/hidden/reward fields
+ok 213 - zero-star restore never replays an escape from stale peak/hidden/reward fields
+  ---
+  duration_ms: 81.293612
+  type: 'test'
+  ...
+# Subtest: legacy active wanted with no revision/peak/count can still escape normally
+ok 214 - legacy active wanted with no revision/peak/count can still escape normally
+  ---
+  duration_ms: 31.571181
+  type: 'test'
+  ...
+# Subtest: death and reset clear without counting or paying a clean escape
+ok 215 - death and reset clear without counting or paying a clean escape
+  ---
+  duration_ms: 150.941429
+  type: 'test'
+  ...
+# Subtest: reset after a prior rewarded escape preserves consumed count, never adds a reward
+ok 216 - reset after a prior rewarded escape preserves consumed count, never adds a reward
+  ---
+  duration_ms: 94.776214
+  type: 'test'
+  ...
+# Subtest: legacy bank escape resumes for exactly $500000, no extra generic cash, reentrancy safe
+ok 217 - legacy bank escape resumes for exactly $500000, no extra generic cash, reentrancy safe
+  ---
+  duration_ms: 91.199264
+  type: 'test'
+  ...
+# Subtest: downed bank escape and resetting an unfinished bank mission pay nothing
+ok 218 - downed bank escape and resetting an unfinished bank mission pay nothing
+  ---
+  duration_ms: 32.881237
+  type: 'test'
+  ...
+# Subtest: fresh 1-star pursuit uses real police/FIB factory and never exceeds two cars
+ok 219 - fresh 1-star pursuit uses real police/FIB factory and never exceeds two cars
+  ---
+  duration_ms: 171.596709
+  type: 'test'
+  ...
+# Subtest: fresh 1-star pursuit never exceeds two officers including FIB
+ok 220 - fresh 1-star pursuit never exceeds two officers including FIB
+  ---
+  duration_ms: 150.208393
+  type: 'test'
+  ...
+# Subtest: legacy six-car restore at 1 stars hard-caps two and preserves retained IDs/hull/vel
+ok 221 - legacy six-car restore at 1 stars hard-caps two and preserves retained IDs/hull/vel
+  ---
+  duration_ms: 6.099815
+  type: 'test'
+  ...
+# Subtest: legacy six-officer restore at 1 stars hard-caps two including FIB
+ok 222 - legacy six-officer restore at 1 stars hard-caps two including FIB
+  ---
+  duration_ms: 3.491674
+  type: 'test'
+  ...
+# Subtest: fresh 5-star pursuit uses real police/FIB factory and never exceeds two cars
+ok 223 - fresh 5-star pursuit uses real police/FIB factory and never exceeds two cars
+  ---
+  duration_ms: 127.604831
+  type: 'test'
+  ...
+# Subtest: fresh 5-star pursuit never exceeds two officers including FIB
+ok 224 - fresh 5-star pursuit never exceeds two officers including FIB
+  ---
+  duration_ms: 120.591698
+  type: 'test'
+  ...
+# Subtest: legacy six-car restore at 5 stars hard-caps two and preserves retained IDs/hull/vel
+ok 225 - legacy six-car restore at 5 stars hard-caps two and preserves retained IDs/hull/vel
+  ---
+  duration_ms: 8.768204
+  type: 'test'
+  ...
+# Subtest: legacy six-officer restore at 5 stars hard-caps two including FIB
+ok 226 - legacy six-officer restore at 5 stars hard-caps two including FIB
+  ---
+  duration_ms: 3.678199
+  type: 'test'
+  ...
+# Subtest: Two road-safe pursuers spawn and drive at spawn
+ok 227 - Two road-safe pursuers spawn and drive at spawn
+  ---
+  duration_ms: 2533.66445
+  type: 'test'
+  ...
+# Subtest: Two road-safe pursuers spawn and drive at ring-east
+ok 228 - Two road-safe pursuers spawn and drive at ring-east
+  ---
+  duration_ms: 1636.457128
+  type: 'test'
+  ...
+# Subtest: Two road-safe pursuers spawn and drive at ring-south
+ok 229 - Two road-safe pursuers spawn and drive at ring-south
+  ---
+  duration_ms: 1650.11889
+  type: 'test'
+  ...
+# Subtest: Two road-safe pursuers spawn and drive at ring-west
+ok 230 - Two road-safe pursuers spawn and drive at ring-west
+  ---
+  duration_ms: 2416.926056
+  type: 'test'
+  ...
+# Subtest: Two road-safe pursuers spawn and drive at ring-north
+ok 231 - Two road-safe pursuers spawn and drive at ring-north
+  ---
+  duration_ms: 1525.313264
+  type: 'test'
+  ...
+# Subtest: Player/ambient owned police cars are not deleted and do not overlap a new pursuit spawn
+ok 232 - Player/ambient owned police cars are not deleted and do not overlap a new pursuit spawn
+  ---
+  duration_ms: 1468.205971
+  type: 'test'
+  ...
+# Subtest: Ring pursuers brake before a stationary owned player car, without changing impact physics
+ok 233 - Ring pursuers brake before a stationary owned player car, without changing impact physics
+  ---
+  duration_ms: 2912.398101
+  type: 'test'
+  ...
+1..233
+# tests 233
+# suites 0
+# pass 233
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 67334.809655

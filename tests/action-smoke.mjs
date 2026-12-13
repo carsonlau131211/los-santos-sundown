@@ -134,7 +134,7 @@ try {
 
   // Let helicopter initialization finish away from mission combat, then break
   // LOS by teleport. Relocate only when a saved/public pursuit position approaches.
-  // All concealment timers and five tier drops remain organic: no restore here.
+  // The single continuous 15-second concealment remains organic: no restore here.
   const refuges = [{ x: -170, z: 330 }, { x: -170, z: -330 }, { x: 350, z: -330 }, { x: 350, z: 330 }];
   assert.ok(refuges.every(isOpen));
   place(refuges[0]);
@@ -155,16 +155,17 @@ try {
     const after = action.state();
     assert.equal(after.seen, false, 'scripted concealment must remain out of LOS');
     if (after.stars === before.stars) {
-      assert.ok(tierElapsed < 15.051, 'tier cannot remain beyond 15-second boundary');
+      assert.ok(tierElapsed < 15.051, 'wanted cannot remain beyond 15-second boundary');
       assert.ok(Math.abs(after.hidden - tierElapsed) < 1e-7);
     } else {
-      assert.equal(after.stars, before.stars - 1);
-      assert.ok(tierElapsed >= 15 - 1e-7 && tierElapsed <= 15.051, 'each tier requires 15 seconds of hiding');
+      assert.equal(before.stars,5,'all five stars persist until the boundary');
+      assert.equal(after.stars,0,'one transition clears every star');
+      assert.ok(tierElapsed >= 15 - 1e-7 && tierElapsed <= 15.051, 'escape requires 15 continuous seconds of hiding');
       assert.equal(after.hidden, 0);
       console.log(`ORGANIC: wanted ${before.stars} -> ${after.stars} after ${tierElapsed.toFixed(2)}s concealed`);
       tierElapsed = 0;
     }
-    assert.ok(elapsed < 76, 'escape finishes in bounded simulation time');
+    assert.ok(elapsed < 16, 'escape finishes in one bounded concealment interval');
   }
   assert.equal(action.state().mission, 'done');
   assert.equal(action.state().paid, true);
@@ -177,7 +178,9 @@ try {
   restore(doneSave, 'completed/paid save; must never replay payout');
   advance(1);
   assert.equal(credits.filter(n => n === 500000).length, 1);
-  console.log(`PASS: full heist, five 15s tiers, one reentrancy-safe payout (${relocations} concealment teleports)`);
+  assert.equal(credits.filter(n => n === 500000).reduce((sum,n)=>sum+n,0),500000);
+  assert.equal(doneSave.lastEscapeReward,0,'bank keeps its original payout without an extra generic reward');
+  console.log(`PASS: full heist, one 15s all-star clearance, one reentrancy-safe payout (${relocations} concealment teleports)`);
 
   // Explicit restored fixture for otherwise nondeterministic incoming damage.
   place({ x: -170, z: 0 });

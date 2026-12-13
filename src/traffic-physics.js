@@ -151,6 +151,7 @@ export function makeTrafficPhysics(scene, world, g, motion, action) {
     const headOn = b.vel && Math.abs(dot(aa[1], n)) > .72 && Math.abs(dot(ab[1], n)) > .72 && dot(aa[1], ab[1]) < -.65;
     const severe = speed >= 30 && (headOn || speed >= 48);
     const blame = a === g.vehicle || b === g.vehicle;
+    if (blame) { const velocity = a === g.vehicle ? beforeA : beforeB; action.reportImpact?.(speed, Math.hypot(velocity.x,velocity.z)); }
     damage(a, Math.max(0, speed - 3) * 1.35, severe, blame);
     if (b.vel) damage(b, Math.max(0, speed - 3) * 1.35, severe, blame);
     if (g.vehicle === a || g.vehicle === b) g.damage?.(Math.min(24, Math.max(0, speed - 9) * .38));
@@ -336,6 +337,7 @@ export function makeTrafficPhysics(scene, world, g, motion, action) {
       if (!v.wreck && v.hull <= 22 && !v.burn) ignite(v, !!v.burnBlame);
       if (v.wallImpact) {
         const impact = v.wallImpact; delete v.wallImpact;
+        if (v === g.vehicle) action.reportImpact?.(impact.strength,impact.strength);
         damage(v, Math.max(0, impact.strength - 8) * 1.1, impact.strength >= 38, v === g.vehicle);
         fx('crash', impact.pos || v.pos, impact.strength / 30); g.sfx?.('crash');
         if (v === g.vehicle) g.damage?.(Math.min(18, impact.strength * .3));

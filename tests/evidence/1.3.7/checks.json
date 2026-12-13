@@ -1,0 +1,1202 @@
+{
+  "release": "v1.3.7",
+  "baseline": "v1.3.6",
+  "status": "passed",
+  "html": {
+    "sha256": "a805c29d614c0b9a7d37d466dc445a90913eb6a6748cb2f819cd5bab7813fea8",
+    "bytes": 1099332
+  },
+  "requestedRules": {
+    "stars": "Successful robbery and real player high-speed impacts accumulate 1–5 stars",
+    "pursuitCars": 2,
+    "FIBIncludedInCarCap": true,
+    "escapeSeconds": 15,
+    "clearAllStarsTogether": true,
+    "genericCashPerPeakStar": 500,
+    "genericCashRange": [
+      500,
+      2500
+    ],
+    "bankCash": 500000,
+    "bankHasNoExtraGenericEscapeCash": true,
+    "saveKey": "ls-sundown:v1",
+    "saveVersion": 1
+  },
+  "node": {
+    "command": "NAV_BROWSER=1 LAP_CHECK=1 npm test",
+    "tests": 233,
+    "passed": 233,
+    "failed": 0,
+    "skipped": 0,
+    "log": "npm-test.log",
+    "newCoverage": [
+      "Real high/low/AI-attributed vehicle impacts",
+      "Two-car factory and six-car legacy restore",
+      "Road-safe spawn/chase at birth street and four ring anchors",
+      "15-second single clearance and callback-safe rewards",
+      "Last-seen targets survive concealed reload",
+      "Collision/death on settlement step cancels award",
+      "Off-road legacy car returns without teleport",
+      "High-star air last-known target restore",
+      "Ring pursuit braking avoids stationary-player ramming"
+    ]
+  },
+  "browser": {
+    "engine": "Chromium /usr/bin/chromium, ANGLE SwiftShader software rendering",
+    "wanted": {
+      "status": "passed",
+      "checks": 94,
+      "failures": [],
+      "cases": {
+        "street-chase": {
+          "drive": {
+            "startSimTime": 3.0333333333333274,
+            "endSimTime": 8.11666666666665,
+            "simulationSeconds": 5.0833333333333215,
+            "sampleCount": 25,
+            "movements": [
+              {
+                "id": "pursuit-01",
+                "type": "fib",
+                "samples": 25,
+                "maxDisplacementMeters": 67.9520436504741,
+                "sameIdAtEnd": true
+              },
+              {
+                "id": "pursuit-02",
+                "type": "police",
+                "samples": 25,
+                "maxDisplacementMeters": 58.76447981048613,
+                "sameIdAtEnd": true
+              }
+            ],
+            "playerDisplacementMeters": 153.29908429394263,
+            "claim": "Short real W drive and moving same-ID pursuers; not a complete ring lap"
+          },
+          "sampleCounts": {
+            "total": 48,
+            "drive": 25,
+            "maxActionCars": 2,
+            "maxOfficers": 1
+          }
+        },
+        "ring-chase": {
+          "drive": {
+            "startSimTime": 3.21666666666666,
+            "endSimTime": 8.416666666666664,
+            "simulationSeconds": 5.200000000000005,
+            "sampleCount": 10,
+            "movements": [
+              {
+                "id": "pursuit-01",
+                "type": "fib",
+                "samples": 10,
+                "maxDisplacementMeters": 46.80693058507853,
+                "sameIdAtEnd": true
+              },
+              {
+                "id": "pursuit-02",
+                "type": "police",
+                "samples": 10,
+                "maxDisplacementMeters": 99.3422410301566,
+                "sameIdAtEnd": true
+              }
+            ],
+            "playerDisplacementMeters": 171.17202946160018,
+            "claim": "Short real W drive and moving same-ID pursuers; not a complete ring lap"
+          },
+          "sampleCounts": {
+            "total": 20,
+            "drive": 10,
+            "maxActionCars": 2,
+            "maxOfficers": 2
+          }
+        },
+        "escape-clear": {
+          "drive": null,
+          "sampleCounts": {
+            "total": 85,
+            "drive": 0,
+            "maxActionCars": 2,
+            "maxOfficers": 0
+          }
+        }
+      },
+      "selectedChecks": {
+        "street-chase: all three wallets exact": {
+          "passed": true,
+          "detail": {
+            "expected": [
+              50000,
+              15000,
+              5000
+            ],
+            "actual": [
+              50000,
+              15000,
+              5000
+            ]
+          }
+        },
+        "ring-chase: all three wallets exact": {
+          "passed": true,
+          "detail": {
+            "expected": [
+              50000,
+              15000,
+              5000
+            ],
+            "actual": [
+              50000,
+              15000,
+              5000
+            ]
+          }
+        },
+        "escape-clear: 14.x actual hidden seconds still three stars with no reward": {
+          "passed": true,
+          "detail": {
+            "action": {
+              "stars": 3,
+              "hidden": 14.083333333333613,
+              "seen": false,
+              "escapePeak": 3,
+              "escapeCount": 0,
+              "lastEscapeReward": 0,
+              "policeCarLimit": 2,
+              "mission": "done",
+              "shopRobberies": {},
+              "population": {
+                "count": 51,
+                "near": 46,
+                "nearCount": 46,
+                "anchor": {
+                  "x": 2.5,
+                  "z": 24,
+                  "zone": "downtown"
+                },
+                "zone": "downtown",
+                "currentZone": "downtown",
+                "streamed": true
+              },
+              "people": [
+                {
+                  "id": 1,
+                  "kind": "npc",
+                  "x": -164.75037805004538,
+                  "y": 0.18,
+                  "z": 123.41133553863632,
+                  "hp": 45,
+                  "capsule": {
+                    "radius": 0.31156875137750945,
+                    "low": 0.31156875137750945,
+                    "high": 1.668431270080163,
+                    "height": 1.9800000214576723
+                  }
+                },
+                {
+                  "id": 2,
+                  "kind": "npc",
+                  "x": -148.26900167751407,
+                  "y": 0.18,
+                  "z": 121.78176934065864,
+                  "hp": 45,
+                  "capsule": {
+                    "radius": 0.31156875137750945,
+                    "low": 0.31156875137750945,
+                    "high": 1.5909312843852776,
+                    "height": 1.902500035762787
+                  }
+                },
+                {
+                  "id": 3,
+                  "kind": "npc",
+                  "x": -163.55982441498318,
+                  "y": 0.18,
+                  "z": 50.404445607145,
+                  "hp": 45,
+                  "capsule": {
+                    "radius": 0.31156875137750945,
+                    "low": 0.31156875137750945,
+                    "high": 1.5909312843852776,
+                    "height": 1.902500035762787
+                  }
+                },
+                {
+                  "id": 4,
+                  "kind": "npc",
+                  "x": -163.3569144004445,
+                  "y": 0.18,
+                  "z": 61.12084208454899,
+                  "hp": 45,
+                  "capsule": {
+                    "radius": 0.31156875137750945,
+                    "low": 0.31156875137750945,
+                    "high": 1.668431270080163,
+                    "height": 1.9800000214576723
+                  }
+                },
+                {
+                  "id": 5,
+                  "kind": "npc",
+                  "x": -152.56422479327395,
+                  "y": 0.18,
+                  "z": 50.657781977114745,
+                  "hp": 45,
+                  "capsule": {
+                    "radius": 0.31156875137750945,
+                    "low": 0.31156875137750945,
+                    "high": 1.668431270080163,
+                    "height": 1.9800000214576723
+                  }
+                },
+                {
+                  "id": 6,
+                  "kind": "npc",
+                  "x": -139.82753527227845,
+                  "y": 0.18,
+                  "z": -72.60607279334613,
+                  "hp": 45,
+                  "capsule": {
+                    "radius": 0.31156875137750945,
+                    "low": 0.31156875137750945,
+                    "high": 1.5909312843852776,
+                    "height": 1.902500035762787
+                  }
+                },
+                {
+                  "id": 7,
+                  "kind": "npc",
+                  "x": -166.97437667934037,
+                  "y": 0.18,
+                  "z": -29.443903972815253,
+                  "hp": 45,
+                  "capsule": {
+                    "radius": 0.31156875137750945,
+                    "low": 0.31156875137750945,
+                    "high": 1.668431270080163,
+                    "height": 1.9800000214576723
+                  }
+                },
+                {
+                  "id": 8,
+                  "kind": "npc",
+                  "x": -95.28832811226187,
+                  "y": 0.18,
+                  "z": -4.6978025382012865,
+                  "hp": 45,
+                  "capsule": {
+                    "radius": 0.3115687513774998,
+                    "low": 0.3115687513774998,
+                    "high": 1.5909312843852872,
+                    "height": 1.902500035762787
+                  }
+                },
+                {
+                  "id": 9,
+                  "kind": "npc",
+                  "x": 90.52608398606131,
+                  "y": 0.18,
+                  "z": 44.30262325940437,
+                  "hp": 45,
+                  "capsule": {
+                    "radius": 0.3115687513774998,
+                    "low": 0.3115687513774998,
+                    "high": 1.5909312843852872,
+                    "height": 1.902500035762787
+                  }
+                },
+                {
+                  "id": 10,
+                  "kind": "npc",
+                  "x": -74.51139380317952,
+                  "y": 0.18,
+                  "z": 143.489486596169,
+                  "hp": 45,
+                  "capsule": {
+                    "radius": 0.3115687513774998,
+                    "low": 0.3115687513774998,
+                    "high": 1.5909312843852872,
+                    "height": 1.902500035762787
+                  }
+                },
+                {
+                  "id": 11,
+                  "kind": "npc",
+                  "x": 16.980620700450853,
+                  "y": 0.18,
+                  "z": -31.039757150844256,
+                  "hp": 45,
+                  "capsule": {
+                    "radius": 0.311568751377504,
+                    "low": 0.311568751377504,
+                    "high": 1.6684312700801682,
+                    "height": 1.9800000214576723
+                  }
+                },
+                {
+                  "id": 12,
+                  "kind": "npc",
+                  "x": 13.51874058276288,
+                  "y": 0.18,
+                  "z": -16.93208498160013,
+                  "hp": 45,
+                  "capsule": {
+                    "radius": 0.311568751377504,
+                    "low": 0.311568751377504,
+                    "high": 1.590931284385283,
+                    "height": 1.902500035762787
+                  }
+                },
+                {
+                  "id": 13,
+                  "kind": "npc",
+                  "x": 29.643141549716756,
+                  "y": 0.18,
+                  "z": 197.62662261196036,
+                  "hp": 45,
+                  "capsule": {
+                    "radius": 0.3115687513775046,
+                    "low": 0.3115687513775046,
+                    "high": 1.6684312700801676,
+                    "height": 1.9800000214576723
+                  }
+                },
+                {
+                  "id": 14,
+                  "kind": "npc",
+                  "x": 94.36608651661739,
+                  "y": 0.18,
+                  "z": 198.47769279555837,
+                  "hp": 45,
+                  "capsule": {
+                    "radius": 0.3115687513774998,
+                    "low": 0.3115687513774998,
+                    "high": 1.6684312700801724,
+                    "height": 1.9800000214576723
+                  }
+                },
+                {
+                  "id": 15,
+                  "kind": "npc",
+                  "x": 63.744754240374384,
+                  "y": 0.18,
+                  "z": 78.48670124123586,
+                  "hp": 45,
+                  "capsule": {
+                    "radius": 0.31156875137750223,
+                    "low": 0.31156875137750223,
+                    "high": 1.5909312843852847,
+                    "height": 1.902500035762787
+                  }
+                },
+                {
+                  "id": 16,
+                  "kind": "npc",
+                  "x": 212.81580002459404,
+                  "y": 0.18,
+                  "z": 267.05668908860935,
+                  "hp": 45,
+                  "capsule": {
+                    "radius": 0.31156875137750945,
+                    "low": 0.31156875137750945,
+                    "high": 1.5909312843852776,
+                    "height": 1.902500035762787
+                  }
+                },
+                {
+                  "id": 17,
+                  "kind": "npc",
+                  "x": -83.17070874157065,
+                  "y": 0.18,
+                  "z": -8.81470587105175,
+                  "hp": 45,
+                  "capsule": {
+                    "radius": 0.3115687513774998,
+                    "low": 0.3115687513774998,
+                    "high": 1.6684312700801724,
+                    "height": 1.9800000214576723
+                  }
+                },
+                {
+                  "id": 18,
+                  "kind": "npc",
+                  "x": 31.797086353327018,
+                  "y": 0.18,
+                  "z": 96.38373325244541,
+                  "hp": 45,
+                  "capsule": {
+                    "radius": 0.3115687513775046,
+                    "low": 0.3115687513775046,
+                    "high": 1.5909312843852823,
+                    "height": 1.902500035762787
+                  }
+                },
+                {
+                  "id": 19,
+                  "kind": "npc",
+                  "x": 71.66345757397605,
+                  "y": 0.18,
+                  "z": 227.1646366297028,
+                  "hp": 45,
+                  "capsule": {
+                    "radius": 0.3115687513774998,
+                    "low": 0.3115687513774998,
+                    "high": 1.6684312700801724,
+                    "height": 1.9800000214576723
+                  }
+                },
+                {
+                  "id": 20,
+                  "kind": "npc",
+                  "x": 153.6383534244507,
+                  "y": 0.18,
+                  "z": 10.759386950292456,
+                  "hp": 45,
+                  "capsule": {
+                    "radius": 0.31156875137750945,
+                    "low": 0.31156875137750945,
+                    "high": 1.668431270080163,
+                    "height": 1.9800000214576723
+                  }
+                },
+                {
+                  "id": 21,
+                  "kind": "npc",
+                  "x": 7.69076911441197,
+                  "y": 0.18,
+                  "z": -28.553394830454515,
+                  "hp": 45,
+                  "capsule": {
+                    "radius": 0.31156875137750345,
+                    "low": 0.31156875137750345,
+                    "high": 1.5909312843852836,
+                    "height": 1.902500035762787
+                  }
+                },
+                {
+                  "id": 22,
+                  "kind": "npc",
+                  "x": 123.6878078784599,
+                  "y": 0.18,
+                  "z": 117.38747736475386,
+                  "hp": 45,
+                  "capsule": {
+                    "radius": 0.3115687513774998,
+                    "low": 0.3115687513774998,
+                    "high": 1.5909312843852872,
+                    "height": 1.902500035762787
+                  }
+                },
+                {
+                  "id": 23,
+                  "kind": "npc",
+                  "x": 133.5113743653,
+                  "y": 0.18,
+                  "z": 61.65781048665284,
+                  "hp": 45,
+                  "capsule": {
+                    "radius": 0.31156875137750945,
+                    "low": 0.31156875137750945,
+                    "high": 1.5909312843852776,
+                    "height": 1.902500035762787
+                  }
+                },
+                {
+                  "id": 24,
+                  "kind": "npc",
+                  "x": -47.70879900200539,
+                  "y": 0.18,
+                  "z": -145.62603131404725,
+                  "hp": 45,
+                  "capsule": {
+                    "radius": 0.3115687513775046,
+                    "low": 0.3115687513775046,
+                    "high": 1.6684312700801676,
+                    "height": 1.9800000214576723
+                  }
+                },
+                {
+                  "id": 25,
+                  "kind": "npc",
+                  "x": -0.8918471959773511,
+                  "y": 0.18,
+                  "z": -83.46662682442862,
+                  "hp": 45,
+                  "capsule": {
+                    "radius": 0.31156875137750434,
+                    "low": 0.31156875137750434,
+                    "high": 1.5909312843852828,
+                    "height": 1.902500035762787
+                  }
+                },
+                {
+                  "id": 26,
+                  "kind": "npc",
+                  "x": 84.20545920187905,
+                  "y": 0.18,
+                  "z": 63.428030531584994,
+                  "hp": 45,
+                  "capsule": {
+                    "radius": 0.3115687513774998,
+                    "low": 0.3115687513774998,
+                    "high": 1.5909312843852872,
+                    "height": 1.902500035762787
+                  }
+                },
+                {
+                  "id": 27,
+                  "kind": "npc",
+                  "x": 281.9531170875699,
+                  "y": 0.18,
+                  "z": 50.13810927228464,
+                  "hp": 45,
+                  "capsule": {
+                    "radius": 0.3115687513774901,
+                    "low": 0.3115687513774901,
+                    "high": 1.6684312700801822,
+                    "height": 1.9800000214576723
+                  }
+                },
+                {
+                  "id": 28,
+                  "kind": "npc",
+                  "x": -24.508544009226235,
+                  "y": 0.18,
+                  "z": 31.863167295334485,
+                  "hp": 45,
+                  "capsule": {
+                    "radius": 0.3115687513775046,
+                    "low": 0.3115687513775046,
+                    "high": 1.5909312843852823,
+                    "height": 1.902500035762787
+                  }
+                },
+                {
+                  "id": 29,
+                  "kind": "npc",
+                  "x": 13.59096267934803,
+                  "y": 0.18,
+                  "z": 202.9803687369625,
+                  "hp": 45,
+                  "capsule": {
+                    "radius": 0.31156875137750345,
+                    "low": 0.31156875137750345,
+                    "high": 1.5909312843852836,
+                    "height": 1.902500035762787
+                  }
+                },
+                {
+                  "id": 30,
+                  "kind": "npc",
+                  "x": -120.50096428209318,
+                  "y": 0.18,
+                  "z": -184.4901018322043,
+                  "hp": 45,
+                  "capsule": {
+                    "radius": 0.3115687513774998,
+                    "low": 0.3115687513774998,
+                    "high": 1.5909312843852872,
+                    "height": 1.902500035762787
+                  }
+                },
+                {
+                  "id": 31,
+                  "kind": "npc",
+                  "x": -60.185711944134425,
+                  "y": 0.18,
+                  "z": 72.2664238558969,
+                  "hp": 45,
+                  "capsule": {
+                    "radius": 0.3115687513775046,
+                    "low": 0.3115687513775046,
+                    "high": 1.5909312843852823,
+                    "height": 1.902500035762787
+                  }
+                },
+                {
+                  "id": 32,
+                  "kind": "npc",
+                  "x": -5.914114530735005,
+                  "y": 0.18,
+                  "z": -39.3093516609064,
+                  "hp": 45,
+                  "capsule": {
+                    "radius": 0.31156875137750345,
+                    "low": 0.31156875137750345,
+                    "high": 1.5909312843852836,
+                    "height": 1.902500035762787
+                  }
+                },
+                {
+                  "id": 33,
+                  "kind": "npc",
+                  "x": 257.3255549049659,
+                  "y": 0.18,
+                  "z": 205.40943913482556,
+                  "hp": 45,
+                  "capsule": {
+                    "radius": 0.31156875137750945,
+                    "low": 0.31156875137750945,
+                    "high": 1.5909312843852776,
+                    "height": 1.902500035762787
+                  }
+                },
+                {
+                  "id": 34,
+                  "kind": "npc",
+                  "x": 64.87543674350657,
+                  "y": 0.18,
+                  "z": 54.03472547844585,
+                  "hp": 45,
+                  "capsule": {
+                    "radius": 0.3115687513774998,
+                    "low": 0.3115687513774998,
+                    "high": 1.5909312843852872,
+                    "height": 1.902500035762787
+                  }
+                },
+                {
+                  "id": 35,
+                  "kind": "npc",
+                  "x": 95.75132101819237,
+                  "y": 0.18,
+                  "z": 60.856769636846764,
+                  "hp": 45,
+                  "capsule": {
+                    "radius": 0.3115687513774998,
+                    "low": 0.3115687513774998,
+                    "high": 1.5909312843852872,
+                    "height": 1.902500035762787
+                  }
+                },
+                {
+                  "id": 36,
+                  "kind": "npc",
+                  "x": -115.35,
+                  "y": 0.18,
+                  "z": 16.499833334317987,
+                  "hp": 45,
+                  "capsule": {
+                    "radius": 0.3115687513774998,
+                    "low": 0.3115687513774998,
+                    "high": 1.6684312700801724,
+                    "height": 1.9800000214576723
+                  }
+                },
+                {
+                  "id": 37,
+                  "kind": "npc",
+                  "x": -100.65,
+                  "y": 0.18,
+                  "z": 46.84516663138591,
+                  "hp": 45,
+                  "capsule": {
+                    "radius": 0.3115687513774998,
+                    "low": 0.3115687513774998,
+                    "high": 1.5909312843852872,
+                    "height": 1.902500035762787
+                  }
+                },
+                {
+                  "id": 38,
+                  "kind": "npc",
+                  "x": -46.65,
+                  "y": 0.18,
+                  "z": 52.78816666594868,
+                  "hp": 45,
+                  "capsule": {
+                    "radius": 0.3115687513775046,
+                    "low": 0.3115687513775046,
+                    "high": 1.5909312843852823,
+                    "height": 1.902500035762787
+                  }
+                },
+                {
+                  "id": 39,
+                  "kind": "npc",
+                  "x": -7.35,
+                  "y": 0.18,
+                  "z": 43.041500000985025,
+                  "hp": 45,
+                  "capsule": {
+                    "radius": 0.3115687513775046,
+                    "low": 0.3115687513775046,
+                    "high": 1.5909312843852823,
+                    "height": 1.902500035762787
+                  }
+                },
+                {
+                  "id": 40,
+                  "kind": "npc",
+                  "x": 7.35,
+                  "y": 0.18,
+                  "z": 59.386833298054,
+                  "hp": 45,
+                  "capsule": {
+                    "radius": 0.3115687513775046,
+                    "low": 0.3115687513775046,
+                    "high": 1.6684312700801676,
+                    "height": 1.9800000214576723
+                  }
+                },
+                {
+                  "id": 41,
+                  "kind": "npc",
+                  "x": 17.669029574118653,
+                  "y": 0.18,
+                  "z": 40.57955563908615,
+                  "hp": 45,
+                  "capsule": {
+                    "radius": 0.3115687513775046,
+                    "low": 0.3115687513775046,
+                    "high": 1.5909312843852823,
+                    "height": 1.902500035762787
+                  }
+                },
+                {
+                  "id": 42,
+                  "kind": "npc",
+                  "x": -115.35,
+                  "y": 0.18,
+                  "z": 49.64249996486339,
+                  "hp": 45,
+                  "capsule": {
+                    "radius": 0.3115687513774998,
+                    "low": 0.3115687513774998,
+                    "high": 1.5909312843852872,
+                    "height": 1.902500035762787
+                  }
+                },
+                {
+                  "id": 43,
+                  "kind": "npc",
+                  "x": -100.65,
+                  "y": 0.18,
+                  "z": 126.68416667472667,
+                  "hp": 45,
+                  "capsule": {
+                    "radius": 0.3115687513774998,
+                    "low": 0.3115687513774998,
+                    "high": 1.5909312843852872,
+                    "height": 1.902500035762787
+                  }
+                },
+                {
+                  "id": 44,
+                  "kind": "npc",
+                  "x": -100.65,
+                  "y": 0.18,
+                  "z": 158.58049999999673,
+                  "hp": 45,
+                  "capsule": {
+                    "radius": 0.3115687513774998,
+                    "low": 0.3115687513774998,
+                    "high": 1.5909312843852872,
+                    "height": 1.902500035762787
+                  }
+                },
+                {
+                  "id": 45,
+                  "kind": "npc",
+                  "x": -61.35,
+                  "y": 0.18,
+                  "z": 102.23250000633706,
+                  "hp": 45,
+                  "capsule": {
+                    "radius": 0.3115687513775046,
+                    "low": 0.3115687513775046,
+                    "high": 1.5909312843852823,
+                    "height": 1.902500035762787
+                  }
+                },
+                {
+                  "id": 46,
+                  "kind": "npc",
+                  "x": -46.65,
+                  "y": 0.18,
+                  "z": 114.1008333413962,
+                  "hp": 45,
+                  "capsule": {
+                    "radius": 0.3115687513775046,
+                    "low": 0.3115687513775046,
+                    "high": 1.5909312843852823,
+                    "height": 1.902500035762787
+                  }
+                },
+                {
+                  "id": 47,
+                  "kind": "npc",
+                  "x": -61.35,
+                  "y": 0.18,
+                  "z": 167.6698333827279,
+                  "hp": 45,
+                  "capsule": {
+                    "radius": 0.3115687513775046,
+                    "low": 0.3115687513775046,
+                    "high": 1.6684312700801676,
+                    "height": 1.9800000214576723
+                  }
+                },
+                {
+                  "id": 48,
+                  "kind": "npc",
+                  "x": -46.65,
+                  "y": 0.18,
+                  "z": 170.62216666666887,
+                  "hp": 45,
+                  "capsule": {
+                    "radius": 0.3115687513775046,
+                    "low": 0.3115687513775046,
+                    "high": 1.5909312843852823,
+                    "height": 1.902500035762787
+                  }
+                },
+                {
+                  "id": 49,
+                  "kind": "npc",
+                  "x": -7.35,
+                  "y": 0.18,
+                  "z": 58.8091666315311,
+                  "hp": 45,
+                  "capsule": {
+                    "radius": 0.3115687513775046,
+                    "low": 0.3115687513775046,
+                    "high": 1.5909312843852823,
+                    "height": 1.902500035762787
+                  }
+                },
+                {
+                  "id": 50,
+                  "kind": "npc",
+                  "x": 7.35,
+                  "y": 0.18,
+                  "z": 114.93416667472934,
+                  "hp": 45,
+                  "capsule": {
+                    "radius": 0.3115687513775046,
+                    "low": 0.3115687513775046,
+                    "high": 1.6684312700801676,
+                    "height": 1.9800000214576723
+                  }
+                },
+                {
+                  "id": 51,
+                  "kind": "npc",
+                  "x": -7.35,
+                  "y": 0.18,
+                  "z": 144.41983338271731,
+                  "hp": 45,
+                  "capsule": {
+                    "radius": 0.3115687513775046,
+                    "low": 0.3115687513775046,
+                    "high": 1.6684312700801676,
+                    "height": 1.9800000214576723
+                  }
+                }
+              ],
+              "ragdolls": [],
+              "cash": [],
+              "cars": [
+                {
+                  "id": "pursuit-91",
+                  "type": "police",
+                  "route": "legacy-x0",
+                  "yaw": 0,
+                  "speed": 0,
+                  "x": 0,
+                  "y": 0.18,
+                  "z": 70,
+                  "vel": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "hull": 0,
+                  "wreck": true,
+                  "crashLock": 0
+                },
+                {
+                  "id": "pursuit-92",
+                  "type": "police",
+                  "route": "legacy-x0",
+                  "yaw": 0,
+                  "speed": 0,
+                  "x": 0,
+                  "y": 0.18,
+                  "z": -70,
+                  "vel": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "hull": 0,
+                  "wreck": true,
+                  "crashLock": 0
+                }
+              ],
+              "effects": 0
+            },
+            "wallets": [
+              50000,
+              15000,
+              5000
+            ],
+            "simTime": 14.083333333333613
+          }
+        },
+        "escape-clear: one wantedEscape with peak3 reward1500 count1": {
+          "passed": true,
+          "detail": [
+            {
+              "seq": 2,
+              "type": "wantedEscape",
+              "data": {
+                "peakStars": 3,
+                "reward": 1500,
+                "count": 1
+              },
+              "phase": "genuine-unseen-15s",
+              "firstObservedSimTime": 15.050000000000328,
+              "simulationBracket": [
+                14.83333333333365,
+                15.050000000000328
+              ],
+              "bracketMeaning": "Observed between polls, not an event timestamp"
+            }
+          ]
+        },
+        "escape-clear: all three wallets exact": {
+          "passed": true,
+          "detail": {
+            "expected": [
+              51500,
+              15000,
+              5000
+            ],
+            "actual": [
+              51500,
+              15000,
+              5000
+            ]
+          }
+        },
+        "escape-clear: reload no wanted/reward/bank replay": {
+          "passed": true,
+          "detail": {
+            "terrainVersion": 13,
+            "stars": 0,
+            "hidden": 0,
+            "seen": false,
+            "mission": "done",
+            "goal": "銀行挑戰完成：$500,000 已入帳",
+            "guardLeft": 0,
+            "hacks": 0,
+            "hackSymbol": "▲",
+            "hackTarget": "◆",
+            "hackTime": 0.9499999999998505,
+            "hackTotal": 4,
+            "heat": 0,
+            "paid": true,
+            "clock": 19.95000000000015,
+            "wantedRevision": 1,
+            "escapePeak": 0,
+            "escapeCount": 1,
+            "lastEscapeReward": 1500,
+            "policeCarLimit": 2,
+            "shopRobberies": {},
+            "guards": [],
+            "pickups": [
+              {
+                "x": 36.313259818786875,
+                "y": 0.18,
+                "z": 50.142738180970206,
+                "amount": 131,
+                "life": 59.95,
+                "id": 32
+              }
+            ],
+            "wanted": [],
+            "policeCars": [],
+            "policeAir": null
+          }
+        },
+        "immutable actual served HTML body across all loads/reloads": {
+          "passed": true,
+          "detail": {
+            "bodySHA256": [
+              "a805c29d614c0b9a7d37d466dc445a90913eb6a6748cb2f819cd5bab7813fea8"
+            ],
+            "documentLoads": 7
+          }
+        }
+      }
+    },
+    "shops": {
+      "status": "passed",
+      "checks": 180,
+      "failures": []
+    },
+    "impacts": {
+      "status": "passed",
+      "cases": [
+        "graphics",
+        "controls",
+        "fixture",
+        "person",
+        "vehicle"
+      ]
+    },
+    "authenticSaves": [
+      "v1.0: character, cash, mission, waypoint, radio, intact vehicle hull",
+      "v1.1: three wallets, mission, waypoint, radio, occupied vehicle, all 17 original vehicle records"
+    ],
+    "offline": {
+      "sha256": "a805c29d614c0b9a7d37d466dc445a90913eb6a6748cb2f819cd5bab7813fea8",
+      "worldSize": 50000,
+      "districts": 6,
+      "mapOpened": true,
+      "errors": [],
+      "networkRequests": [],
+      "renderer": "Chromium ANGLE SwiftShader (software)",
+      "quality": "low",
+      "resolution": [
+        640,
+        360
+      ],
+      "situation": "stationary at initial downtown spawn; 30 consecutive animation-frame intervals, no HTTP access",
+      "intervalsMs": [
+        650,
+        333.3,
+        783.2,
+        350,
+        333.3,
+        333.4,
+        366.7,
+        316.6,
+        333.3,
+        333.4,
+        333.3,
+        350,
+        699.9,
+        333.3,
+        333.3,
+        350,
+        350,
+        333.4,
+        333.3,
+        333.3,
+        333.3,
+        333.4,
+        333.3,
+        333.3,
+        333.3,
+        333.3,
+        333.4,
+        333.2,
+        333.4,
+        333.3
+      ],
+      "medianMs": 333.3,
+      "p95Ms": 699.9,
+      "populationNear": 42,
+      "gps": {
+        "selected": {
+          "id": "spawn-flyover-ramp",
+          "name": "出生區高架匝道",
+          "x": 54,
+          "z": 68
+        },
+        "routeLength": 98,
+        "routePoints": 6,
+        "meshVertices": 210
+      }
+    }
+  },
+  "preservedFiles": [
+    {
+      "file": "src/atlas.js",
+      "sha256": "a9f11c2f77f2a593aadfee84aef66af06c64af87877023e1f7a583a7ac8f5df0",
+      "unchangedFrom": "v1.3.6"
+    },
+    {
+      "file": "src/world.js",
+      "sha256": "3b7f6e0eed5499384ace96315199280185545d4bcf745579b280c4db0645aaa1",
+      "unchangedFrom": "v1.3.6"
+    },
+    {
+      "file": "src/cove-ramp.js",
+      "sha256": "5905b28ee20611a05d1e8c91a0bd47b758f216f64c8ce197077298cd82ec3726",
+      "unchangedFrom": "v1.3.6"
+    },
+    {
+      "file": "src/motion.js",
+      "sha256": "979db347fff2c72f7b305eff484afd4c8a0cef2771a47329a354dc358351712f",
+      "unchangedFrom": "v1.3.6"
+    },
+    {
+      "file": "src/graphics.js",
+      "sha256": "65a3c52ea297bcb517b6822fe19f1371558848fb15b840f2c567120600e656c5",
+      "unchangedFrom": "v1.3.6"
+    },
+    {
+      "file": "src/graphics-options.js",
+      "sha256": "3f11798f20fd76827b9a95a8d22397549f6bceea8bba629882646905506e8057",
+      "unchangedFrom": "v1.3.6"
+    },
+    {
+      "file": "src/shop-interiors.js",
+      "sha256": "89b725206d7e28f7aeb0c8497aa8913a014473a6640dadb3421a6545bd352b03",
+      "unchangedFrom": "v1.3.6"
+    },
+    {
+      "file": "src/shop-layout.js",
+      "sha256": "402b871b9c7bde06a9587f7d04a1293810e3d7557250c9bb7636879c54fdb672",
+      "unchangedFrom": "v1.3.6"
+    },
+    {
+      "file": "src/models.js",
+      "sha256": "ccde06216cc76547fbef101154579ea2ce5b04cc2d36c17c6b2162815e4ec21f",
+      "unchangedFrom": "v1.3.6"
+    },
+    {
+      "file": "src/ragdoll.js",
+      "sha256": "e38ce5a0c9911a5e81b2c93b44a35499e2a06cb1d3690140104a2ead52a2996b",
+      "unchangedFrom": "v1.3.6"
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "street-chase.png",
+      "sha256": "19964a2c4bb40b6bc95d381abe4d9dc2144a62fa0ac37a9960d11541d9c11cca",
+      "bytes": 141593,
+      "capture": "Actual Chromium screenshot, unaltered pixels",
+      "inspected": true
+    },
+    {
+      "file": "ring-chase.png",
+      "sha256": "05592a4ecd4630ee97f9fc8006a580163932aadad52e0ba1b586b83cdd9f805c",
+      "bytes": 73126,
+      "capture": "Actual Chromium screenshot, unaltered pixels",
+      "inspected": true
+    },
+    {
+      "file": "escape-clear.png",
+      "sha256": "6f8003372081baa1359d8f19763232a1acbf3ac76b014486303cf2a7275e3c4e",
+      "bytes": 176142,
+      "capture": "Actual Chromium screenshot, unaltered pixels",
+      "inspected": true
+    }
+  ],
+  "scope": [
+    "Wanted/action AI and necessary direct player-impact notification only",
+    "No world/road/motion/graphics/shop/model/ragdoll parameter changes",
+    "Original FIB and high-star air gameplay retained"
+  ],
+  "limits": [
+    "Browser evidence uses ordinary HOME v1 save staging, trusted W/F/Escape and read-only diagnostics",
+    "Street/ring chase checks are short real drives, not complete traffic-filled ring laps",
+    "Unseen timer case uses two saved wrecks; it proves timing/cleanup/reward/reload, not a driving escape",
+    "No physical iPad or RTX hardware FPS claim"
+  ]
+}

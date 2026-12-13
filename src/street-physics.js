@@ -234,6 +234,7 @@ export function createStreetPhysics(root, solids, resources) {
     hits.sort((a,b)=>a.hit.time-b.hit.time);
     for(const {f,hit} of hits) {
       stats.contacts++;collided=true;
+      if(!f.detached && v===g?.vehicle)g?.crimeImpact?.(speed,speed);
       if(!f.detached&&speed>=f.def.breakSpeed) {
         const launch=velocity.lengthSq()>.1?velocity.clone():delta.clone().divideScalar(dt);
         launch.multiplyScalar(.37).clampLength(0,30);launch.y=Math.max(1.1,launch.y+.9);

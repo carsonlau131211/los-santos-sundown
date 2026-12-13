@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { makePerson, makeVehicle } from './models.js';
 import { personCapsule, rayCapsule, sweepPersonOBB, makeRagdoll } from './ragdoll.js';
-import { roadsIn as atlasRoadsIn } from './atlas.js';
+import { roadsIn as atlasRoadsIn, nearestRoad, routeBetween } from './atlas.js';
 import { SHOP_SITES } from './shop-layout.js';
+import { POLICE_CAR_LIMIT, POLICE_OFFICER_LIMIT, ESCAPE_SECONDS, IMPACT_CRIME_COOLDOWN, impactCrimeTier, escapeCash } from './wanted-policy.js';
 
 // Fictional, non-graphic arcade simulation. All timers use simDt except visual FX.
 export function makeAction(scene, world, g) {
@@ -24,6 +25,7 @@ export function makeAction(scene, world, g) {
   const vault = marker('vault', { x: 23, z: -26 });
   const bagPlace = marker('bag', { x: 29, z: -26 });
   let stars = 0, heat = 0, hidden = 0, seen = false, clock = 0;
+  let escapePeak = 0, escapeCount = 0, lastEscapeReward = 0, impactCrimeAt = -Infinity;
   let fireCooldown = 0, spawnCooldown = 2, savePending = false, saving = false;
   let mission = 'ready', hacks = 0, paid = false, hackCooldown = 0;
   let heli = null, lootBag = null, alertCooldown = 0, nextId = 1;
@@ -404,7 +406,17 @@ export function makeAction(scene, world, g) {
     let tier = minimum;
     for (let i = 1; i <= 5; i++) if (heat >= thresholds[i]) tier = Math.max(tier, i);
     stars = Math.max(stars, Math.min(5, tier)); hidden = 0; dirty();
+    escapePeak = Math.max(escapePeak,stars);
+    if (!before && stars) spawnCooldown = 0;
     if (stars > before && alertCooldown <= 0) { sound('alert'); notify(`通緝 ${stars} 星：離開視線、藏入街巷。`); alertCooldown = 3; }
+  }
+  function reportImpact(speed, playerSpeed = speed) {
+    const tier = impactCrimeTier(speed,playerSpeed);
+    if (!tier || g.hp<=0 || clock+1e-8<impactCrimeAt) return false;
+    impactCrimeAt = clock + IMPACT_CRIME_COOLDOWN;
+    raiseCrime(tier*3,Math.max(tier,Math.min(5,stars+1)));
+    g.event?.('wantedImpact',{speed,playerSpeed,stars});
+    return true;
   }
   function shopRobberyInfo(id) {
     const entry = shopRobberies[id];
@@ -421,7 +433,7 @@ export function makeAction(scene, world, g) {
     // Consume the register BEFORE callbacks. Reloading, repeating F, or changing
     // characters cannot duplicate the same payout or reset the bank mission.
     shopRobberies[id] = {readyAt:clock+SHOP_COOLDOWN,amount,count:Math.min(1000000,info.count+1)};
-    heat = Math.max(heat,6); raiseCrime(0,2); dirty();
+    raiseCrime(6,Math.max(2,Math.min(5,stars+1))); dirty();
     g.addCash?.(amount); sound('cash');
     g.event?.('shopRobbery',{id,amount,stars});
     notify(`${shop.name}　·　取得 $${amount.toLocaleString('en-US')}，通緝 ${stars} 星。`);
@@ -464,6 +476,7 @@ export function makeAction(scene, world, g) {
   function personImpact(entity, damage, velocity, blame, source, speed, force = false) {
     if (entity.dead || !(entity.kind === 'npc' ? people : units).includes(entity)) return false;
     const blamed = playerBlame(blame);
+    if (blamed && source==='vehicle') reportImpact(speed);
     if (blamed) raiseCrime(entity.kind === 'npc' ? 2.5 : 4, entity.kind === 'cop' ? 3 : entity.kind === 'npc' ? 1 : 2);
     entity.flee = 12;
     // AI incidents never call player damage or crime; combat HP remains meaningful.
@@ -599,8 +612,8 @@ export function makeAction(scene, world, g) {
     return true;
   }
 
-  function policeCar(pos, roadblock = false, fib = false) {
-    if (cars.length >= 6) return;
+  function policeCar(pos, roadblock = false, fib = false, spawnYaw) {
+    if (cars.length >= POLICE_CAR_LIMIT) return;
     const root = modelRoot(true, fib ? 0x222b42 : 0xe5eced, 3, fib ? 'fib' : 'police'); root.position.copy(pos);
     const beacon = owned(new THREE.Mesh(new THREE.BoxGeometry(.85, .13, .3), material(0x61aaff, 2)));
     beacon.position.set(0, 1.65, 0); root.add(beacon);
@@ -608,17 +621,17 @@ export function makeAction(scene, world, g) {
       target: g.pos.clone(), roadblock, fib, beacon, hp: 180, hull: 100, burn: 0, wreck: false, crashLock: 0, spin: 0, vel: new THREE.Vector3(), yaw: 0,
       yawRate: 0, speed: 0, wreckAge: 0,
       width: root.userData.width || 2.2, length: root.userData.length || 4.7, steer: Math.random() > .5 ? 1 : -1, blocked: 0, age: 0 };
-    root.rotation.y = roadblock ? Math.PI / 2 : random(0, Math.PI * 2);
+    root.rotation.y = Number.isFinite(spawnYaw) ? spawnYaw : roadblock ? Math.PI / 2 : random(0, Math.PI * 2);
     car.yaw = root.rotation.y;
     if (!openCar(car.pos.x,car.pos.z,car.yaw,car)) {
-      const safe = safePoint(car.pos.x,car.pos.z,1,12,Math.hypot(car.width/2,car.length/2));
-      if (!safe) { dispose(root); return; }
-      car.pos.copy(safe);
+      dispose(root); return;
     }
+    car.routeName = nearestRoad(pos.x,pos.z,pos.y)?.segment.route || '';
+    car.path = []; car.pathIndex = 0; car.pathClock = 0;
     cars.push(car);
     for (let i = 0; i < (fib ? 2 : 1); i++) {
-      if (units.filter(u => u.kind === 'cop').length >= 12) break;
-      const p = safePoint(pos.x, pos.z, 2, 6); if (p) { const officer = person('cop', p); officer.fib = fib; officer.hp = fib ? 120 : 90; }
+      if (units.filter(u => u.kind === 'cop').length >= POLICE_OFFICER_LIMIT) break;
+      const p = safePoint(pos.x, pos.z, 2, 6,.55,pos.y); if (p) { const officer = person('cop', p); officer.fib = fib; officer.hp = fib ? 120 : 90; }
     }
     return car;
   }
@@ -639,19 +652,73 @@ export function makeAction(scene, world, g) {
   }
   function removeHeli() { if (heli) { scene.remove(heli.target); dispose(heli.root); heli = null; } }
   function spawnPursuit() {
-    if (stars <= 0) return;
-    const copCount = units.filter(u => u.kind === 'cop').length;
-    const desired = [0, 2, 4, 6, 8, 10][stars];
-    if (copCount >= desired && cars.length >= Math.min(stars, 5)) return;
-    const p = safePoint(g.pos.x, g.pos.z, 35, 65, 1.5);
-    if (p) {
-      if (cars.length < Math.min(stars, 5)) {
-        const roadblock = stars >= 2 && (!cars.some(c => c.roadblock) || Math.random() < .3);
-        const fib = stars >= 3 && (!cars.some(c => c.fib) || Math.random() < .6);
-        policeCar(p, roadblock, fib);
+    if (stars <= 0 || cars.length >= POLICE_CAR_LIMIT) return;
+    const anchor = SHOP_SITES.find(s=>s.id===g.shopInterior)?.exterior || g.pos;
+    const candidates = [];
+    for (const road of localRoads(anchor.x,anchor.z,120)) {
+      const dx=road.bx-road.ax,dz=road.bz-road.az,length=Math.hypot(dx,dz);
+      if (!(length>1) || (road.width||0)<7 || /pier|foot|runway/.test(road.kind||'')) continue;
+      const projection=THREE.MathUtils.clamp(((anchor.x-road.ax)*dx+(anchor.z-road.az)*dz)/(length*length),0,1);
+      for (const offset of [-80,-60,-40,40,60,80]) {
+        const t=THREE.MathUtils.clamp(projection+offset/length,.04,.96);
+        const x=road.ax+dx*t,z=road.az+dz*t,y=road.ay+(road.by-road.ay)*t;
+        const distance=Math.hypot(x-anchor.x,z-anchor.z);
+        if (distance<35 || distance>95 || Math.abs(y-anchor.y)>4) continue;
+        const direction=((anchor.x-x)*dx+(anchor.z-z)*dz)>=0?1:-1;
+        const lane=Math.min(3.6,road.width*.22);
+        const pos=new THREE.Vector3(x-dz/length*lane*direction,y,z+dx/length*lane*direction);
+        candidates.push({pos,yaw:Math.atan2(-dx*direction,-dz*direction),road,distance});
       }
-      else if (copCount < desired) person('cop', p);
     }
+    candidates.sort((a,b)=>a.distance-b.distance);
+    const ambient=g.nearbyCars?.() || [];
+    for (const candidate of candidates) {
+      if (cars.length>=POLICE_CAR_LIMIT) break;
+      const {pos,yaw,road}=candidate;
+      if ([...cars,...ambient,g.vehicle].filter(Boolean).some(c=>c.pos && Math.abs(c.pos.y-pos.y)<3 && dist(c.pos,pos)<9)) continue;
+      const probe={pos,width:2.208,length:4.725};
+      if (!openCar(pos.x,pos.z,yaw,probe) || !pavement(pos.x,pos.z,pos.y,probe.width/2+.15)) continue;
+      const car=policeCar(pos,false,stars>=3 && !cars.some(c=>c.fib),yaw);
+      if (car) {
+        car.routeName=road.route; car.target.copy(anchor);
+        g.event?.('policeSpawn',{id:car.id,x:pos.x,y:pos.y,z:pos.z,yaw,route:road.route});
+      }
+    }
+  }
+  function pavement(x,z,y,margin=1.25) {
+    const road=nearestRoad(x,z,y);
+    return !!road && Math.abs(road.y-y)<2 && road.distance<=road.segment.width/2-margin;
+  }
+  function chaseMove(car,dt) {
+    car.pathClock-=dt;
+    if (car.pathClock<=0) {
+      car.path=routeBetween(car.pos,car.target); car.pathIndex=0; car.pathClock=1.25;
+      while (car.pathIndex<car.path.length-1 && dist(car.pos,car.path[car.pathIndex])<4) car.pathIndex++;
+    }
+    while (car.pathIndex<car.path.length-1 && dist(car.pos,car.path[car.pathIndex])<2.5) car.pathIndex++;
+    // Legacy pursuit saves may start off the asphalt. Return only through a
+    // clear, dry, same-height corridor; do not teleport or consume another slot.
+    const road=nearestRoad(car.pos.x,car.pos.z,car.pos.y);
+    const returning=!pavement(car.pos.x,car.pos.z,car.pos.y,car.width/2+.15);
+    const goal=returning && road && road.distance<35 && Math.abs(road.y-car.pos.y)<2 ? road : car.path[car.pathIndex];
+    if (!goal || dist(car.pos,goal)<(returning?.2:3)) return false;
+    const stoppingDistance=g.vehicle?12:7;
+    const approach=returning?Infinity:Math.max(0,dist(car.pos,car.target)-stoppingDistance);
+    if(approach<.05)return false;
+    const dx=goal.x-car.pos.x,dz=goal.z-car.pos.z,distance=Math.hypot(dx,dz);
+    const yaw=Math.atan2(-dx,-dz),speed=car.routeName==='ring'?38+stars*5:18+stars*2;
+    const travel=Math.min(speed*dt,distance,approach),steps=Math.max(1,Math.ceil(travel/.4));
+    let moving=false;
+    for (let i=0;i<steps;i++) {
+      const x=car.pos.x+dx/distance*travel/steps,z=car.pos.z+dz/distance*travel/steps;
+      const y=surface(x,z,car.pos.y);
+      if(cars.some(other=>other!==car&&Math.abs(other.pos.y-y)<3&&Math.hypot(other.pos.x-x,other.pos.z-z)<6))break;
+      const next=returning ? nearestRoad(x,z,y) : null;
+      const returningSafely=returning && next && Math.abs(next.y-y)<2 && next.distance<road.distance && dist(car.pos,goal)<35;
+      if (Math.abs(y-car.pos.y)>1.1 || (!pavement(x,z,y,car.width/2+.15) && !returningSafely) || !openCar(x,z,yaw,car)) break;
+      car.pos.set(x,y,z); car.root.rotation.y=yaw; moving=true;
+    }
+    return moving;
   }
   function clearPursuit() {
     for (let i = units.length - 1; i >= 0; i--) if (units[i].kind === 'cop') { dispose(units[i].root); units.splice(i, 1); }
@@ -685,6 +752,7 @@ export function makeAction(scene, world, g) {
   function collectBag() {
     if (mission !== 'bag' || g.vehicle || dist(g.pos, bagPlace) > 3) return false;
     mission = 'escape'; stars = 5; heat = 40; hidden = 0; seen = true; spawnCooldown = .2;
+    escapePeak = 5;
     syncBag(); dirty(); sound('cash'); sound('alert'); notify('取得虛構戰利品！甩開五星通緝，安全後獲得 $500,000。'); return true;
   }
   function startHeist() {
@@ -713,7 +781,7 @@ export function makeAction(scene, world, g) {
       case 'guards': return `擊倒銀行保全（剩餘 ${units.filter(u => u.kind === 'guard').length} 名）`;
       case 'vault': return `金庫同步 ${hacks}/4：目前 ${symbols[Math.floor(clock / .95) % 4]}，等待 ${symbols[hackSequence[Math.min(hacks, 3)]]} 時按 F`;
       case 'bag': return '前往綠色光環，按 F 拾取戰利品';
-      case 'escape': return '甩開五星通緝：避開視線，每藏匿 15 秒減一星';
+      case 'escape': return '甩開五星通緝：連續避開警察視線 15 秒即可解除';
       case 'done': return '銀行挑戰完成：$500,000 已入帳';
       default: return '徒步前往 H 銀行標記，開始銀行挑戰';
     }
@@ -722,13 +790,15 @@ export function makeAction(scene, world, g) {
     return { terrainVersion:13, stars, hidden, seen, mission, goal: goal(), guardLeft: units.filter(u => u.kind === 'guard').length,
       hacks, hackSymbol: symbols[Math.floor(clock / .95) % 4], hackTarget: symbols[hackSequence[Math.min(hacks, 3)]],
       hackTime: .95 - clock % .95, hackTotal: 4, heat, paid, clock,
+      wantedRevision:1, escapePeak, escapeCount, lastEscapeReward, policeCarLimit:POLICE_CAR_LIMIT,
       shopRobberies:Object.fromEntries(Object.entries(shopRobberies).map(([id,entry])=>[id,{...entry}])),
       guards: units.filter(u => u.kind === 'guard').map(u => ({ x: u.pos.x, y:u.pos.y, z: u.pos.z, hp: u.hp })),
       pickups: cash.map(c => ({ x: c.pos.x, y:surface(c.pos.x,c.pos.z,c.pos.y), z: c.pos.z, amount: c.amount, life: c.life, id: c.id })),
       wanted: units.filter(u => u.kind === 'cop').map(u => ({ x: u.pos.x, y:u.pos.y, z: u.pos.z, hp: u.hp, fib: !!u.fib })),
-      policeCars: cars.map(c => ({ id: c.id, x: c.pos.x, y: c.pos.y, z: c.pos.z, roadblock: c.roadblock, fib: c.fib,
+      policeCars: cars.map(c => ({ id: c.id, x: c.pos.x, y: c.pos.y, z: c.pos.z, target:c.target.toArray(), roadblock: c.roadblock, fib: c.fib,
         yaw: c.yaw, vel: c.vel.toArray(), hull: c.hull, hp: c.hp, burn: c.burn, burnBlame: !!c.burnBlame, wreck: c.wreck,
         crashLock: c.crashLock, yawRate: c.yawRate, spin: c.spin, age: c.age, wreckAge: c.wreckAge })),
+      policeAir:heli ? {pos:heli.root.position.toArray(),target:heli.target.position.toArray(),age:heli.age} : null,
     };
   }
   function radar() {
@@ -748,6 +818,9 @@ export function makeAction(scene, world, g) {
     heat = THREE.MathUtils.clamp(Number(data.heat) || [0, 1, 6, 13, 24, 38][stars], 0, 55);
     seen = !!data.seen && stars > 0; hacks = THREE.MathUtils.clamp(Math.floor(Number(data.hacks) || 0), 0, 4);
     clock = Math.max(0, Number(data.clock) || 0); paid = mission === 'done' || !!data.paid;
+    const bounded = (value,max) => Number.isFinite(value) ? THREE.MathUtils.clamp(Math.floor(value),0,max) : 0;
+    escapePeak = stars ? Math.max(stars,bounded(data.escapePeak,5)) : 0;
+    escapeCount = bounded(data.escapeCount,1000000); lastEscapeReward = bounded(data.lastEscapeReward,2500); impactCrimeAt = -Infinity;
     if (paid && mission === 'escape') mission = 'done';
     for (const id of Object.keys(shopRobberies)) delete shopRobberies[id];
     for (const {id} of SHOP_SITES) {
@@ -765,10 +838,10 @@ export function makeAction(scene, world, g) {
     }
     // Rebuild finite saved cars, including destroyed bodies. Legacy saves receive
     // sensible defaults; reconstructing a car never duplicates its saved squad.
-    for (const item of (Array.isArray(data.policeCars) ? data.policeCars : []).slice(0, 6)) {
+    for (const item of (Array.isArray(data.policeCars) ? data.policeCars : []).slice(0, POLICE_CAR_LIMIT)) {
         if (!stars && !item.wreck) continue;
         if (!Number.isFinite(item.x) || !Number.isFinite(item.z) || !open(item.x, item.z, 1.3, item.y)) continue;
-        const before = units.length; const car = policeCar(flat(item.x, item.z, item.y), !!item.roadblock, !!item.fib);
+        const before = units.length; const car = policeCar(flat(item.x, item.z, item.y), false, !!item.fib, item.yaw);
         for (let i = units.length - 1; i >= before; i--) { dispose(units[i].root); units.splice(i, 1); }
         if (!car) continue;
         if (typeof item.id === 'string' && /^pursuit-\d+$/.test(item.id) && !cars.some(c => c !== car && c.id === item.id)) {
@@ -776,6 +849,9 @@ export function makeAction(scene, world, g) {
         }
         const number = (v, fallback, lo, hi) => THREE.MathUtils.clamp(Number.isFinite(v) ? v : fallback,lo,hi);
         car.pos.y = number(item.y,surface(item.x,item.z),-1000,4000); car.yaw = number(item.yaw,car.yaw,-100,100); car.root.rotation.y = car.yaw;
+        const target=item.target;
+        if (Array.isArray(target) && target.length===3 && target.every(Number.isFinite) && Math.abs(target[0])<=bounds && Math.abs(target[2])<=bounds && target[1]>=-1000 && target[1]<=4000) car.target.fromArray(target);
+        else if (!seen) car.target.copy(car.pos);
         if (Array.isArray(item.vel) && item.vel.length === 3 && item.vel.every(Number.isFinite)) car.vel.fromArray(item.vel).clampLength(0,100);
         car.hull = number(item.hull,100,0,100); car.hp = number(item.hp,car.hull * 1.8,0,180);
         car.wreck = !!item.wreck; car.burnBlame = !!item.burnBlame; if (car.wreck) { car.hull = 0; car.hp = 0; }
@@ -784,16 +860,22 @@ export function makeAction(scene, world, g) {
         car.age = number(item.age,0,0,1000); car.wreckAge = number(item.wreckAge,0,0,1000);
     }
     if (stars > 0) {
-      for (const item of (Array.isArray(data.wanted) ? data.wanted : []).slice(0, 12)) {
+      for (const item of (Array.isArray(data.wanted) ? data.wanted : []).slice(0, POLICE_OFFICER_LIMIT)) {
         if (!Number.isFinite(item.x) || !Number.isFinite(item.z) || !open(item.x, item.z, .55, item.y)) continue;
         const cop = person('cop', flat(item.x, item.z, item.y)); cop.hp = Math.max(1, Math.min(120, Number(item.hp) || 90)); cop.fib = !!item.fib;
       }
-      if (stars >= 4) makeHeli();
+      const air=data.policeAir;
+      const validAirPoint=p=>Array.isArray(p)&&p.length===3&&p.every(Number.isFinite)&&Math.abs(p[0])<=bounds&&Math.abs(p[2])<=bounds&&p[1]>=-1000&&p[1]<=4000;
+      if (stars>=4 && validAirPoint(air?.pos) && validAirPoint(air?.target)) {
+        makeHeli(); heli.root.position.fromArray(air.pos); heli.target.position.fromArray(air.target);
+        heli.age=Math.max(!seen&&hidden>0?3:0,Number.isFinite(air.age)?air.age:0);
+      } else if (stars>=4 && (seen || hidden<.1)) makeHeli();
     }
     syncBag(); fireCooldown = 0; hackCooldown = .4; spawnCooldown = 3; savePending = false;
   }
   function resetOnDown() {
     stars = 0; heat = 0; hidden = 0; seen = false; clearPursuit(); clearGuards();
+    escapePeak = 0;
     if (mission !== 'done') { mission = 'ready'; hacks = 0; paid = false; }
     syncBag(); fireCooldown = 0; spawnCooldown = 3; dirty();
   }
@@ -832,8 +914,8 @@ export function makeAction(scene, world, g) {
       if (!units.includes(unit)) continue;
       unit.impactLock = Math.max(0,unit.impactLock-dt); unit.stagger = Math.max(0,unit.stagger-dt);
       const distance = dist(unit.pos, g.pos), eye = unit.pos.clone().add(new THREE.Vector3(0, 1.4, 0));
-      const canSee = distance < (unit.kind === 'guard' ? 35 : 52 + stars * 3) && lineOfSight(eye, playerEye);
-      if (canSee) { if (stars > 0) seen = true; unit.target.copy(g.pos); unit.lost = 0; }
+      const canSee = !g.shopInterior && distance < (unit.kind === 'guard' ? 35 : 52 + stars * 3) && lineOfSight(eye, playerEye);
+      if (canSee) { if (stars > 0 && unit.kind==='cop') seen = true; unit.target.copy(g.pos); unit.lost = 0; }
       else { unit.lost += dt; if (dist(unit.pos, unit.target) < 2 && unit.lost > 2) { const p = safePoint(unit.pos.x, unit.pos.z, 3, 12); if (p) unit.target.copy(p); } }
       const chasing = unit.kind === 'guard' ? mission === 'guards' : stars > 0;
       const moving = unit.stagger <= 0 && chasing && distance > (canSee ? 8 : 1) && steerMove(unit, unit.target, unit.kind === 'guard' ? 2.6 : unit.fib ? 4.4 : 3.8, dt);
@@ -858,7 +940,7 @@ export function makeAction(scene, world, g) {
       car.hp = THREE.MathUtils.clamp(car.hull,0,100)*1.8;
       car.beacon.material.color.set(Math.sin(clock * 12) > 0 ? 0xff4d77 : 0x4d99ff);
       const distance = dist(car.pos, g.pos);
-      const canSee = !car.wreck && stars > 0 && distance < 48 && lineOfSight(car.pos.clone().add(new THREE.Vector3(0, 1.5, 0)), playerEye);
+      const canSee = !g.shopInterior && !car.wreck && stars > 0 && distance < (car.routeName==='ring'?140:65) && lineOfSight(car.pos.clone().add(new THREE.Vector3(0, 1.5, 0)), playerEye);
       if (canSee) { seen = true; car.target.copy(g.pos); }
       const previous = car.pos.clone(); car.prevYaw = car.yaw;
       // Solver impulses survive intact until their lock expires. Roadblocks are
@@ -881,7 +963,7 @@ export function makeAction(scene, world, g) {
         }
         car.vel.x *= Math.exp(-1.1*dt); car.vel.z *= Math.exp(-1.1*dt);
       } else {
-        const moving = dist(car.pos,car.target)>18 && stars>0 && steerMove(car,car.target,8+stars*.5,dt,1.35);
+        const moving = stars>0 && chaseMove(car,dt);
         car.vel.copy(car.pos).sub(previous).multiplyScalar(1/dt);
         if (moving) car.yaw = car.root.rotation.y;
       }
@@ -890,7 +972,7 @@ export function makeAction(scene, world, g) {
       car.speed = -Math.sin(car.yaw)*car.vel.x - Math.cos(car.yaw)*car.vel.z;
       car.root.userData.animate?.(clock,car.speed);
       // The common traffic solver sweeps people and ticks the fuse once per step.
-      if (distance > 125 || (car.age > 90 && distance > 45)) {
+      if (distance > (car.routeName==='ring'?650:250) || (car.age > 90 && distance > 45)) {
         const index = cars.indexOf(car); if (index !== -1) { dispose(car.root); cars.splice(index,1); }
       }
     }
@@ -899,7 +981,8 @@ export function makeAction(scene, world, g) {
       body.glow.position.set(body.root.position.x,surface(body.root.position.x,body.root.position.z,body.root.position.y) + .045,body.root.position.z);
       if (body.age > 45) { retireBody(body); ragdolls.splice(i,1); }
     }
-    if (stars >= 4) makeHeli(); else removeHeli();
+    // FIB cars share the two-body budget; existing high-star air gameplay remains.
+    if (stars >= 4) { if (seen || hidden<.1) makeHeli(); } else removeHeli();
     if (heli) {
       heli.age += dt; heli.rotor.rotation.y += dt * 32;
       // Searchlight visits the last reported neighborhood, not an omniscient player lock.
@@ -912,17 +995,13 @@ export function makeAction(scene, world, g) {
       const helicopterEye = heli.root.position.clone();
       // Narrow moving searchlight and buildings permit fair hiding, even at five stars.
       const spot = flat(center.x + Math.sin(clock * .65) * 9, center.z + Math.cos(clock * .49) * 9);
-      if (dist(g.pos, spot) < 9 && lineOfSight(helicopterEye, playerEye)) seen = true;
+      if (!g.shopInterior && dist(g.pos, spot) < 9 && lineOfSight(helicopterEye, playerEye)) seen = true;
       heli.target.position.y = surface(center.x,center.z);
     }
     if (stars > 0) {
       hidden = seen ? 0 : hidden + dt;
-      if (hidden >= 15) {
-        stars--; hidden = 0; heat = [0, 1, 6, 13, 24, 38][stars]; dirty();
-        notify(stars ? `成功躲避視線：通緝降至 ${stars} 星。` : '已擺脫通緝。');
-        if (!stars) clearPursuit();
-      }
-      if (spawnCooldown <= 0) {
+      if (!g.deferWantedSettlement) settleWanted();
+      if (stars>0 && spawnCooldown <= 0) {
         // Do not spawn a fresh pursuer during a successful concealment streak.
         if (seen || hidden < 4) spawnPursuit();
         spawnCooldown = Math.max(5, 12 - stars);
@@ -946,11 +1025,32 @@ export function makeAction(scene, world, g) {
       if (mission === 'ready' && dist(g.pos, bank) < 4.5) startHeist();
       if (mission === 'bag' && dist(g.pos, bagPlace) < 2) collectBag();
     }
+    if (!g.deferWantedSettlement) payBankEscape();
+  }
+  function settleWanted() {
+    if (!stars || seen || hidden+1e-8<ESCAPE_SECONDS || g.hp<=0) return;
+    const peak=Math.max(stars,escapePeak),reward=mission==='escape'?0:escapeCash(peak);
+    stars=0;heat=0;hidden=0;seen=false;escapePeak=0;
+    escapeCount=Math.min(1000000,escapeCount+1);lastEscapeReward=reward;
+    clearPursuit();dirty();
+    if(reward){g.addCash?.(reward);sound('cash');}
+    g.event?.('wantedEscape',{peakStars:peak,reward,count:escapeCount});
+    notify(reward?`已擺脫通緝！脫逃獎勵 $${reward.toLocaleString('en-US')}。`:'已擺脫通緝。');
+  }
+  function payBankEscape() {
     if (mission === 'escape' && stars === 0 && g.hp > 0 && !paid) {
       // Set all flags before external callbacks: state()/save() cannot re-enter payout.
       paid = true; mission = 'done'; dirty(); g.addCash?.(500000); sound('cash');
       notify('銀行挑戰成功！$500,000 已入帳。');
     }
+  }
+  function finishFrame() {
+    // Main calls this after the unchanged traffic/debris solvers, so a crime or
+    // death in the same fixed step cancels an otherwise-ready escape reward.
+    settleWanted();payBankEscape();flushSave();
+  }
+  function flushSave() {
+    if(savePending&&!saving){savePending=false;saving=true;try{g.save?.();}finally{saving=false;}}
   }
   function update(dt, simDt, t) {
     const visualDt = THREE.MathUtils.clamp(Number(dt) || 0, 0, .25);
@@ -961,17 +1061,14 @@ export function makeAction(scene, world, g) {
       if (e.life <= 0) { dispose(e.root); effects.splice(i, 1); }
     }
     // Deferred persistence avoids callback recursion from fire/interact/restore.
-    if (savePending && !saving) {
-      savePending = false; saving = true;
-      try { g.save?.(); } finally { saving = false; }
-    }
+    if(!g.deferWantedSettlement)flushSave();
   }
   function diagnostics() {
-    return { stars,mission,shopRobberies:state().shopRobberies,population: populationInfo(), people: [...people,...units].filter(e=>!e.dead).map(e=>({id:e.id,kind:e.kind,x:e.pos.x,y:e.pos.y,z:e.pos.z,hp:e.hp,capsule:{...e.capsule}})),
+    return { stars,hidden,seen,escapePeak,escapeCount,lastEscapeReward,policeCarLimit:POLICE_CAR_LIMIT,mission,shopRobberies:state().shopRobberies,population: populationInfo(), people: [...people,...units].filter(e=>!e.dead).map(e=>({id:e.id,kind:e.kind,x:e.pos.x,y:e.pos.y,z:e.pos.z,hp:e.hp,capsule:{...e.capsule}})),
       ragdolls: ragdolls.map(b=>({id:b.id,kind:b.kind,x:b.root.position.x,y:b.root.position.y,z:b.root.position.z,sleeping:b.sleeping,age:b.age,
         joints:b.nodes.map(n=>({x:n.p.x,y:n.p.y,z:n.p.z})),constraints:b.constraints.length})),
       cash: cash.map(c=>({id:c.id,amount:c.amount,x:c.pos.x,y:c.pos.y,z:c.pos.z,available:c.root.visible})),
-      cars: cars.map(c=>({id:c.id,type:c.type,x:c.pos.x,y:c.pos.y,z:c.pos.z,vel:c.vel.toArray(),hull:c.hull,wreck:c.wreck,crashLock:c.crashLock})), effects:effects.length };
+      cars: cars.map(c=>({id:c.id,type:c.type,route:c.routeName,yaw:c.yaw,speed:c.speed,x:c.pos.x,y:c.pos.y,z:c.pos.z,vel:c.vel.toArray(),hull:c.hull,wreck:c.wreck,crashLock:c.crashLock})), effects:effects.length };
   }
-  return { update, fire, interact, radar, state, restore, resetOnDown, robRegister, shopRobberyInfo, vehicleSweep, blastAt, collisionCars:()=>cars, diagnostics, populationInfo, populateAt };
+  return { update, finishFrame, fire, interact, radar, state, restore, resetOnDown, robRegister, shopRobberyInfo, reportImpact, vehicleSweep, blastAt, collisionCars:()=>cars, diagnostics, populationInfo, populateAt };
 }

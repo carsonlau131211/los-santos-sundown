@@ -458,9 +458,14 @@ def person(c):
         require(c.report['landedCash'] or c.report['landedCollection'], 'Cash did not become collectible')
         c.snapshot('after', landed)
         post_save = c.saved()
-        require(1 <= post_save['action']['stars'] <= 2, 'Civilian impact must produce 1–2 wanted stars')
+        immediate_stars = hit['action']['stars']
+        severity = min(5,1+int((data['speed']-12)//12)) if data['speed'] >= 12 else 1
+        require(severity <= immediate_stars <= 5, 'Player impact must immediately produce the bounded 1–5 wanted severity')
+        require(0 <= post_save['action']['stars'] <= 5, 'Saved wanted state must remain bounded after landing')
+        if post_save['action']['stars'] == 0:
+            require(events(landed,'wantedEscape',seq), 'Zero stars after landing must have a genuine 15s escape event')
         c.report.update(impact=e, target=npc, retries=failures, cashEvidence=cash,
-                        collectedEvidence=collected, wantedStars=post_save['action']['stars'],
+                        collectedEvidence=collected, wantedStars=immediate_stars, savedWantedStars=post_save['action']['stars'],
                         movement=distance(hit['position'], start))
         return
     raise AssertionError('Bounded NPC retries exhausted: ' + '; '.join(failures))
