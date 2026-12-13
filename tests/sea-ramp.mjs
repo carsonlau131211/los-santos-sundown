@@ -21,7 +21,8 @@ const B=await import(`data:text/javascript;base64,${Buffer.from(baselineSource).
 
 test('One direct mainland ramp replaces the old plateau; all unrelated roads and IDs stay exact',()=>{
   const cityLeadIn=r=>r.route==='beach-bay-bridge'&&r.ax===0&&r.bx===0&&Math.min(r.az,r.bz)>=0&&Math.max(r.az,r.bz)<=700;
-  const unchanged=r=>!cityLeadIn(r)&&r.route!=='sea-bridge-mainland-approach';
+  const retired=['desert-arterial','east-local','east-flyover','east-interchange'];
+  const unchanged=r=>!retired.includes(r.route)&&!cityLeadIn(r)&&r.route!=='sea-bridge-mainland-approach';
   assert.deepEqual(A.ROADS.filter(unchanged).map(signature),B.ROADS.filter(unchanged).map(signature));
   assert.deepEqual(A.SEA_BRIDGE_ENDPOINTS,B.SEA_BRIDGE_ENDPOINTS);
   near(A.ROADS.filter(r=>r.route===A.SEA_BRIDGE_ROUTE).reduce((sum,r)=>sum+Math.hypot(r.dx,r.dz),0),12000);
@@ -93,7 +94,9 @@ test('Actual public-road lead-in, city and island remain connected through the s
     }
   }
   assert.ok(A.routeBetween({x:0,z:0},A.POIS.find(p=>p.id==='island-lighthouse')).length>20);
-  near(A.surfaceAt(1500,-800,18),18);near(A.surfaceAt(1500,-800,38),38);
+  near(A.surfaceAt(-1000,1000,24),24);
+  near(A.surfaceAt(-1000,1000,A.groundAt(-1000,1000)),A.groundAt(-1000,1000));
+  near(A.surfaceAt(1500,-800,18),A.groundAt(1500,-800));near(A.surfaceAt(1500,-800,38),A.groundAt(1500,-800));
   near(A.groundAt(2400,-4950),1200);
 });
 

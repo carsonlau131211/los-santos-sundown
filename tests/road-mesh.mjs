@@ -34,8 +34,9 @@ function verifyRoad(r,phase,ts=[.03,.5,.97],sides=[-.98,-.8,0,.8,.98]){
 }
 
 test('actual proxy and near-detail terrain triangles clear reproducible road cross-sections',()=>{
- for(const route of ['hills-arterial','chiliad-ascent','desert-arterial','east-interstate','north-interstate','redwood-interstate']){
+ for(const route of ['hills-arterial','chiliad-ascent','base-arterial','east-interstate','north-interstate','redwood-interstate']){
   const all=ROADS.filter(r=>r.route===route),selected=[];
+  assert.ok(all.length>0,`required surviving road ${route}`);
   for(let i=0;i<all.length;i+=Math.max(1,Math.floor(all.length/8)))if(Math.hypot((all[i].ax+all[i].bx)/2,(all[i].az+all[i].bz)/2)>800)selected.push(all[i]);
   for(const r of selected){const x=(r.ax+r.bx)/2,z=(r.az+r.bz)/2;
    world.ensureAt(24900,24900);world.ensureAt(x,z);verifyRoad(r,'proxy');
@@ -66,9 +67,12 @@ test('continuous ribbons own exact tile seams and mitered steep ascent joints',(
 });
 
 test('bridges tunnels and unequal-level crossing retain distinct rendered surfaces',()=>{
- world.ensureAt(1500,-800);const roads=meshes(o=>o.userData.roadSurface),cross=hits(1500,-800,40,roads);
- assert.ok(cross.some(h=>Math.abs(h.point.y-18)<.01),'lower road is rendered');
- assert.ok(cross.some(h=>Math.abs(h.point.y-38)<.01),'flyover is rendered');
+ world.ensureAt(-1000,1000);const roads=meshes(o=>o.userData.roadSurface),cross=hits(-1000,1000,24,roads);
+ assert.ok(cross.some(h=>Math.abs(h.point.y-24)<.01),'retained bay bridge deck is rendered');
+ const terrain=hits(-1000,1000,24,meshes(o=>o.name==='Local / Terrain'))[0];
+ assert.ok(terrain&&terrain.point.y<23,'lower terrain stays distinct from the retained bridge');
+ world.ensureAt(1500,-800);
+ assert.equal(hits(1500,-800,40,meshes(o=>o.userData.roadSurface)).length,0,'retired demo has no remaining asphalt mesh');
  for(const route of ['ring','pier-access']){
   const r=ROADS.find(r=>r.route===route&&r.kind===(route==='ring'?'tunnel':'pier'));
   const x=(r.ax+r.bx)/2,z=(r.az+r.bz)/2,y=(r.ay+r.by)/2;world.ensureAt(x,z);

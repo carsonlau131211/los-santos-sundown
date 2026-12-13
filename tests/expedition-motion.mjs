@@ -6,6 +6,7 @@ import {makeVehicle} from '../src/models.js';
 import {makeTrafficPhysics} from '../src/traffic-physics.js';
 import {makeWorld} from '../src/world.js';
 import {ROADS, POIS, groundAt, surfaceAt, isWater, RING_SPEED, HALF_BOUND, SUMMIT_HEIGHT} from '../src/atlas.js';
+import {COVE,coveSurfaceAt} from '../src/cove-ramp.js';
 
 function harness(extra={}) {
   const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(64,1,.12,5000);
@@ -93,11 +94,11 @@ test('Marked pier arrival can board a docked boat with F and return to the suppo
 });
 
 test('Underpasses and overpasses retain separate elevations through motion plus OBB CCD solver',()=>{
-  const h=harness();
-  assert.ok(h.motion.taxiTo({x:1500,y:18,z:-800}));h.ticks(30,{},true);assert.ok(Math.abs(h.g.pos.y-18)<.2);
-  const v=h.board('sport',[1500,38,-800]);h.ticks(30,{},true);assert.ok(Math.abs(v.pos.y-38)<.2);
-  h.motion.interact();assert.ok(h.g.pos.y>37);
-  const under=h.board('sport',[1500,18,-800]);h.ticks(30,{},true);assert.ok(Math.abs(under.pos.y-18)<.2);
+  const h=harness({surfaceAt:(x,z,y)=>coveSurfaceAt(x,z,y,surfaceAt(x,z,y))});
+  assert.ok(h.motion.taxiTo({x:0,y:.18,z:202}));h.ticks(30,{},true);assert.ok(Math.abs(h.g.pos.y-.18)<.2);
+  const v=h.board('sport',[0,COVE.deckY,202]);h.ticks(30,{},true);assert.ok(Math.abs(v.pos.y-COVE.deckY)<.2);
+  h.motion.interact();assert.ok(h.g.pos.y>COVE.deckY-.5);
+  const under=h.board('sport',[0,.18,202]);h.ticks(30,{},true);assert.ok(Math.abs(under.pos.y-.18)<.2);
 });
 
 test('Summit walking, jumping and automatic parachute use mountain height, not the legacy street floor',()=>{
@@ -234,17 +235,17 @@ test('All three heroes and full vehicle XYZ/home/flight states round-trip beyond
 test('Actual 1.2 ground summit saves migrate, but airborne, boat, road and tunnel XYZ remain untouched',()=>{
   const h=harness(),saved=h.motion.state();delete saved.terrainVersion;
   Object.assign(saved.heroes[0],{pos:[2400,800,-4950],vehicle:null,vel:[0,0,0],falling:0,parachute:false});
-  Object.assign(saved.heroes[1],{pos:[1500,18,-800],vehicle:null,vel:[0,0,0],falling:0,parachute:false});
+  Object.assign(saved.heroes[1],{pos:[0,.18,202],vehicle:null,vel:[0,0,0],falling:0,parachute:false});
   Object.assign(saved.heroes[2],{pos:[2400,850,-4950],vehicle:null,vel:[0,-10,4],falling:1,parachute:true});
   const car=saved.vehicles.find(v=>v.type==='sport'),plane=saved.vehicles.find(v=>v.type==='airliner'),boat=saved.vehicles.find(v=>v.type==='boat');
   Object.assign(car,{pos:[2400,800,-4950],vel:[0,0,0],ai:false});
   Object.assign(plane,{pos:[2400,900,-4950],vel:[0,-4,-100],speed:100,ai:false});
   Object.assign(boat,{pos:[-21000,-.18,16000],vel:[0,0,0],ai:false});
-  const overpass=saved.vehicles.find(v=>v.type==='taxi');Object.assign(overpass,{pos:[1500,38,-800],vel:[0,0,0],ai:false});
+  const overpass=saved.vehicles.find(v=>v.type==='taxi');Object.assign(overpass,{pos:[0,COVE.deckY,202],vel:[0,0,0],ai:false});
   assert.ok(h.motion.restore(JSON.parse(JSON.stringify(saved)),'1.2.0'));
   const restored=h.motion.state();
   assert.equal(restored.heroes[0].pos[1],1200);
-  assert.deepEqual(restored.heroes[1].pos,[1500,18,-800]);
+  assert.deepEqual(restored.heroes[1].pos,[0,.18,202]);
   assert.deepEqual(restored.heroes[2].pos,[2400,850,-4950]);
   assert.equal(restored.heroes[2].parachute,true);assert.deepEqual(restored.heroes[2].vel,[0,-10,4]);
   assert.equal(restored.vehicles.find(v=>v.id===car.id).pos[1],1200);

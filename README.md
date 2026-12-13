@@ -6,11 +6,17 @@
 
 `index.html` 就是整款遊戲。Three.js、向量封面、人物肖像、字體、音效合成器和場景程式都嵌在檔內；沒有 CDN、遠端素材或後端帳號。下載後可直接在支援 **WebGL 2** 的桌面瀏覽器開啟。手機建議使用系統瀏覽器橫向遊玩。若 App 預覽不執行 JavaScript，請使用線上版。
 
+**1.3.6 道路移除：** 已移除從市區斜向東北的道路，以及附帶的示範高架、下層支路和連接匝道。銀行前的斜向瀝青不再覆蓋建築。出生地後方原有的 COVE 橋和已修好的單一匝道保留；沙漠仍可經好麥塢山路與外環抵達。剛好停在被移除路面上的舊存檔角色和汽車，讀檔時會在原本 X/Z 位置回到現存地形；飛行與降落傘狀態不會被強制落地，存檔鍵仍是 `ls-sundown:v1`。
+
+實際 Chromium 對照：桌面地圖[移除前](tests/evidence/1.3.6/map-before.png)／[移除後](tests/evidence/1.3.6/map-after.png)，銀行街景[移除前](tests/evidence/1.3.6/street-before.png)／[移除後](tests/evidence/1.3.6/street-after.png)，手機觸控地圖[移除前](tests/evidence/1.3.6/mobile-map-before.png)／[移除後](tests/evidence/1.3.6/mobile-map-after.png)。完整回歸 **170／170** 通過、無跳過；商店室內 **180 項** 與既有五個碰撞／畫質案例通過。v1.0、v1.1 真實舊存檔、出生街實際行車和完全離線地圖導航也通過。[1.3.6 驗證紀錄](tests/evidence/1.3.6/checks.json)保存同一受測 HTML 的雜湊與測試條件。
+
 **1.3.5 商店室內：** 徒步走到 LARK 麵包店或 COVE MART 便利店門口，按 **F** 進入。室內使用第一人稱鏡頭，以 WASD 走動；靠近收銀臺按 **F** 可取得 $2,000–$5,000，並觸發兩星通緝。原本已有更高星數時不會降星。每間收銀機各有 10 分鐘遊戲時間的補款冷卻，重讀存檔或換主角都不會清除。回到 EXIT 門口按 **F** 返回街頭；便利店左側也保留彈藥補給。地圖可選「出生區商店街」或「海灣便利店入口」導航。
 
 實機畫面：麵包店[室內](tests/evidence/1.3.5/bakery-indoor.png)／[收銀機搶劫](tests/evidence/1.3.5/bakery-robbery.png)，便利店[室內](tests/evidence/1.3.5/convenience-indoor.png)／[收銀機搶劫](tests/evidence/1.3.5/convenience-robbery.png)。室內 Playwright 的 180 項檢查通過；完整 `NAV_BROWSER=1 LAP_CHECK=1 npm test` 為 165／165 通過、沒有跳過。v1.0、v1.1 真實舊存檔遷移與離線地圖導航亦通過。
 
 現有 Playwright 的 graphics、controls、fixture、person、vehicle 五個案例全數通過。畫質案例從預設 Ultra 啟動，再用實際設定介面切換四檔；使用 Chromium SwiftShader 軟體渲染與 120 秒影格等待，不調低畫質或改動斷言。候選檔雜湊、檢查項目與測試條件收錄於 [1.3.5 驗證紀錄](tests/evidence/1.3.5/checks.json)。
+
+重跑本次道路對照時，將 `git show v1.3.5:index.html` 保存為測試目錄的 `freeze/before.html`，將本次建置保存為 `freeze/game.html`。用另一個終端機執行 `python3 -m http.server 8206 --bind 127.0.0.1 --directory 測試目錄/freeze`，再執行 `python3 tests/browser-retired-roads.py --work 測試目錄`。測試只在主畫面安排普通存檔，使用真實按鈕與滑動，唯讀量測 WebGL 矩陣及地圖像素；不修改場景、時鐘、亂數或遊戲中的玩家位置。
 
 **1.3.4 沿路街景：** 按 **M → 出生區商店街**，就能導航到麥可出生地旁的麵包店。市中心添了唱片行和公寓，也翻新了餐館、書店和裁縫店的門面。城外道路可看到海濱旅館、好麥塢山區住宅、沙漠公路的維修棚，以及機場外圍的物流廠房。新建物有碰撞，沿用現有的存檔；本次新增的是建築外觀，未加入店內空間。
 

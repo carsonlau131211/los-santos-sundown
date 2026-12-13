@@ -118,15 +118,15 @@ test('far jumps clamp each grid axis, remove stale jobs and respect corner econo
 
 test('driving across exact 1km seams keeps road surface and collision cells ready',()=>{
   world.setLoadRadius(1);
-  const road=ROADS.find(r=>r.route==='east-local');assert.ok(road);
-  for(const x of [999.5,1000,1000.5,1999.5,2000,2000.5]) {
-    world.ensureAt(x,-800);const s=world.streamInfo();
-    assert.deepEqual(s.center,{x:Math.floor((x+25000)/1000),z:24});
+  const road=ROADS.find(r=>r.route==='beach-bay-bridge');assert.ok(road);
+  for(const x of [-999.5,-1000,-1000.5,-1999.5,-2000,-2000.5]) {
+    world.ensureAt(x,1000);const s=world.streamInfo();
+    assert.deepEqual(s.center,{x:Math.floor((x+25000)/1000),z:26});
     assert.ok(s.keys.includes(`${s.center.x},${s.center.z}`));
-    assert.ok(Number.isFinite(world.surfaceAt(x,-800,20)));
-    assert.ok(world.querySolids(x,-800,8).every(v=>Math.abs(v.x-x)<=v.w/2+8&&Math.abs(v.z+800)<=v.d/2+8));
+    assert.equal(world.surfaceAt(x,1000,24),24);
+    assert.ok(world.querySolids(x,1000,8).every(v=>Math.abs(v.x-x)<=v.w/2+8&&Math.abs(v.z-1000)<=v.d/2+8));
   }
-  assert.ok(world.surfaceAt(1500,-800,18)<30);assert.ok(world.surfaceAt(1500,-800,40)>=38);
+  assert.equal(world.surfaceAt(1500,-800,38),world.groundAt(1500,-800));
 });
 
 test('summit platforms still contribute actual supported surfaces and solids',()=>{

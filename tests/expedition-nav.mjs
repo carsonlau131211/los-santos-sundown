@@ -35,7 +35,7 @@ test('pedestrian approach goes around solids; an enclosed target is not fabricat
 });
 
 test('graph route follows sampled atlas road heights across bridge and interchange',()=>{
-  for(const [a,b] of [[{x:0,z:24,y:.18},{x:-4750,z:1000,y:2.18}],[{x:1500,z:-800,y:18},{x:1500,z:-800,y:38}]]){
+  for(const [a,b] of [[{x:0,z:24,y:.18},{x:-4750,z:1000,y:2.18}],[{x:-3500,z:9250,y:groundAt(-3500,9250)},{x:-4800,z:10500,y:65}]]){
     const path=routeBetween(a,b);assert.ok(path.length>2);for(const q of resampleRoute(path,5)){const r=nearestRoad(q.x,q.z,q.y);assert.ok(r.distance<.05);assert.ok(Math.abs(r.y-q.y)<.05);}
   }
 });

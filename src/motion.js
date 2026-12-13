@@ -581,7 +581,7 @@ export function makeMotion(scene, camera, world, g) {
   }
   function state() {
     saveActive();
-    return { version: 2, terrainVersion: 13, pos: g.pos.toArray(), yaw, pitch, hero: active,
+    return { version: 2, terrainVersion: 13, roadRevision:1, pos: g.pos.toArray(), yaw, pitch, hero: active,
       vehicle: g.vehicle?.id || null, speed: currentSpeed, radio: radioIndex,
       heroes: heroes.map(h => ({ pos: h.pos.toArray(), yaw: h.yaw, pitch: h.pitch, vehicle: h.vehicle?.id || null,
         vel: h.vel.toArray(), parachute: h.parachute, falling: h.falling })),
@@ -603,6 +603,9 @@ export function makeMotion(scene, camera, world, g) {
     const supported = Math.abs(support-p.y) <= .75;
     const flying = saved.parachute === true || finite(saved.falling) > .1 ||
       Math.abs(finite(saved.vel?.[1])) > .1;
+    if(!supported && !flying && data.roadRevision!==1 && vehicle?.type!=='boat' &&
+      !(vehicle && isAir(vehicle)) && typeof atlas.retiredRoadHeightAt==='function' &&
+      atlas.retiredRoadHeightAt(p.x,p.z,p.y)!==null)p.y=support;
     if (!supported && !flying && vehicle?.type !== 'boat' && data.terrainVersion !== 13) {
       const oldTerrain = typeof atlas.legacyGroundAt === 'function' ?
         surfaceY(atlas.legacyGroundAt(p.x,p.z),terrain) :

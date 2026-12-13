@@ -264,12 +264,12 @@ def drive(run, base, a, chunk):
         (bool(samples[-1]['vehicle']) and samples[-1]['vehicle']['hull']>=95,'Highway drive damaged the vehicle')]:
         if not ok: ring_errors.append(why)
     run.report['drive']['assertionFailures']=ring_errors
-    # The express flyover is a genuine 1km straight deck through several
-    # streamed chunks; the local road remains 20m below at their crossing.
+    # The retained 430m COVE deck crosses the exact x=0 streaming seam.
+    # Its ground street and signed single ramp need independent checks.
     for label, pos, yaw, seconds, target in [
-        ('straight-flyover', [1500,38,-1220], math.pi, 40, 740),
-        ('lower-grade-crossing', [1200,18,-794], -math.pi/2, 22, 470),  # eastbound lane, not central bridge pier
-        ('interchange-ramp', [1800,18,-800], math.atan2(-200,-500), 28, 430)]:
+        ('straight-flyover', [-80,12.775,202], -math.pi/2, 40, 160),
+        ('lower-grade-crossing', [0,.18,130], math.pi, 22, 130),
+        ('interchange-ramp', [54,.18,70], math.pi, 28, 103)]:
         run.load(fixture(base,pos,yaw,'v0'))
         run.snapshot(label+'-start')
         samples=run.held(label,['w'],seconds,lambda d,s: math.dist(pos,xyz(d['expedition']['position']))>target)
@@ -283,12 +283,12 @@ def drive(run, base, a, chunk):
         if summary['distance']<=target*.9: ring_errors.append(label+' failed sustained physical movement')
         if summary['hullEnd']<95: ring_errors.append(label+' collision damaged hull')
         if label=='straight-flyover':
-            if abs(summary['endY']-38)>=1: ring_errors.append('Flyover snapped to lower terrain')
+            if abs(summary['endY']-12.775)>=1: ring_errors.append('Flyover snapped to lower terrain')
             if len(summary['streamCenters'])<2: ring_errors.append('Flyover did not cross an actual streamed chunk')
         if label=='lower-grade-crossing':
-            if abs(summary['endY']-18)>=1: ring_errors.append('Lower road snapped onto overpass')
+            if abs(summary['endY']-.18)>=1: ring_errors.append('Lower road snapped onto overpass')
         if label=='interchange-ramp':
-            if summary['endY']<=30: ring_errors.append('Ramp failed physical uphill grade')
+            if summary['endY']<=10: ring_errors.append('Ramp failed physical uphill grade')
     require(not ring_errors,'; '.join(ring_errors))
 
 

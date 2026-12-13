@@ -69,9 +69,10 @@ test('outer belt is a closed 33–38km lap taking 6–8 minutes',()=>{
 });
 
 test('finite hints respect underpasses; a mere crossing does not connect levels',()=>{
-  near(A.surfaceAt(1500,-800,18),18);near(A.surfaceAt(1500,-800,38),38);near(A.surfaceAt(1500,-800),38);
-  near(A.nearestRoad(1500,-800,18).y,18);near(A.nearestRoad(1500,-800,38).y,38);
-  const route=A.routeBetween({x:1500,z:-800,y:18},{x:1500,z:-800,y:38});assert.ok(route.length>=6);assert.ok(length(route)>900);near(route[0].y,18);near(route.at(-1).y,38);
+  const beneath=A.groundAt(-1000,1000);
+  near(A.surfaceAt(-1000,1000,beneath),beneath);near(A.surfaceAt(-1000,1000,24),24);near(A.surfaceAt(-1000,1000),24);
+  near(A.nearestRoad(-1000,1000,24).y,24);
+  const route=A.routeBetween({x:0,z:420,y:.18},{x:-1000,z:1000,y:24});assert.ok(route.length>=6);assert.ok(length(route)>900);near(route[0].y,.18);near(route.at(-1).y,24);
   for(let i=1;i<route.length;i++)assert.ok(Math.hypot(route[i].x-route[i-1].x,route[i].z-route[i-1].z)>0,'no vertical teleport');
   const tunnel=A.ROADS.find(s=>s.route==='ring'&&s.kind==='tunnel'),x=(tunnel.ax+tunnel.bx)/2,z=(tunnel.az+tunnel.bz)/2;
   assert.ok(A.groundAt(x,z)>65);near(A.surfaceAt(x,z,40),40);assert.ok(A.surfaceAt(x,z)>40);

@@ -40,8 +40,9 @@ test('Every atlas segment supports center, both traffic lanes and narrow pavemen
   assert.ok(count>350000,`broad physical coverage: ${count} samples`);
 });
 
-test('Measured unequal-tier cuts persist; all roads except the two repaired approaches match the release',()=>{
-  const unaffected=rs=>rs.filter(s=>s.route!=='sea-bridge-mainland-approach' && !(s.route==='beach-bay-bridge'&&s.ax===0&&s.bx===0&&Math.max(s.az,s.bz)<=700)).map(s=>[s.id,s.ax,s.az,s.ay,s.bx,s.bz,s.by,s.width,s.kind]);
+test('Measured unequal-tier cuts persist; all surviving roads except the two repaired approaches match the release',()=>{
+  const retired=['desert-arterial','east-local','east-flyover','east-interchange'];
+  const unaffected=rs=>rs.filter(s=>!retired.includes(s.route) && s.route!=='sea-bridge-mainland-approach' && !(s.route==='beach-bay-bridge'&&s.ax===0&&s.bx===0&&Math.max(s.az,s.bz)<=700)).map(s=>[s.id,s.ax,s.az,s.ay,s.bx,s.bz,s.by,s.width,s.kind]);
   assert.deepEqual(unaffected(A.ROADS),unaffected(B.ROADS));
   for(const site of gradeSites){
     const q=routeAt(site.route,site.x,site.z);
@@ -71,8 +72,9 @@ test('Mountain, trail shoulders, launch cut, old-save sampler and established lo
   for(let x=2250;x<=2550;x+=10)for(let z=-5350;z<=-4800;z+=10)near(A.groundAt(x,z),B.groundAt(x,z),0);
   for(let x=-7000;x<=7000;x+=173)for(let z=-7000;z<=7000;z+=179)near(A.legacyGroundAt(x,z),B.legacyGroundAt(x,z),0);
   const s=A.ROADS.find(s=>s.route==='desert-street0');near(A.groundAt((s.ax+s.bx)/2,(s.az+s.bz)/2),s.ay);
-  near(A.surfaceAt(1500,-800,18),18);near(A.surfaceAt(1500,-800,38),38);
-  near(A.surfaceAt(1500,-800,28),18);
+  near(A.surfaceAt(-1000,1000,24),24);
+  const beneath=A.groundAt(-1000,1000);near(A.surfaceAt(-1000,1000,beneath),beneath);
+  near(A.surfaceAt(1500,-800,38),A.groundAt(1500,-800));
 });
 
 function harness(){

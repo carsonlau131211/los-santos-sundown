@@ -286,7 +286,12 @@ function indexSegments(segments,pad=0) {
   }return grid;
 }
 // Split at real same-level intersections using a spatial candidate grid, not O(n²).
-const rawGrid=indexSegments(raw),cuts=raw.map(()=>[0,1]),rawIndex=new Map(raw.map((s,i)=>[s,i]));
+// Retire the northeast diagonal through downtown and its attached demo flyover.
+// Keep historical stations above for old-save support and stable downstream IDs;
+// NONE enter live road rendering, terrain grading, navigation or traffic indexes.
+const retiredRoutes=new Set(['desert-arterial','east-local','east-flyover','east-interchange']);
+const retiredRaw=raw.filter(s=>retiredRoutes.has(s.route));
+const rawGrid=indexSegments(raw.filter(s=>!retiredRoutes.has(s.route))),cuts=raw.map(()=>[0,1]),rawIndex=new Map(raw.map((s,i)=>[s,i]));
 const pairs=new Set();
 const gradeSites=new Map();
 const gradesGround=s=>!['bridge','pier','tunnel','trail','platform'].includes(s.kind);
@@ -311,7 +316,8 @@ for(const bucket of rawGrid.values())for(let i=0;i<bucket.length;i++)for(let j=i
   cuts[ia].push(clamp(t));cuts[ib].push(clamp(u));
 }
 for(let i=0;i<raw.length;i++) {
-  const s=raw[i],ts=[...new Set(cuts[i].map(t=>Math.round(t*1e9)/1e9))].sort((a,b)=>a-b);
+  const s=raw[i];if(retiredRoutes.has(s.route))continue;
+  const ts=[...new Set(cuts[i].map(t=>Math.round(t*1e9)/1e9))].sort((a,b)=>a-b);
   for(let j=1;j<ts.length;j++) {
     const a=ts[j-1],b=ts[j];if(b-a<1e-7)continue;
     ROADS.push({...s,id:`${s.id}.${j}`,ax:lerp(s.ax,s.bx,a),az:lerp(s.az,s.bz,a),ay:lerp(s.ay,s.by,a),bx:lerp(s.ax,s.bx,b),bz:lerp(s.az,s.bz,b),by:lerp(s.ay,s.by,b)});
@@ -430,6 +436,18 @@ export function legacyGroundAt(x,z){
   if(core(x,z))return .18;
   const cell=legacyGrid.get(key(Math.floor(x/CELL),Math.floor(z/CELL)))||emptyCell;
   return terrainSample(x,z,cell,800);
+}
+
+// Migration only. A grounded old save on a removed road may settle onto the
+// surviving floor at the SAME XZ; this is never a gameplay support surface.
+const retiredGrid=indexSegments(retiredRaw,1);
+export function retiredRoadHeightAt(x,z,y){
+  if(![x,z,y].every(Number.isFinite))return null;
+  for(const s of retiredGrid.get(key(Math.floor(x/CELL),Math.floor(z/CELL)))||emptyCell){
+    const q=project(x,z,s);
+    if(q.distance<=s.width/2+.5 && Math.abs(q.y-y)<=.75)return q.y;
+  }
+  return null;
 }
 
 /** Keep a road below an overpass at the player's current elevation. */
