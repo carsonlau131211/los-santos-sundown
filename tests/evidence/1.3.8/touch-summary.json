@@ -1,0 +1,1462 @@
+{
+  "method": "Chromium SwiftShader / trusted CDP / ordinary HOME fixture / read-only diagnostics",
+  "cases": {
+    "phone": {
+      "checks": [
+        {
+          "name": "candidate version",
+          "pass": true
+        },
+        {
+          "name": "#stick heat width/height 120%",
+          "pass": true
+        },
+        {
+          "name": "#stick unchanged visual width",
+          "pass": true
+        },
+        {
+          "name": "#stick outer left targets correct control",
+          "pass": true
+        },
+        {
+          "name": "#stick outer right targets correct control",
+          "pass": true
+        },
+        {
+          "name": "#stick outer top targets correct control",
+          "pass": true
+        },
+        {
+          "name": "#stick outer bottom targets correct control",
+          "pass": true
+        },
+        {
+          "name": "#stick full hot zone on screen",
+          "pass": true
+        },
+        {
+          "name": "[data-hold=\"ShiftLeft\"] heat width/height 120%",
+          "pass": true
+        },
+        {
+          "name": "[data-hold=\"ShiftLeft\"] unchanged visual width",
+          "pass": true
+        },
+        {
+          "name": "[data-hold=\"ShiftLeft\"] outer left targets correct control",
+          "pass": true
+        },
+        {
+          "name": "[data-hold=\"ShiftLeft\"] outer right targets correct control",
+          "pass": true
+        },
+        {
+          "name": "[data-hold=\"ShiftLeft\"] outer top targets correct control",
+          "pass": true
+        },
+        {
+          "name": "[data-hold=\"ShiftLeft\"] outer bottom targets correct control",
+          "pass": true
+        },
+        {
+          "name": "[data-hold=\"ShiftLeft\"] full hot zone on screen",
+          "pass": true
+        },
+        {
+          "name": "[data-hold=\"fire\"] heat width/height 120%",
+          "pass": true
+        },
+        {
+          "name": "[data-hold=\"fire\"] unchanged visual width",
+          "pass": true
+        },
+        {
+          "name": "[data-hold=\"fire\"] outer left targets correct control",
+          "pass": true
+        },
+        {
+          "name": "[data-hold=\"fire\"] outer right targets correct control",
+          "pass": true
+        },
+        {
+          "name": "[data-hold=\"fire\"] outer top targets correct control",
+          "pass": true
+        },
+        {
+          "name": "[data-hold=\"fire\"] outer bottom targets correct control",
+          "pass": true
+        },
+        {
+          "name": "[data-hold=\"fire\"] full hot zone on screen",
+          "pass": true
+        },
+        {
+          "name": "[data-act=\"interact\"] heat width/height 120%",
+          "pass": true
+        },
+        {
+          "name": "[data-act=\"interact\"] unchanged visual width",
+          "pass": true
+        },
+        {
+          "name": "[data-act=\"interact\"] outer left targets correct control",
+          "pass": true
+        },
+        {
+          "name": "[data-act=\"interact\"] outer right targets correct control",
+          "pass": true
+        },
+        {
+          "name": "[data-act=\"interact\"] outer top targets correct control",
+          "pass": true
+        },
+        {
+          "name": "[data-act=\"interact\"] outer bottom targets correct control",
+          "pass": true
+        },
+        {
+          "name": "[data-act=\"interact\"] full hot zone on screen",
+          "pass": true
+        },
+        {
+          "name": "all button hit rectangles do not overlap",
+          "pass": true
+        },
+        {
+          "name": "empty button gap remains camera-look surface",
+          "pass": true
+        },
+        {
+          "name": "trusted press outside boost visual activates expanded heat",
+          "pass": true
+        },
+        {
+          "name": "trusted press outside fire visual activates expanded heat",
+          "pass": true
+        },
+        {
+          "name": "trusted press outside joystick visual activates expanded heat",
+          "pass": true
+        },
+        {
+          "name": "nonprimary board acts on pointerdown",
+          "pass": true
+        },
+        {
+          "name": "steering and acceleration remain held while boarding",
+          "pass": true
+        },
+        {
+          "name": "board up/click does not exit vehicle again",
+          "pass": true
+        },
+        {
+          "name": "four independent pointer owners",
+          "pass": true
+        },
+        {
+          "name": "acceleration and attack simultaneously held",
+          "pass": true
+        },
+        {
+          "name": "real vehicle moves under simultaneous steering and acceleration",
+          "pass": true
+        },
+        {
+          "name": "real camera look works alongside three controls",
+          "pass": true
+        },
+        {
+          "name": "actual ammunition consumed while driving and looking",
+          "pass": true
+        },
+        {
+          "name": "CDP partial release emits exactly one pointerup",
+          "pass": true
+        },
+        {
+          "name": "look release preserves other three owners",
+          "pass": true
+        },
+        {
+          "name": "unrelated real mouse right release cannot stop touch fire",
+          "pass": true
+        },
+        {
+          "name": "boost release preserves steering and fire",
+          "pass": true
+        },
+        {
+          "name": "fire release preserves steering",
+          "pass": true
+        },
+        {
+          "name": "cancel clears all remaining input",
+          "pass": true
+        },
+        {
+          "name": "one of two same-key fingers released; other remains",
+          "pass": true
+        },
+        {
+          "name": "keyboard Shift survives touch release",
+          "pass": true
+        },
+        {
+          "name": "touch boost survives keyboard keyup",
+          "pass": true
+        },
+        {
+          "name": "one of two fire fingers released; other remains",
+          "pass": true
+        },
+        {
+          "name": "last fire release stops shooting",
+          "pass": true
+        },
+        {
+          "name": "second joystick finger cannot steal first owner",
+          "pass": true
+        },
+        {
+          "name": "ignored joystick release does not reset owner",
+          "pass": true
+        },
+        {
+          "name": "second look finger cannot steal owner",
+          "pass": true
+        },
+        {
+          "name": "ignored look release does not reset owner",
+          "pass": true
+        },
+        {
+          "name": "fault injection: actual capture active before loss",
+          "pass": true
+        },
+        {
+          "name": "fault injection: native lostpointercapture releases held key",
+          "pass": true
+        },
+        {
+          "name": "real pause clears all controller state",
+          "pass": true
+        },
+        {
+          "name": "pause releases actual DOM pointer captures",
+          "pass": true
+        },
+        {
+          "name": "html/body touch-action none",
+          "pass": true
+        },
+        {
+          "name": "viewport maximum scale",
+          "pass": true
+        },
+        {
+          "name": "text selection disabled",
+          "pass": true
+        },
+        {
+          "name": "double tap, long press and page pinch do not zoom",
+          "pass": true
+        },
+        {
+          "name": "long press creates no text selection",
+          "pass": true
+        },
+        {
+          "name": "trusted two-finger map pinch still zooms application map",
+          "pass": true
+        },
+        {
+          "name": "trusted single-finger map drag still pans",
+          "pass": true
+        },
+        {
+          "name": "map pinch does not zoom webpage",
+          "pass": true
+        },
+        {
+          "name": "settings remain vertically touch-scrollable under root lock",
+          "pass": true
+        },
+        {
+          "name": "settings text also nonselectable",
+          "pass": true
+        },
+        {
+          "name": "native touch range still changes chunk radius",
+          "pass": true
+        },
+        {
+          "name": "all recorded touch pointer/capture events are trusted",
+          "pass": true
+        },
+        {
+          "name": "no JavaScript or console errors",
+          "pass": true
+        }
+      ],
+      "errors": [],
+      "snapshots": {
+        "board-down": {
+          "input": {
+            "keys": [
+              "ShiftLeft"
+            ],
+            "stick": {
+              "x": 0.44721359549995787,
+              "z": 0.8944271909999157
+            },
+            "joyId": 6,
+            "lookId": null,
+            "firing": false,
+            "captures": [
+              6,
+              7
+            ]
+          },
+          "position": {
+            "x": 3,
+            "y": 0.18,
+            "z": 24
+          },
+          "vehicle": "v0",
+          "yaw": 0,
+          "pitch": 0.055,
+          "speed": 0.3354007668132153,
+          "ammo": "手槍　/　94",
+          "simTime": 1.949999999999998
+        },
+        "four-fingers": {
+          "input": {
+            "keys": [
+              "ShiftLeft"
+            ],
+            "stick": {
+              "x": 0.44721359549995787,
+              "z": 0.8944271909999157
+            },
+            "joyId": 6,
+            "lookId": 10,
+            "firing": true,
+            "captures": [
+              6,
+              7,
+              9,
+              10
+            ]
+          },
+          "position": {
+            "x": 5.935342163669255,
+            "y": 0.18,
+            "z": 11.634261029220523
+          },
+          "vehicle": "v0",
+          "yaw": -0.2937033844196717,
+          "pitch": 0.04746596963941597,
+          "speed": 4.430235829138555,
+          "ammo": "手槍　/　92",
+          "simTime": 3.0333333333333274
+        },
+        "four-fingers-moving": {
+          "input": {
+            "keys": [
+              "ShiftLeft"
+            ],
+            "stick": {
+              "x": 0.5144957554275266,
+              "z": 0.8574929257125442
+            },
+            "joyId": 6,
+            "lookId": 10,
+            "firing": true,
+            "captures": [
+              6,
+              7,
+              9,
+              10
+            ]
+          },
+          "position": {
+            "x": 11.95214775805192,
+            "y": 0.18,
+            "z": 4.854090136025708
+          },
+          "vehicle": "v0",
+          "yaw": -0.4866102447884632,
+          "pitch": 0.09174373976039399,
+          "speed": 3.7840383855394513,
+          "ammo": "手槍　/　88",
+          "simTime": 4.216666666666657
+        },
+        "look-released": {
+          "input": {
+            "keys": [
+              "ShiftLeft"
+            ],
+            "stick": {
+              "x": 0.5144957554275266,
+              "z": 0.8574929257125442
+            },
+            "joyId": 6,
+            "lookId": null,
+            "firing": true,
+            "captures": [
+              6,
+              7,
+              9
+            ]
+          },
+          "position": {
+            "x": 15.557075464154225,
+            "y": 0.18,
+            "z": 3.713698007422555
+          },
+          "vehicle": "v0",
+          "yaw": -0.5195144466884137,
+          "pitch": 0.09066567878890061,
+          "speed": 12.997844644096345,
+          "ammo": "手槍　/　86",
+          "simTime": 4.866666666666655
+        }
+      },
+      "html": {
+        "sha256": "0d49572607c9cdd5453fa6ff9119b041edc419accd2bc49af5261aba48685052",
+        "bytes": 1103018,
+        "url": "http://127.0.0.1:8210/game.html?telemetry=1"
+      },
+      "chromium": "Chrome/156.0.8078.114",
+      "viewport": [
+        844,
+        390
+      ],
+      "geometry": [
+        {
+          "sel": "#stick",
+          "x": 12,
+          "y": 297,
+          "w": 75,
+          "h": 75,
+          "hitW": 90,
+          "hitH": 90
+        },
+        {
+          "sel": "[data-hold=\"ShiftLeft\"]",
+          "x": 732,
+          "y": 306,
+          "w": 45,
+          "h": 32,
+          "hitW": 54,
+          "hitH": 38.3906
+        },
+        {
+          "sel": "[data-hold=\"fire\"]",
+          "x": 787,
+          "y": 346,
+          "w": 45,
+          "h": 32,
+          "hitW": 54,
+          "hitH": 38.3906
+        },
+        {
+          "sel": "[data-act=\"interact\"]",
+          "x": 787,
+          "y": 306,
+          "w": 45,
+          "h": 32,
+          "hitW": 54,
+          "hitH": 38.3906
+        }
+      ],
+      "mapViews": [
+        {
+          "scale": 1,
+          "x": 0,
+          "z": 0
+        },
+        {
+          "scale": 1.3423284035522003,
+          "x": 0,
+          "z": 708.4052346133863
+        }
+      ],
+      "passed": true
+    },
+    "tablet": {
+      "checks": [
+        {
+          "name": "candidate version",
+          "pass": true
+        },
+        {
+          "name": "#stick heat width/height 120%",
+          "pass": true
+        },
+        {
+          "name": "#stick unchanged visual width",
+          "pass": true
+        },
+        {
+          "name": "#stick outer left targets correct control",
+          "pass": true
+        },
+        {
+          "name": "#stick outer right targets correct control",
+          "pass": true
+        },
+        {
+          "name": "#stick outer top targets correct control",
+          "pass": true
+        },
+        {
+          "name": "#stick outer bottom targets correct control",
+          "pass": true
+        },
+        {
+          "name": "#stick full hot zone on screen",
+          "pass": true
+        },
+        {
+          "name": "[data-hold=\"ShiftLeft\"] heat width/height 120%",
+          "pass": true
+        },
+        {
+          "name": "[data-hold=\"ShiftLeft\"] unchanged visual width",
+          "pass": true
+        },
+        {
+          "name": "[data-hold=\"ShiftLeft\"] outer left targets correct control",
+          "pass": true
+        },
+        {
+          "name": "[data-hold=\"ShiftLeft\"] outer right targets correct control",
+          "pass": true
+        },
+        {
+          "name": "[data-hold=\"ShiftLeft\"] outer top targets correct control",
+          "pass": true
+        },
+        {
+          "name": "[data-hold=\"ShiftLeft\"] outer bottom targets correct control",
+          "pass": true
+        },
+        {
+          "name": "[data-hold=\"ShiftLeft\"] full hot zone on screen",
+          "pass": true
+        },
+        {
+          "name": "[data-hold=\"fire\"] heat width/height 120%",
+          "pass": true
+        },
+        {
+          "name": "[data-hold=\"fire\"] unchanged visual width",
+          "pass": true
+        },
+        {
+          "name": "[data-hold=\"fire\"] outer left targets correct control",
+          "pass": true
+        },
+        {
+          "name": "[data-hold=\"fire\"] outer right targets correct control",
+          "pass": true
+        },
+        {
+          "name": "[data-hold=\"fire\"] outer top targets correct control",
+          "pass": true
+        },
+        {
+          "name": "[data-hold=\"fire\"] outer bottom targets correct control",
+          "pass": true
+        },
+        {
+          "name": "[data-hold=\"fire\"] full hot zone on screen",
+          "pass": true
+        },
+        {
+          "name": "[data-act=\"interact\"] heat width/height 120%",
+          "pass": true
+        },
+        {
+          "name": "[data-act=\"interact\"] unchanged visual width",
+          "pass": true
+        },
+        {
+          "name": "[data-act=\"interact\"] outer left targets correct control",
+          "pass": true
+        },
+        {
+          "name": "[data-act=\"interact\"] outer right targets correct control",
+          "pass": true
+        },
+        {
+          "name": "[data-act=\"interact\"] outer top targets correct control",
+          "pass": true
+        },
+        {
+          "name": "[data-act=\"interact\"] outer bottom targets correct control",
+          "pass": true
+        },
+        {
+          "name": "[data-act=\"interact\"] full hot zone on screen",
+          "pass": true
+        },
+        {
+          "name": "all button hit rectangles do not overlap",
+          "pass": true
+        },
+        {
+          "name": "empty button gap remains camera-look surface",
+          "pass": true
+        },
+        {
+          "name": "trusted press outside boost visual activates expanded heat",
+          "pass": true
+        },
+        {
+          "name": "trusted press outside fire visual activates expanded heat",
+          "pass": true
+        },
+        {
+          "name": "trusted press outside joystick visual activates expanded heat",
+          "pass": true
+        },
+        {
+          "name": "nonprimary board acts on pointerdown",
+          "pass": true
+        },
+        {
+          "name": "steering and acceleration remain held while boarding",
+          "pass": true
+        },
+        {
+          "name": "board up/click does not exit vehicle again",
+          "pass": true
+        },
+        {
+          "name": "four independent pointer owners",
+          "pass": true
+        },
+        {
+          "name": "acceleration and attack simultaneously held",
+          "pass": true
+        },
+        {
+          "name": "real vehicle moves under simultaneous steering and acceleration",
+          "pass": true
+        },
+        {
+          "name": "real camera look works alongside three controls",
+          "pass": true
+        },
+        {
+          "name": "actual ammunition consumed while driving and looking",
+          "pass": true
+        },
+        {
+          "name": "CDP partial release emits exactly one pointerup",
+          "pass": true
+        },
+        {
+          "name": "look release preserves other three owners",
+          "pass": true
+        },
+        {
+          "name": "unrelated real mouse right release cannot stop touch fire",
+          "pass": true
+        },
+        {
+          "name": "boost release preserves steering and fire",
+          "pass": true
+        },
+        {
+          "name": "fire release preserves steering",
+          "pass": true
+        },
+        {
+          "name": "cancel clears all remaining input",
+          "pass": true
+        },
+        {
+          "name": "one of two same-key fingers released; other remains",
+          "pass": true
+        },
+        {
+          "name": "keyboard Shift survives touch release",
+          "pass": true
+        },
+        {
+          "name": "touch boost survives keyboard keyup",
+          "pass": true
+        },
+        {
+          "name": "one of two fire fingers released; other remains",
+          "pass": true
+        },
+        {
+          "name": "last fire release stops shooting",
+          "pass": true
+        },
+        {
+          "name": "second joystick finger cannot steal first owner",
+          "pass": true
+        },
+        {
+          "name": "ignored joystick release does not reset owner",
+          "pass": true
+        },
+        {
+          "name": "second look finger cannot steal owner",
+          "pass": true
+        },
+        {
+          "name": "ignored look release does not reset owner",
+          "pass": true
+        },
+        {
+          "name": "fault injection: actual capture active before loss",
+          "pass": true
+        },
+        {
+          "name": "fault injection: native lostpointercapture releases held key",
+          "pass": true
+        },
+        {
+          "name": "real pause clears all controller state",
+          "pass": true
+        },
+        {
+          "name": "pause releases actual DOM pointer captures",
+          "pass": true
+        },
+        {
+          "name": "html/body touch-action none",
+          "pass": true
+        },
+        {
+          "name": "viewport maximum scale",
+          "pass": true
+        },
+        {
+          "name": "text selection disabled",
+          "pass": true
+        },
+        {
+          "name": "double tap, long press and page pinch do not zoom",
+          "pass": true
+        },
+        {
+          "name": "long press creates no text selection",
+          "pass": true
+        },
+        {
+          "name": "trusted two-finger map pinch still zooms application map",
+          "pass": true
+        },
+        {
+          "name": "trusted single-finger map drag still pans",
+          "pass": true
+        },
+        {
+          "name": "map pinch does not zoom webpage",
+          "pass": true
+        },
+        {
+          "name": "settings remain vertically touch-scrollable under root lock",
+          "pass": true
+        },
+        {
+          "name": "settings text also nonselectable",
+          "pass": true
+        },
+        {
+          "name": "native touch range still changes chunk radius",
+          "pass": true
+        },
+        {
+          "name": "all recorded touch pointer/capture events are trusted",
+          "pass": true
+        },
+        {
+          "name": "no JavaScript or console errors",
+          "pass": true
+        }
+      ],
+      "errors": [],
+      "snapshots": {
+        "board-down": {
+          "input": {
+            "keys": [
+              "ShiftLeft"
+            ],
+            "stick": {
+              "x": 0.4472134404104934,
+              "z": 0.8944272685446314
+            },
+            "joyId": 6,
+            "lookId": null,
+            "firing": false,
+            "captures": [
+              6,
+              7
+            ]
+          },
+          "position": {
+            "x": 3,
+            "y": 0.18,
+            "z": 24
+          },
+          "vehicle": "v0",
+          "yaw": 0,
+          "pitch": 0.055,
+          "speed": 0.31628226345043614,
+          "ammo": "手槍　/　94",
+          "simTime": 1.8333333333333317
+        },
+        "four-fingers": {
+          "input": {
+            "keys": [
+              "ShiftLeft"
+            ],
+            "stick": {
+              "x": 0.4472134404104934,
+              "z": 0.8944272685446314
+            },
+            "joyId": 6,
+            "lookId": 10,
+            "firing": true,
+            "captures": [
+              6,
+              7,
+              9,
+              10
+            ]
+          },
+          "position": {
+            "x": 6.551818866334828,
+            "y": 0.18,
+            "z": 10.426931814480255
+          },
+          "vehicle": "v0",
+          "yaw": -0.38036011242935,
+          "pitch": 0.046863739760394,
+          "speed": 0.5441521686064036,
+          "ammo": "手槍　/　91",
+          "simTime": 3.133333333333327
+        },
+        "four-fingers-moving": {
+          "input": {
+            "keys": [
+              "ShiftLeft"
+            ],
+            "stick": {
+              "x": 0.5050899597688052,
+              "z": 0.8630667022546672
+            },
+            "joyId": 6,
+            "lookId": 10,
+            "firing": true,
+            "captures": [
+              6,
+              7,
+              9,
+              10
+            ]
+          },
+          "position": {
+            "x": 13.190879704803601,
+            "y": 0.18,
+            "z": 3.804292885907112
+          },
+          "vehicle": "v0",
+          "yaw": -0.6262104757399055,
+          "pitch": 0.09110456428252971,
+          "speed": 5.203903349292692,
+          "ammo": "手槍　/　88",
+          "simTime": 4.333333333333323
+        },
+        "look-released": {
+          "input": {
+            "keys": [
+              "ShiftLeft"
+            ],
+            "stick": {
+              "x": 0.5050899597688052,
+              "z": 0.8630667022546672
+            },
+            "joyId": 6,
+            "lookId": null,
+            "firing": true,
+            "captures": [
+              6,
+              7,
+              9
+            ]
+          },
+          "position": {
+            "x": 22.267301705979797,
+            "y": 0.18,
+            "z": 2.2376377380034618
+          },
+          "vehicle": "v0",
+          "yaw": -0.6262104757399055,
+          "pitch": 0.09110456428252971,
+          "speed": 22.54387380430652,
+          "ammo": "手槍　/　86",
+          "simTime": 4.983333333333321
+        }
+      },
+      "html": {
+        "sha256": "0d49572607c9cdd5453fa6ff9119b041edc419accd2bc49af5261aba48685052",
+        "bytes": 1103018,
+        "url": "http://127.0.0.1:8210/game.html?telemetry=1"
+      },
+      "chromium": "Chrome/156.0.8078.114",
+      "viewport": [
+        1024,
+        768
+      ],
+      "geometry": [
+        {
+          "sel": "#stick",
+          "x": 12,
+          "y": 662,
+          "w": 88,
+          "h": 88,
+          "hitW": 105.594,
+          "hitH": 105.594
+        },
+        {
+          "sel": "[data-hold=\"ShiftLeft\"]",
+          "x": 912,
+          "y": 684,
+          "w": 45,
+          "h": 32,
+          "hitW": 54,
+          "hitH": 38.3906
+        },
+        {
+          "sel": "[data-hold=\"fire\"]",
+          "x": 967,
+          "y": 724,
+          "w": 45,
+          "h": 32,
+          "hitW": 54,
+          "hitH": 38.3906
+        },
+        {
+          "sel": "[data-act=\"interact\"]",
+          "x": 967,
+          "y": 684,
+          "w": 45,
+          "h": 32,
+          "hitW": 54,
+          "hitH": 38.3906
+        }
+      ],
+      "mapViews": [
+        {
+          "scale": 1,
+          "x": 0,
+          "z": 0
+        },
+        {
+          "scale": 1.278539385297374,
+          "x": 0,
+          "z": 605.1600234913608
+        }
+      ],
+      "passed": true
+    },
+    "portrait": {
+      "checks": [
+        {
+          "name": "candidate version",
+          "pass": true
+        },
+        {
+          "name": "#stick heat width/height 120%",
+          "pass": true
+        },
+        {
+          "name": "#stick unchanged visual width",
+          "pass": true
+        },
+        {
+          "name": "#stick outer left targets correct control",
+          "pass": true
+        },
+        {
+          "name": "#stick outer right targets correct control",
+          "pass": true
+        },
+        {
+          "name": "#stick outer top targets correct control",
+          "pass": true
+        },
+        {
+          "name": "#stick outer bottom targets correct control",
+          "pass": true
+        },
+        {
+          "name": "#stick full hot zone on screen",
+          "pass": true
+        },
+        {
+          "name": "[data-hold=\"ShiftLeft\"] heat width/height 120%",
+          "pass": true
+        },
+        {
+          "name": "[data-hold=\"ShiftLeft\"] unchanged visual width",
+          "pass": true
+        },
+        {
+          "name": "[data-hold=\"ShiftLeft\"] outer left targets correct control",
+          "pass": true
+        },
+        {
+          "name": "[data-hold=\"ShiftLeft\"] outer right targets correct control",
+          "pass": true
+        },
+        {
+          "name": "[data-hold=\"ShiftLeft\"] outer top targets correct control",
+          "pass": true
+        },
+        {
+          "name": "[data-hold=\"ShiftLeft\"] outer bottom targets correct control",
+          "pass": true
+        },
+        {
+          "name": "[data-hold=\"ShiftLeft\"] full hot zone on screen",
+          "pass": true
+        },
+        {
+          "name": "[data-hold=\"fire\"] heat width/height 120%",
+          "pass": true
+        },
+        {
+          "name": "[data-hold=\"fire\"] unchanged visual width",
+          "pass": true
+        },
+        {
+          "name": "[data-hold=\"fire\"] outer left targets correct control",
+          "pass": true
+        },
+        {
+          "name": "[data-hold=\"fire\"] outer right targets correct control",
+          "pass": true
+        },
+        {
+          "name": "[data-hold=\"fire\"] outer top targets correct control",
+          "pass": true
+        },
+        {
+          "name": "[data-hold=\"fire\"] outer bottom targets correct control",
+          "pass": true
+        },
+        {
+          "name": "[data-hold=\"fire\"] full hot zone on screen",
+          "pass": true
+        },
+        {
+          "name": "[data-act=\"interact\"] heat width/height 120%",
+          "pass": true
+        },
+        {
+          "name": "[data-act=\"interact\"] unchanged visual width",
+          "pass": true
+        },
+        {
+          "name": "[data-act=\"interact\"] outer left targets correct control",
+          "pass": true
+        },
+        {
+          "name": "[data-act=\"interact\"] outer right targets correct control",
+          "pass": true
+        },
+        {
+          "name": "[data-act=\"interact\"] outer top targets correct control",
+          "pass": true
+        },
+        {
+          "name": "[data-act=\"interact\"] outer bottom targets correct control",
+          "pass": true
+        },
+        {
+          "name": "[data-act=\"interact\"] full hot zone on screen",
+          "pass": true
+        },
+        {
+          "name": "all button hit rectangles do not overlap",
+          "pass": true
+        },
+        {
+          "name": "empty button gap remains camera-look surface",
+          "pass": true
+        },
+        {
+          "name": "trusted press outside boost visual activates expanded heat",
+          "pass": true
+        },
+        {
+          "name": "trusted press outside fire visual activates expanded heat",
+          "pass": true
+        },
+        {
+          "name": "trusted press outside joystick visual activates expanded heat",
+          "pass": true
+        },
+        {
+          "name": "nonprimary board acts on pointerdown",
+          "pass": true
+        },
+        {
+          "name": "steering and acceleration remain held while boarding",
+          "pass": true
+        },
+        {
+          "name": "board up/click does not exit vehicle again",
+          "pass": true
+        },
+        {
+          "name": "four independent pointer owners",
+          "pass": true
+        },
+        {
+          "name": "acceleration and attack simultaneously held",
+          "pass": true
+        },
+        {
+          "name": "real vehicle moves under simultaneous steering and acceleration",
+          "pass": true
+        },
+        {
+          "name": "real camera look works alongside three controls",
+          "pass": true
+        },
+        {
+          "name": "actual ammunition consumed while driving and looking",
+          "pass": true
+        },
+        {
+          "name": "CDP partial release emits exactly one pointerup",
+          "pass": true
+        },
+        {
+          "name": "look release preserves other three owners",
+          "pass": true
+        },
+        {
+          "name": "unrelated real mouse right release cannot stop touch fire",
+          "pass": true
+        },
+        {
+          "name": "boost release preserves steering and fire",
+          "pass": true
+        },
+        {
+          "name": "fire release preserves steering",
+          "pass": true
+        },
+        {
+          "name": "cancel clears all remaining input",
+          "pass": true
+        },
+        {
+          "name": "one of two same-key fingers released; other remains",
+          "pass": true
+        },
+        {
+          "name": "keyboard Shift survives touch release",
+          "pass": true
+        },
+        {
+          "name": "touch boost survives keyboard keyup",
+          "pass": true
+        },
+        {
+          "name": "one of two fire fingers released; other remains",
+          "pass": true
+        },
+        {
+          "name": "last fire release stops shooting",
+          "pass": true
+        },
+        {
+          "name": "second joystick finger cannot steal first owner",
+          "pass": true
+        },
+        {
+          "name": "ignored joystick release does not reset owner",
+          "pass": true
+        },
+        {
+          "name": "second look finger cannot steal owner",
+          "pass": true
+        },
+        {
+          "name": "ignored look release does not reset owner",
+          "pass": true
+        },
+        {
+          "name": "fault injection: actual capture active before loss",
+          "pass": true
+        },
+        {
+          "name": "fault injection: native lostpointercapture releases held key",
+          "pass": true
+        },
+        {
+          "name": "real pause clears all controller state",
+          "pass": true
+        },
+        {
+          "name": "pause releases actual DOM pointer captures",
+          "pass": true
+        },
+        {
+          "name": "html/body touch-action none",
+          "pass": true
+        },
+        {
+          "name": "viewport maximum scale",
+          "pass": true
+        },
+        {
+          "name": "text selection disabled",
+          "pass": true
+        },
+        {
+          "name": "double tap, long press and page pinch do not zoom",
+          "pass": true
+        },
+        {
+          "name": "long press creates no text selection",
+          "pass": true
+        },
+        {
+          "name": "trusted two-finger map pinch still zooms application map",
+          "pass": true
+        },
+        {
+          "name": "trusted single-finger map drag still pans",
+          "pass": true
+        },
+        {
+          "name": "map pinch does not zoom webpage",
+          "pass": true
+        },
+        {
+          "name": "settings remain vertically touch-scrollable under root lock",
+          "pass": true
+        },
+        {
+          "name": "settings text also nonselectable",
+          "pass": true
+        },
+        {
+          "name": "native touch range still changes chunk radius",
+          "pass": true
+        },
+        {
+          "name": "all recorded touch pointer/capture events are trusted",
+          "pass": true
+        },
+        {
+          "name": "no JavaScript or console errors",
+          "pass": true
+        }
+      ],
+      "errors": [],
+      "snapshots": {
+        "board-down": {
+          "input": {
+            "keys": [
+              "ShiftLeft"
+            ],
+            "stick": {
+              "x": 0.4472134404104934,
+              "z": 0.8944272685446314
+            },
+            "joyId": 6,
+            "lookId": null,
+            "firing": false,
+            "captures": [
+              6,
+              7
+            ]
+          },
+          "position": {
+            "x": 3,
+            "y": 0.18,
+            "z": 24
+          },
+          "vehicle": "v0",
+          "yaw": 0,
+          "pitch": 0.055,
+          "speed": 0.3354007668132153,
+          "ammo": "手槍　/　95",
+          "simTime": 1.949999999999998
+        },
+        "four-fingers": {
+          "input": {
+            "keys": [
+              "ShiftLeft"
+            ],
+            "stick": {
+              "x": 0.4472134404104934,
+              "z": 0.8944272685446314
+            },
+            "joyId": 6,
+            "lookId": 10,
+            "firing": true,
+            "captures": [
+              6,
+              7,
+              9,
+              10
+            ]
+          },
+          "position": {
+            "x": 6.551818866334828,
+            "y": 0.18,
+            "z": 10.426931814480255
+          },
+          "vehicle": "v0",
+          "yaw": -0.38036011242935,
+          "pitch": 0.046863739760394,
+          "speed": 0.5441521686064036,
+          "ammo": "手槍　/　92",
+          "simTime": 3.2499999999999933
+        },
+        "four-fingers-moving": {
+          "input": {
+            "keys": [
+              "ShiftLeft"
+            ],
+            "stick": {
+              "x": 0.5050899597688052,
+              "z": 0.8630667022546672
+            },
+            "joyId": 6,
+            "lookId": 10,
+            "firing": true,
+            "captures": [
+              6,
+              7,
+              9,
+              10
+            ]
+          },
+          "position": {
+            "x": 12.60159039121696,
+            "y": 0.18,
+            "z": 4.041245551917083
+          },
+          "vehicle": "v0",
+          "yaw": -0.6755673325225451,
+          "pitch": 0.09094458504379241,
+          "speed": 4.379697188473063,
+          "ammo": "手槍　/　88",
+          "simTime": 4.549999999999989
+        },
+        "look-released": {
+          "input": {
+            "keys": [
+              "ShiftLeft"
+            ],
+            "stick": {
+              "x": 0.5050899597688052,
+              "z": 0.8630667022546672
+            },
+            "joyId": 6,
+            "lookId": null,
+            "firing": true,
+            "captures": [
+              6,
+              7,
+              9
+            ]
+          },
+          "position": {
+            "x": 23.492138421133028,
+            "y": 0.18,
+            "z": 2.3757813858375605
+          },
+          "vehicle": "v0",
+          "yaw": -0.7085290071238126,
+          "pitch": 0.08988495515022667,
+          "speed": 24.335766185538308,
+          "ammo": "手槍　/　86",
+          "simTime": 5.2999999999999865
+        }
+      },
+      "html": {
+        "sha256": "0d49572607c9cdd5453fa6ff9119b041edc419accd2bc49af5261aba48685052",
+        "bytes": 1103018,
+        "url": "http://127.0.0.1:8210/game.html?telemetry=1"
+      },
+      "chromium": "Chrome/156.0.8078.114",
+      "viewport": [
+        390,
+        844
+      ],
+      "geometry": [
+        {
+          "sel": "#stick",
+          "x": 12,
+          "y": 738,
+          "w": 88,
+          "h": 88,
+          "hitW": 105.594,
+          "hitH": 105.594
+        },
+        {
+          "sel": "[data-hold=\"ShiftLeft\"]",
+          "x": 278,
+          "y": 760,
+          "w": 45,
+          "h": 32,
+          "hitW": 54,
+          "hitH": 38.3906
+        },
+        {
+          "sel": "[data-hold=\"fire\"]",
+          "x": 333,
+          "y": 800,
+          "w": 45,
+          "h": 32,
+          "hitW": 54,
+          "hitH": 38.3906
+        },
+        {
+          "sel": "[data-act=\"interact\"]",
+          "x": 333,
+          "y": 760,
+          "w": 45,
+          "h": 32,
+          "hitW": 54,
+          "hitH": 38.3906
+        }
+      ],
+      "mapViews": [
+        {
+          "scale": 1,
+          "x": 0,
+          "z": 0
+        },
+        {
+          "scale": 1.5643491117891062,
+          "x": 0,
+          "z": 1002.1013914493424
+        }
+      ],
+      "passed": true
+    }
+  },
+  "passed": true,
+  "checks": 222
+}

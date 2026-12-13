@@ -34,6 +34,7 @@ from urllib.parse import parse_qs, urlparse
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
+EXPECTED_BUILD = json.loads((ROOT / 'package.json').read_text())['version']
 FIXTURE = ROOT / 'tests/fixtures/stable-1.1-save.json'
 SAVE = 'ls-sundown:v1'
 PREF = 'ls-sundown:settings'
@@ -321,7 +322,7 @@ class Suite:
             self.check('normal reload reads exact staged v1 save', home_save == seed, critical=True)
             self.launch()
             initial = self.snapshot('launch')
-            self.check('candidate build 1.3.7', initial['diagnostics'].get('build') == '1.3.7', initial['diagnostics'].get('build'))
+            self.check('candidate build ' + EXPECTED_BUILD, initial['diagnostics'].get('build') == EXPECTED_BUILD, initial['diagnostics'].get('build'))
             public_action = initial['diagnostics']['action']
             self.check('public wanted diagnostics contract', public_action.get('policeCarLimit') == 2
                        and all(k in public_action for k in ('hidden', 'seen', 'escapePeak', 'escapeCount', 'lastEscapeReward')),

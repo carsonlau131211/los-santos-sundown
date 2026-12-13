@@ -1,0 +1,365 @@
+{
+  "release": "v1.3.8",
+  "baseline": "v1.3.7",
+  "status": "passed",
+  "html": {
+    "sha256": "0d49572607c9cdd5453fa6ff9119b041edc419accd2bc49af5261aba48685052",
+    "bytes": 1103018
+  },
+  "scope": "Only touch input ownership, viewport/CSS, version metadata and regression/docs. No world, roads, physics, wanted, shop, missions or save schema changes.",
+  "touch": {
+    "checks": 222,
+    "passed": 222,
+    "sizes": {
+      "phone": [
+        844,
+        390
+      ],
+      "tablet": [
+        1024,
+        768
+      ],
+      "portrait": [
+        390,
+        844
+      ]
+    },
+    "geometry": {
+      "phone": [
+        {
+          "sel": "#stick",
+          "x": 12,
+          "y": 297,
+          "w": 75,
+          "h": 75,
+          "hitW": 90,
+          "hitH": 90
+        },
+        {
+          "sel": "[data-hold=\"ShiftLeft\"]",
+          "x": 732,
+          "y": 306,
+          "w": 45,
+          "h": 32,
+          "hitW": 54,
+          "hitH": 38.3906
+        },
+        {
+          "sel": "[data-hold=\"fire\"]",
+          "x": 787,
+          "y": 346,
+          "w": 45,
+          "h": 32,
+          "hitW": 54,
+          "hitH": 38.3906
+        },
+        {
+          "sel": "[data-act=\"interact\"]",
+          "x": 787,
+          "y": 306,
+          "w": 45,
+          "h": 32,
+          "hitW": 54,
+          "hitH": 38.3906
+        }
+      ],
+      "tablet": [
+        {
+          "sel": "#stick",
+          "x": 12,
+          "y": 662,
+          "w": 88,
+          "h": 88,
+          "hitW": 105.594,
+          "hitH": 105.594
+        },
+        {
+          "sel": "[data-hold=\"ShiftLeft\"]",
+          "x": 912,
+          "y": 684,
+          "w": 45,
+          "h": 32,
+          "hitW": 54,
+          "hitH": 38.3906
+        },
+        {
+          "sel": "[data-hold=\"fire\"]",
+          "x": 967,
+          "y": 724,
+          "w": 45,
+          "h": 32,
+          "hitW": 54,
+          "hitH": 38.3906
+        },
+        {
+          "sel": "[data-act=\"interact\"]",
+          "x": 967,
+          "y": 684,
+          "w": 45,
+          "h": 32,
+          "hitW": 54,
+          "hitH": 38.3906
+        }
+      ],
+      "portrait": [
+        {
+          "sel": "#stick",
+          "x": 12,
+          "y": 738,
+          "w": 88,
+          "h": 88,
+          "hitW": 105.594,
+          "hitH": 105.594
+        },
+        {
+          "sel": "[data-hold=\"ShiftLeft\"]",
+          "x": 278,
+          "y": 760,
+          "w": 45,
+          "h": 32,
+          "hitW": 54,
+          "hitH": 38.3906
+        },
+        {
+          "sel": "[data-hold=\"fire\"]",
+          "x": 333,
+          "y": 800,
+          "w": 45,
+          "h": 32,
+          "hitW": 54,
+          "hitH": 38.3906
+        },
+        {
+          "sel": "[data-act=\"interact\"]",
+          "x": 333,
+          "y": 760,
+          "w": 45,
+          "h": 32,
+          "hitW": 54,
+          "hitH": 38.3906
+        }
+      ]
+    },
+    "summary": "touch-summary.json",
+    "fourFingerControls": [
+      "joystick steering/throttle",
+      "Shift acceleration",
+      "attack",
+      "camera look"
+    ],
+    "releaseIsolation": true,
+    "sameKeyMultipleFingers": true,
+    "keyboardTouchUnion": true,
+    "nonprimaryBoardDownOnce": true,
+    "expandedHeatTrustedPresses": true,
+    "rootTouchAction": "none",
+    "doubleTapLongPressPinchPageScaleUnchanged": true,
+    "mapPinchDragPreserved": true,
+    "settingsTouchScrollAndRangePreserved": true,
+    "originalStickRadius": true,
+    "interButtonSpacing": {
+      "horizontal": 10,
+      "vertical": 8
+    }
+  },
+  "node": {
+    "command": "NAV_BROWSER=1 LAP_CHECK=1 npm test",
+    "tests": 248,
+    "passed": 248,
+    "failed": 0,
+    "skipped": 0
+  },
+  "browser": {
+    "engine": "Chromium /usr/bin/chromium, ANGLE SwiftShader software rendering",
+    "impacts": {
+      "status": "passed",
+      "cases": [
+        "graphics",
+        "controls",
+        "fixture",
+        "person",
+        "vehicle"
+      ]
+    },
+    "wanted": {
+      "status": "passed",
+      "checks": 94,
+      "failures": [],
+      "sameFrozenDocument": true
+    },
+    "shops": {
+      "status": "passed",
+      "checks": 180,
+      "failures": [],
+      "sameFrozenDocument": true
+    },
+    "authenticSaves": [
+      "v1.0 character/cash/mission/waypoint/radio/intact hull",
+      "v1.1 three wallets/mission/waypoint/radio/occupied vehicle/all 17 original vehicles"
+    ],
+    "offline": {
+      "sha256": "0d49572607c9cdd5453fa6ff9119b041edc419accd2bc49af5261aba48685052",
+      "worldSize": 50000,
+      "districts": 6,
+      "mapOpened": true,
+      "errors": [],
+      "networkRequests": [],
+      "gps": {
+        "selected": {
+          "id": "spawn-flyover-ramp",
+          "name": "出生區高架匝道",
+          "x": 54,
+          "z": 68
+        },
+        "routeLength": 98,
+        "routePoints": 6,
+        "meshVertices": 210
+      }
+    }
+  },
+  "limits": [
+    "Mobile/tablet viewport emulation with trusted Chromium CDP, not actual iPad/Safari or RTX hardware.",
+    "Lost capture is explicitly labelled fault injection using native releasePointerCapture followed by trusted movement.",
+    "Normal v1 saves staged on HOME and reloaded; no runtime player, scene or clock writes; telemetry only returns copied read-only data.",
+    "Browser zoom locked; OS accessibility zoom and system edge gestures are outside page control."
+  ],
+  "preservedFiles": [
+    {
+      "file": "src/action.js",
+      "sha256": "7120da4a5f37e6fc8f29271e7836366fea1054d11ab99397550c4d69fc266507",
+      "unchangedFrom": "v1.3.7"
+    },
+    {
+      "file": "src/atlas.js",
+      "sha256": "a9f11c2f77f2a593aadfee84aef66af06c64af87877023e1f7a583a7ac8f5df0",
+      "unchangedFrom": "v1.3.7"
+    },
+    {
+      "file": "src/city-frontages.js",
+      "sha256": "01576514fee32027f238e52716cba6834e65a8d0abbf9849c94c5f073bcf5e75",
+      "unchangedFrom": "v1.3.7"
+    },
+    {
+      "file": "src/cove-ramp.js",
+      "sha256": "5905b28ee20611a05d1e8c91a0bd47b758f216f64c8ce197077298cd82ec3726",
+      "unchangedFrom": "v1.3.7"
+    },
+    {
+      "file": "src/grade-span.js",
+      "sha256": "05e19378a587cc33acd1e24ba1a96fc6484f04ead495d0441c0db4a0d92b3596",
+      "unchangedFrom": "v1.3.7"
+    },
+    {
+      "file": "src/graphics-options.js",
+      "sha256": "3f11798f20fd76827b9a95a8d22397549f6bceea8bba629882646905506e8057",
+      "unchangedFrom": "v1.3.7"
+    },
+    {
+      "file": "src/graphics.js",
+      "sha256": "65a3c52ea297bcb517b6822fe19f1371558848fb15b840f2c567120600e656c5",
+      "unchangedFrom": "v1.3.7"
+    },
+    {
+      "file": "src/impact-fx.js",
+      "sha256": "90ba64ef8ca1f79c242859db053707319a86b1af3a054274a193e9a78589564d",
+      "unchangedFrom": "v1.3.7"
+    },
+    {
+      "file": "src/instruments.js",
+      "sha256": "145cf14ad34facdb23a90be5f42e19d08c3fc6cd8e0316239344d4fb4626ecfe",
+      "unchangedFrom": "v1.3.7"
+    },
+    {
+      "file": "src/landmarks.js",
+      "sha256": "1c8f4d05a83c39eea477728a308cd98167a68cbf139d3209f5c37b638f38bcc8",
+      "unchangedFrom": "v1.3.7"
+    },
+    {
+      "file": "src/models.js",
+      "sha256": "ccde06216cc76547fbef101154579ea2ce5b04cc2d36c17c6b2162815e4ec21f",
+      "unchangedFrom": "v1.3.7"
+    },
+    {
+      "file": "src/motion.js",
+      "sha256": "979db347fff2c72f7b305eff484afd4c8a0cef2771a47329a354dc358351712f",
+      "unchangedFrom": "v1.3.7"
+    },
+    {
+      "file": "src/navigation.js",
+      "sha256": "1cb5965dbf4525241f8916c69d5a70d5d97b6dd4f286cef12c8fd12f1cf2c3d5",
+      "unchangedFrom": "v1.3.7"
+    },
+    {
+      "file": "src/ragdoll.js",
+      "sha256": "e38ce5a0c9911a5e81b2c93b44a35499e2a06cb1d3690140104a2ead52a2996b",
+      "unchangedFrom": "v1.3.7"
+    },
+    {
+      "file": "src/road-mesh.js",
+      "sha256": "9c38093f5f03764de8dc5376d9d3315c39d1ef3be2982e976c1f498fe2a5cae4",
+      "unchangedFrom": "v1.3.7"
+    },
+    {
+      "file": "src/roadside-districts.js",
+      "sha256": "dd85200fb13936166b120aaf8e51e5b1d1d0a395982048264f24a052b805ab46",
+      "unchangedFrom": "v1.3.7"
+    },
+    {
+      "file": "src/settings-panel.js",
+      "sha256": "6c19df072cb520e430c3c29f33e72ea3acded16a9c0067f96d50c06771296107",
+      "unchangedFrom": "v1.3.7"
+    },
+    {
+      "file": "src/shop-interior-models.js",
+      "sha256": "7e16ee1bcd0ef3367bbf7084f0ff26ce96d38f5bb6c8852d59751acae939efd6",
+      "unchangedFrom": "v1.3.7"
+    },
+    {
+      "file": "src/shop-interiors.js",
+      "sha256": "89b725206d7e28f7aeb0c8497aa8913a014473a6640dadb3421a6545bd352b03",
+      "unchangedFrom": "v1.3.7"
+    },
+    {
+      "file": "src/shop-layout.js",
+      "sha256": "402b871b9c7bde06a9587f7d04a1293810e3d7557250c9bb7636879c54fdb672",
+      "unchangedFrom": "v1.3.7"
+    },
+    {
+      "file": "src/stream-life.js",
+      "sha256": "c3680cd46c362d1d8a7e250affe336d78158adae52dcfb4e48644035c7a12f23",
+      "unchangedFrom": "v1.3.7"
+    },
+    {
+      "file": "src/stream-world.js",
+      "sha256": "67561048ad21d1b54f78e53bb43de3e18229858554139e1a4c42cbc111c20e3e",
+      "unchangedFrom": "v1.3.7"
+    },
+    {
+      "file": "src/street-physics.js",
+      "sha256": "aab6af4f9dda8e7e251fe59f2a95ce92fe4906a93ed6245381b4d4487c812c52",
+      "unchangedFrom": "v1.3.7"
+    },
+    {
+      "file": "src/traffic-physics.js",
+      "sha256": "9462ffd531464b023307eaeb75767e6e07546f0f89878c2775ea5edc8c2a5c43",
+      "unchangedFrom": "v1.3.7"
+    },
+    {
+      "file": "src/wanted-policy.js",
+      "sha256": "47918bdef0b3bd81744eb0eb7725bc631122eb96d235e024f84dcd552da0c921",
+      "unchangedFrom": "v1.3.7"
+    },
+    {
+      "file": "src/world.js",
+      "sha256": "3b7f6e0eed5499384ace96315199280185545d4bcf745579b280c4db0645aaa1",
+      "unchangedFrom": "v1.3.7"
+    }
+  ],
+  "screenshotsViewed": [
+    "phone-multi.png",
+    "tablet-multi.png",
+    "portrait-multi.png",
+    "phone-map.png"
+  ],
+  "publication": "After atomic push, compare no-query permanent URL, both raw branches, annotated tag and offline download to this frozen SHA."
+}
